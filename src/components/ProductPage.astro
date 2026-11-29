@@ -673,13 +673,13 @@ const pickModelLabel = t('model.placeholder', lang);
         </div>
 
         {noelShow && noelText && (
-          <a href={`${lp}/coque-cadeau-noel/`} class="pp-noel" data-until={NOEL_UNTIL}>
+          <a href={`${lp}/coque-cadeau-noel/`} class="pp-noel" data-until={NOEL_UNTIL}><span class="pp-noel-in">
             <img class="pp-noel-gift" src="/images/cadeau-noel.webp" width="150" height="160" alt="" aria-hidden="true" decoding="async" />
             <span class="pp-noel-text">
               <strong>{noelText.title}</strong>
               <span class="pp-noel-long">{noelText.long}</span>
               <span class="pp-noel-short">{noelText.short}</span>
-            </span>
+            </span></span>
             <img class="pp-noel-branch" src="/images/sapin-noel.webp" width="226" height="200" alt="" aria-hidden="true" decoding="async" />
           </a>
         )}
@@ -2001,39 +2001,43 @@ const pickModelLabel = t('model.placeholder', lang);
   </script>
 )}
 <style is:global>
-  /* Bandeau Noël sous le prix, au-dessus du sélecteur de modèle */
+  /* Bandeau Noël sous le prix, au-dessus du sélecteur de modèle (maquette du 29/11).
+     Tailles pilotées par la largeur du bandeau (container queries). */
   .pp-noel {
-    position: relative; overflow: hidden;
-    display: flex; align-items: center; gap: 14px;
-    width: 100%; min-height: 68px; margin: 4px 0 20px;
-    padding: 10px 92px 10px 14px;
-    background: #781528; color: #FFF5E6; text-decoration: none;
-    border: 1px solid #D8AA52; border-radius: 10px;
-    box-shadow: 0 4px 14px rgba(120, 21, 40, .22);
+    container-type: inline-size;
+    position: relative; overflow: hidden; display: block;
+    width: 100%; margin: 2px 0 14px;
+    background: linear-gradient(90deg, #861a2f 0%, #781528 45%, #5f0f1f 100%);
+    color: #FFF5E6; text-decoration: none;
+    border: 1.5px solid #D8AA52; border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(120, 21, 40, .18);
   }
   .pp-noel:hover { filter: brightness(1.06); }
-  .pp-noel-gift { width: 46px; height: auto; flex-shrink: 0; }
+  .pp-noel-in { display: flex; align-items: center; gap: 2.6cqw; min-height: 11cqw; padding: 1.3cqw 15cqw 1.3cqw 3cqw; }
+  .pp-noel-gift { width: 8.4cqw; height: auto; flex-shrink: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
   .pp-noel-branch {
-    position: absolute; right: -4px; top: 50%; transform: translateY(-50%);
-    width: 90px; height: auto; pointer-events: none;
+    position: absolute; right: 0; top: -4px;
+    height: calc(100% + 8px); width: auto; max-width: none;
+    pointer-events: none;
   }
-  .pp-noel-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.25; }
-  .pp-noel-text strong { font-size: 1.1rem; font-weight: 700; }
-  .pp-noel-long { font-size: .9rem; }
-  .pp-noel-short { display: none; font-size: .9rem; }
-  @media (max-width: 767px) {
-    .pp-noel { gap: 10px; min-height: 60px; padding: 9px 64px 9px 10px; }
-    .pp-noel-gift { width: 36px; }
-    .pp-noel-branch { width: 64px; right: -6px; }
-    .pp-noel-text strong { font-size: 1rem; }
+  .pp-noel-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.25; }
+  .pp-noel-text strong { font-size: clamp(14px, 3.35cqw, 21px); font-weight: 700; letter-spacing: -.005em; }
+  .pp-noel-long, .pp-noel-short { font-size: clamp(12px, 2.6cqw, 16px); opacity: .95; }
+  .pp-noel-short { display: none; }
+  /* Bandeau étroit (mobile) : texte court, décorations plus petites. */
+  @container (max-width: 459px) {
+    .pp-noel-in { gap: 10px; min-height: 46px; padding: 5px 62px 5px 12px; }
+    .pp-noel-gift { width: 32px; }
+    .pp-noel-branch { height: auto; width: 56px; top: -3px; }
+    .pp-noel-text strong { font-size: 14.5px; }
     .pp-noel-long { display: none; }
-    .pp-noel-short { display: block; font-size: .85rem; }
+    .pp-noel-short { display: block; font-size: 13px; }
   }
-  @media (max-width: 360px) {
-    .pp-noel { gap: 8px; padding-right: 50px; }
-    .pp-noel-gift { width: 30px; }
-    .pp-noel-branch { width: 54px; }
-    .pp-noel-text strong { font-size: .95rem; }
+  @container (max-width: 300px) {
+    .pp-noel-in { gap: 8px; padding-left: 10px; padding-right: 54px; }
+    .pp-noel-gift { width: 28px; }
+    .pp-noel-branch { width: 50px; }
+    .pp-noel-text strong { font-size: 14px; }
   }
 
   /* Offre de lancement du relief, à côté du prix. */
