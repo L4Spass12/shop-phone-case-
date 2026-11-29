@@ -673,7 +673,7 @@ const pickModelLabel = t('model.placeholder', lang);
         </div>
 
         {noelShow && noelText && (
-          <a href={`${lp}/coque-cadeau-noel/`} class="pp-noel" data-until={NOEL_UNTIL}><span class="pp-noel-in">
+          <div class="pp-noel" data-until={NOEL_UNTIL}><span class="pp-noel-in">
             <img class="pp-noel-gift" src="/images/cadeau-noel.webp" width="150" height="160" alt="" aria-hidden="true" decoding="async" />
             <span class="pp-noel-text">
               <strong>{noelText.title}</strong>
@@ -681,7 +681,7 @@ const pickModelLabel = t('model.placeholder', lang);
               <span class="pp-noel-short">{noelText.short}</span>
             </span></span>
             <img class="pp-noel-branch" src="/images/sapin-noel.webp" width="226" height="200" alt="" aria-hidden="true" decoding="async" />
-          </a>
+          </div>
         )}
 
         {/* Choix du modèle de téléphone. Placé avant les variantes : c'est la
@@ -2012,7 +2012,6 @@ const pickModelLabel = t('model.placeholder', lang);
     border: 1.5px solid #D8AA52; border-radius: 10px;
     box-shadow: 0 2px 8px rgba(120, 21, 40, .18);
   }
-  .pp-noel:hover { filter: brightness(1.06); }
   .pp-noel-in { display: flex; align-items: center; gap: 2.6cqw; min-height: 11cqw; padding: 1.3cqw 15cqw 1.3cqw 3cqw; }
   .pp-noel-gift { width: 8.4cqw; height: auto; flex-shrink: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
   .pp-noel-branch {
