@@ -2561,8 +2561,9 @@ html.has-promo #site-header { top: var(--promo-h); }
   height: calc(var(--promo-h) + var(--safe-top));
   padding: var(--safe-top) 12px 0;
   border: 0;
-  background: #111113;
-  color: #fff;
+  border-bottom: 1.5px solid #D8AA52;
+  background: linear-gradient(90deg, #861a2f 0%, #781528 50%, #5f0f1f 100%);
+  color: #FFF5E6;
   font: 500 14px/1 var(--font-body);
   cursor: pointer;
 }
@@ -2571,10 +2572,11 @@ html.has-promo #site-header { top: var(--promo-h); }
   height: var(--promo-h);
   white-space: nowrap;
 }
-.promo-lead { text-transform: uppercase; letter-spacing: 0.06em; color: var(--sun-yellow, #ffd23f); }
+.promo-lead { text-transform: uppercase; letter-spacing: 0.06em; color: #F2CB78; }
 .promo-code {
   padding: 4px 8px;
-  border: 1px dashed rgba(255, 255, 255, 0.6);
+  border: 1px dashed #D8AA52;
+  color: #F2CB78;
   border-radius: 6px;
   font-weight: 700; letter-spacing: 0.04em;
   user-select: all;
@@ -2590,6 +2592,7 @@ html.has-promo #site-header { top: var(--promo-h); }
 }
 @media (max-width: 360px) {
   .promo-copy { display: none; }
+  .promo-lead [aria-hidden] { display: none; }
 }
 /* La barre reste visible au défilement, même quand le header s'efface :
    le code doit pouvoir être copié à tout moment. */

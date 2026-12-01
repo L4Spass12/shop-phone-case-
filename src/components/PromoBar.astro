@@ -1,6 +1,6 @@
 ---
 /**
- * Barre promo tout en haut du site (Black Friday) : un clic copie le code.
+ * Barre promo tout en haut du site (Noël, ex-Black Friday) : un clic copie le code.
  * Réglée par `shop.promoBar` dans site.config.mjs ; null pour la retirer.
  * La date de fin est vérifiée au build ET dans le navigateur : le site n'est
  * pas reconstruit à la minute près, la barre disparaît quand même à l'heure.
@@ -12,9 +12,9 @@ import { localeFromPath } from '../lib/i18n';
 const promo = siteConfig.shop?.promoBar ?? null;
 const lang = localeFromPath(Astro.url.pathname);
 const txt = ({
-  fr: { lead: 'Black Friday', off: '-20 % avec le code', ship: 'Livraison offerte dès 2 coques', copy: 'Copier', copied: 'Code copié !' },
-  en: { lead: 'Black Friday', off: '20% off with code', ship: 'Free shipping from 2 cases', copy: 'Copy', copied: 'Code copied!' },
-  de: { lead: 'Black Friday', off: '-20 % mit dem Code', ship: 'Kostenloser Versand ab 2 Hüllen', copy: 'Kopieren', copied: 'Code kopiert!' },
+  fr: { lead: 'Noël', off: '-20 % avec le code', ship: 'Livraison offerte dès 2 coques', copy: 'Copier', copied: 'Code copié !' },
+  en: { lead: 'Christmas', off: '20% off with code', ship: 'Free shipping from 2 cases', copy: 'Copy', copied: 'Code copied!' },
+  de: { lead: 'Weihnachten', off: '-20 % mit Code', ship: 'Kostenloser Versand ab 2 Hüllen', copy: 'Kopieren', copied: 'Code kopiert!' },
 } as Record<string, Record<string, string>>)[lang] ?? null;
 ---
 
@@ -29,7 +29,7 @@ const txt = ({
     aria-label={`${txt.lead} ${txt.off} ${promo.code}. ${txt.copy}`}
   >
     <span class="promo-inner">
-      <strong class="promo-lead">{txt.lead}</strong>
+      <strong class="promo-lead"><span aria-hidden="true">🎄</span> {txt.lead}</strong>
       <span>{txt.off}</span>
       <span class="promo-code">{promo.code}</span>
       <span class="promo-copy" data-label>{txt.copy}</span>
