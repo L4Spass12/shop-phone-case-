@@ -3,8 +3,4 @@
 // (seamless-cart-stripe, src/lib/shipping-notice.ts) : changer les deux
 // ensemble. null = délais normaux. Passé `deliveryTo`, les fiches produit
 // reviennent d'elles-mêmes au délai habituel (contrôle fait dans le navigateur).
-export const SHIPPING_NOTICE: { shipAround: string; deliveryFrom: string; deliveryTo: string } | null = {
-  shipAround: '2026-12-05',
-  deliveryFrom: '2026-12-08',
-  deliveryTo: '2026-12-12',
-};
+export const SHIPPING_NOTICE: { shipAround: string; deliveryFrom: string; deliveryTo: string } | null = null; // retiré le 01/12/2026 : encre reçue, délais normaux.
