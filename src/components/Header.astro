@@ -58,6 +58,13 @@ const cats = ((siteConfig.productCategories || []) as {slug:string; label:string
 // Compte client (/compte).
 const accountLabel = ({ fr: 'Mon compte', en: 'My account', de: 'Mein Konto' } as Record<string, string>)[lang] ?? 'Mon compte';
 const isAccount = /\/compte\/?$/.test(Astro.url.pathname);
+
+// Recherche produits : index chargé à l'ouverture (/recherche-index/<lang>.json).
+const S = ({
+  fr: { open: 'Rechercher une coque', ph: 'Rechercher une coque (chat, fleurs, manga...)', close: 'Fermer', none: 'Aucune coque trouvée pour', all: 'Voir toute la boutique', hint: 'Tapez au moins 2 lettres' },
+  en: { open: 'Search cases', ph: 'Search a case (cat, flowers, manga...)', close: 'Close', none: 'No case found for', all: 'Browse the whole shop', hint: 'Type at least 2 letters' },
+  de: { open: 'Hüllen suchen', ph: 'Hülle suchen (Katze, Blumen, Manga...)', close: 'Schließen', none: 'Keine Hülle gefunden für', all: 'Ganzen Shop ansehen', hint: 'Mindestens 2 Buchstaben eingeben' },
+} as Record<string, Record<string, string>>)[lang] ?? null;
 ---
 
 <header
@@ -73,6 +80,7 @@ const isAccount = /\/compte\/?$/.test(Astro.url.pathname);
 
     {/* ─── Barre principale : burger (g.) · logo (centre) · panier (dr.) ─── */}
     <div class="header-bar relative flex items-center justify-between">
+      <div class="flex items-center gap-1">
       <button
         id="menu-btn"
         class="hdr-btn -ml-2 text-cream/90 hover:text-cream transition-colors"
@@ -82,6 +90,12 @@ const isAccount = /\/compte\/?$/.test(Astro.url.pathname);
       >
         <span class="hdr-burger" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
+      {S && (
+        <button type="button" class="hdr-search-btn" data-search-open aria-label={S.open} title={S.open} aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        </button>
+      )}
+      </div>
 
       <a
         href={url('/')}
@@ -211,6 +225,24 @@ const isAccount = /\/compte\/?$/.test(Astro.url.pathname);
     </div>
   </div>
 </header>
+
+{S && (
+  <div id="site-search" class="sr-overlay" role="dialog" aria-modal="true" aria-label={S.open} hidden
+       data-index={`/recherche-index/${lang}.json`} data-none={S.none} data-hint={S.hint}>
+    <div class="sr-box">
+      <form class="sr-bar" role="search" action={url('/boutique')} onsubmit="return false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <input type="search" class="sr-input" placeholder={S.ph} aria-label={S.open} autocomplete="off" enterkeyhint="search" />
+        <button type="button" class="sr-close" data-search-close aria-label={S.close}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </form>
+      <div class="sr-results" aria-live="polite"></div>
+      <a class="sr-all" href={url('/boutique')}>{S.all} →</a>
+    </div>
+  </div>
+)}
+
 
 <style>
   /* ─── Barre ─────────────────────────────────────────────────────── */
@@ -380,6 +412,85 @@ const isAccount = /\/compte\/?$/.test(Astro.url.pathname);
     .header-menu, .header-menu-content, .hdr-burger span { transition: none; }
   }
 </style>
+
+<script>
+  // Recherche produits : index chargé à la première ouverture, filtrage en
+  // direct sans accents ni majuscules, tous les mots doivent correspondre.
+  (() => {
+    const box = document.getElementById('site-search');
+    if (!box) return;
+    const input = box.querySelector<HTMLInputElement>('.sr-input')!;
+    const out = box.querySelector<HTMLElement>('.sr-results')!;
+    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    type Item = { n: string; d: string; c: string; u: string; i: string; k?: string; kn?: string };
+    let items: Item[] | null = null;
+    let loading: Promise<void> | null = null;
+    let active = -1;
+    let lastFocus: Element | null = null;
+
+    const load = () => loading ??= fetch(box.dataset.index!)
+      .then((r) => r.json())
+      .then((list: Item[]) => { items = list.map((x) => ({ ...x, kn: norm(x.n), k: norm(`${x.n} ${x.d} ${x.c}`) })); })
+      .catch(() => { loading = null; });
+
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+    const render = () => {
+      const q = norm(input.value.trim());
+      active = -1;
+      if (q.length < 2) { out.innerHTML = q ? `<p class="sr-msg">${esc(box.dataset.hint || '')}</p>` : ''; return; }
+      if (!items) { load().then(render); return; }
+      const words = q.split(/\s+/).filter(Boolean);
+      const hits = items
+        .filter((x) => words.every((w) => x.k!.includes(w)))
+        .map((x) => ({ x, s: words.every((w) => x.kn!.includes(w)) ? 0 : 1 }))
+        .sort((a, b) => a.s - b.s)
+        .slice(0, 30)
+        .map(({ x }) => x);
+      out.innerHTML = hits.length
+        ? hits.map((x) => `<a class="sr-item" href="${esc(x.u)}"><img src="${esc(x.i)}" alt="" loading="lazy" decoding="async" /><span class="sr-item-txt"><span class="sr-item-n">${esc(x.n)}</span><span class="sr-item-d">${esc(x.d)}</span></span></a>`).join('')
+        : `<p class="sr-msg">${esc(box.dataset.none || '')} « ${esc(input.value.trim())} »</p>`;
+    };
+
+    const open = () => {
+      lastFocus = document.activeElement;
+      box.hidden = false;
+      document.documentElement.classList.add('sr-open');
+      load();
+      requestAnimationFrame(() => input.focus());
+    };
+    const close = () => {
+      box.hidden = true;
+      document.documentElement.classList.remove('sr-open');
+      (lastFocus as HTMLElement | null)?.focus?.();
+    };
+
+    document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', open));
+    box.querySelector('[data-search-close]')?.addEventListener('click', close);
+    box.addEventListener('click', (e) => { if (e.target === box) close(); });
+    input.addEventListener('input', render);
+    box.addEventListener('keydown', (e) => {
+      const links = [...out.querySelectorAll<HTMLAnchorElement>('.sr-item')];
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!links.length) return;
+        e.preventDefault();
+        active = (active + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+        links.forEach((l, i) => l.classList.toggle('is-active', i === active));
+        links[active].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && e.target === input) {
+        e.preventDefault();
+        const target = links[active] ?? links[0];
+        if (target) window.location.href = target.href;
+      }
+    });
+    // Raccourci clavier : « / » ouvre la recherche (hors champ de saisie).
+    document.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement;
+      if (e.key === '/' && box.hidden && !/input|textarea|select/i.test(t.tagName) && !t.isContentEditable) { e.preventDefault(); open(); }
+    });
+  })();
+</script>
 
 <script>
   const header = document.getElementById('site-header');
