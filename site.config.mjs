@@ -225,7 +225,8 @@ const config = {
             'Galaxy S21 Ultra', 'Galaxy S21+', 'Galaxy S21', 'Galaxy S21 FE',
             'Galaxy S20 Ultra', 'Galaxy S20+', 'Galaxy S20 FE',
             // A70 ajouté le 25/11/2026.
-            'Galaxy A70', 'Galaxy A57', 'Galaxy A55', 'Galaxy A37', 'Galaxy A35 5G', 'Galaxy A34 5G',
+            // A42 5G ajouté le 06/12/2026.
+            'Galaxy A70', 'Galaxy A57', 'Galaxy A55', 'Galaxy A42 5G', 'Galaxy A37', 'Galaxy A35 5G', 'Galaxy A34 5G',
             'Galaxy A26 5G', 'Galaxy A25 5G',
             // A23 ajouté le 27/11/2026 (demande cliente) : 4G et 5G n'ont pas le même bloc photo.
             'Galaxy A23 5G', 'Galaxy A23', 'Galaxy A18', 'Galaxy A17',
@@ -258,7 +259,8 @@ const config = {
           label: 'Honor',
           models: [
             'Honor 600 Pro', 'Honor 600', 'Honor 400', 'Honor 400 Lite', 'Honor 200 Lite',
-            'Honor Magic 8 Lite', 'Honor Magic 7 Lite', 'Honor X5C Plus', 'Honor X5C',
+            // Magic 6 Lite ajouté le 06/12/2026.
+            'Honor Magic 8 Lite', 'Honor Magic 7 Lite', 'Honor Magic 6 Lite', 'Honor X5C Plus', 'Honor X5C',
           ],
         },
       ],
