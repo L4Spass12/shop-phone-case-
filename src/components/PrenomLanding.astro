@@ -1,0 +1,334 @@
+---
+// Page « coque prénom » (/coque-prenom/, /en/…, /de/…) : recherches
+// « coque prénom », « coque personnalisée prénom », « coque initiales ».
+// Le bouton ouvre le studio sur le modèle Initiales crème. Même gabarit que
+// ValentinLanding, sans date limite.
+//
+// Textes : **mot** = mis en gras (<strong>), [libellé](/chemin/) = lien.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import siteConfig from '../../site.config.mjs';
+import { localePrefix, type Locale } from '../lib/i18n';
+import { PHONE_MODELS } from '../lib/models';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const lp = localePrefix(lang);
+const url = (p: string) => `${lp}${p}`;
+const intl = lang === 'en' ? 'en-IE' : lang === 'de' ? 'de-DE' : 'fr-FR';
+const money = (c: number) => new Intl.NumberFormat(intl, { style: 'currency', currency: siteConfig.shop.currency }).format(c / 100);
+const flat = money(siteConfig.shop?.customCasePriceCents ?? 1990);
+const relief = money(siteConfig.shop?.customCaseReliefPriceCents ?? 2490);
+const iphones = PHONE_MODELS.filter((m) => m.brand === 'apple').map((m) => m.label);
+const galaxies = PHONE_MODELS.filter((m) => m.brand === 'samsung').map((m) => m.label);
+
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong class="text-cream font-medium">$1</strong>');
+const plain = (s: string) => s.replace(/\*\*/g, '');
+
+// Coques à message de la boutique, pour qui préfère un texte tout prêt.
+const DESIGNS = [
+  { slug: 'coque-stay-kind', name: { fr: 'Stay Kind', en: 'Stay Kind', de: 'Stay Kind' } },
+  { slug: 'coque-keep-sweetness', name: { fr: 'Keep Your Sweetness', en: 'Keep Your Sweetness', de: 'Keep Your Sweetness' } },
+  { slug: 'coque-magical-day', name: { fr: 'Magical Day', en: 'Magical Day', de: 'Magical Day' } },
+  { slug: 'coque-trust-timing', name: { fr: 'Trust Your Timing', en: 'Trust Your Timing', de: 'Trust Your Timing' } },
+].map((d) => ({ ...d, img: `/images/products/${d.slug}-plat-400w.webp` }));
+
+const T = {
+  fr: {
+    title: 'Coque prénom personnalisée : votre nom sur votre coque',
+    description: `Coque de téléphone avec prénom, initiales ou monogramme : 14 polices, fonds élégants, aperçu en direct. iPhone, Samsung, Xiaomi, imprimée à l'unité en France, dès ${flat}.`,
+    h1: 'Coque personnalisée avec prénom',
+    intro: `Un prénom, des initiales ou un monogramme : une **coque prénom** se reconnaît au premier coup d'œil et ne ressemble à aucune autre. Choisissez la police, la couleur et le fond dans notre studio, ajoutez une photo si vous voulez. Elle est imprimée à l'unité dans notre atelier en France.`,
+    cta: 'Créer ma coque prénom',
+    price: `À partir de ${flat}, ${relief} en relief · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    whoTitle: 'Une coque prénom pour chacun',
+    who: [
+      ['Pour vous', 'Vos initiales dorées sur un fond nuit avec le modèle **Initiales or** : sobre, chic, et votre téléphone ne se confond plus avec celui des autres.'],
+      ['Pour un enfant ou un ado', 'Son prénom en grand, dans une police moderne ou manuscrite, avec ses couleurs préférées. Un cadeau d’anniversaire qu’il gardera sur lui.'],
+      ['Pour une maman', 'Les prénoms de ses enfants, avec ou sans leurs photos. Le cadeau de fête des mères qui fait toujours son effet.'],
+      ['Pour un couple', 'Vos deux initiales et une date, ou vos deux prénoms sur des coques assorties. Voir notre [coque couple](/coque-couple/).'],
+      ['Pour une naissance', 'Le prénom du bébé et sa date de naissance, pour les jeunes parents qui regardent leur téléphone cent fois par jour.'],
+      ['Un mot plutôt qu’un prénom', 'Un surnom, une devise ou un mot doux : tous les textes sont possibles, dans la police de votre choix.'],
+    ],
+    formatsTitle: 'Les modèles prénom et initiales',
+    formats: [
+      ['Initiales or', 'Deux initiales et une date, en lettres dorées sur fond nuit.'],
+      ['Initiales crème', 'Une grande initiale calligraphiée sur un fond crème.'],
+      ['Émeraude', 'Une initiale élégante sur un vert émeraude profond.'],
+      ['Prénom et photo', 'Votre photo préférée avec un prénom par-dessus.'],
+    ],
+    stepsTitle: 'Comment créer votre coque prénom ?',
+    steps: [
+      ['Choisissez votre téléphone', 'Sélectionnez le modèle exact (Réglages, puis « Informations »). La coque est fabriquée pour lui.'],
+      ['Écrivez le prénom', 'Partez d’un modèle (Initiales or, Initiales crème, Émeraude) ou d’une coque vierge, tapez le texte et choisissez parmi 14 polices : classiques, manuscrites ou modernes.'],
+      ['Recevez-la chez vous', 'Votre coque est imprimée à l’unité dans notre atelier puis expédiée sous 24 à 48 h ouvrées.'],
+    ],
+    reliefTitle: 'À plat ou en relief',
+    reliefText: `**À plat (${flat})** : surface lisse, lettres nettes. **En relief (${relief})** : l'encre est déposée en plusieurs couches et les lettres se sentent sous le doigt. C'est l'effet le plus réussi sur un prénom ou des initiales.`,
+    secretTitle: '14 polices au choix',
+    secretText: 'Des polices **classiques** (Bodoni, Playfair, Georgia), **manuscrites** (Pinyon, Dancing, Caveat) ou **modernes** (Bebas, Anton, Montserrat). Vous changez de police d’un clic et voyez le résultat en direct.',
+    designsTitle: 'Plutôt un message tout prêt ?',
+    designsText: 'Nos coques à citations, à offrir sans rien créer :',
+    designsAll: 'Voir les coques à citations',
+    modelsTitle: 'Modèles compatibles',
+    modelsMore: 'Xiaomi, Redmi, Google Pixel, Honor et d\'autres Samsung sont aussi disponibles (certains sur commande, 2 jours de délai en plus).',
+    faqTitle: 'Questions fréquentes sur la coque prénom',
+    faq: [
+      ['Combien coûte une coque avec prénom ?', `${flat} à plat et ${relief} en relief, quel que soit le nombre de textes et de photos.`],
+      ['Puis-je mettre plusieurs prénoms ?', 'Oui : ajoutez autant de textes que vous voulez, chacun avec sa police, sa taille et sa couleur. Pratique pour les prénoms de toute la famille.'],
+      ['Les accents et caractères spéciaux sont-ils possibles ?', 'Oui : les accents (é, è, ç, ï…), les tirets et les apostrophes s’impriment comme vous les tapez. Vérifiez l’orthographe dans l’aperçu avant de commander.'],
+      ['Puis-je ajouter une photo avec le prénom ?', 'Oui : importez une photo puis ajoutez un texte par-dessus. Vous pouvez déplacer, agrandir et tourner chaque élément.'],
+      ['En combien de temps la reçoit-on ?', 'Elle est imprimée et expédiée sous 24 à 48 h ouvrées. Comptez ensuite environ 3 jours ouvrés en Lettre suivie, ou 4 à 7 jours ouvrés en point relais en France.'],
+      ['Peut-on la retourner ?', 'Une coque personnalisée est fabriquée pour vous seul : comme le prévoit la loi, elle ne bénéficie pas du droit de rétractation. En cas de défaut d’impression, nous la refaisons.'],
+    ],
+    more: 'Pour deux : <a href="URL2" class="underline underline-offset-4 hover:text-cream transition-colors">coque couple</a> · <a href="URL" class="underline underline-offset-4 hover:text-cream transition-colors">Coque personnalisée avec vos photos</a>',
+    home: 'Accueil',
+    parent: 'Coque personnalisée',
+  },
+  en: {
+    title: 'Custom name phone case: your name on your case',
+    description: `Phone case with a name, initials or monogram: 14 fonts, elegant backgrounds, live preview. iPhone, Samsung, Xiaomi, printed one at a time in France, from ${flat}.`,
+    h1: 'Custom phone case with a name',
+    intro: `A name, initials or a monogram: a **name case** is recognisable at first glance and looks like no other. Pick the font, colour and background in our studio, and add a photo if you like. It is printed one at a time in our workshop in France.`,
+    cta: 'Create my name case',
+    price: `From ${flat}, ${relief} raised · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    whoTitle: 'A name case for everyone',
+    who: [
+      ['For you', 'Your golden initials on a night background with the **Gold initials** template: simple, chic, and your phone never gets mixed up again.'],
+      ['For a child or teenager', 'Their name in big letters, in a modern or handwritten font, with their favourite colours. A birthday gift they will carry everywhere.'],
+      ['For mum', "Her children's names, with or without their photos. A Mother's Day gift that always lands."],
+      ['For a couple', 'Your two initials and a date, or both your names on matching cases. See our [couple case](/coque-couple/).'],
+      ['For a new baby', "The baby's name and date of birth, for new parents who check their phone a hundred times a day."],
+      ['A word instead of a name', 'A nickname, a motto or a sweet word: any text works, in the font you choose.'],
+    ],
+    formatsTitle: 'Name and initials templates',
+    formats: [
+      ['Gold initials', 'Two initials and a date, in golden letters on a night background.'],
+      ['Cream initials', 'One large calligraphy initial on a cream background.'],
+      ['Emerald', 'An elegant initial on a deep emerald green.'],
+      ['Name and photo', 'Your favourite photo with a name on top.'],
+    ],
+    stepsTitle: 'How to create your name case',
+    steps: [
+      ['Pick your phone', 'Select the exact model (Settings, then "About"). The case is made for it.'],
+      ['Type the name', 'Start from a template (Gold initials, Cream initials, Emerald) or a blank case, type your text and choose from 14 fonts: classic, handwritten or modern.'],
+      ['Get it at home', 'Your case is printed one at a time in our workshop and shipped within 1 to 2 working days.'],
+    ],
+    reliefTitle: 'Flat or raised',
+    reliefText: `**Flat (${flat})**: smooth surface, crisp letters. **Raised (${relief})**: the ink is built up in several layers and you can feel the letters. It is the most striking effect on a name or initials.`,
+    secretTitle: '14 fonts to choose from',
+    secretText: '**Classic** fonts (Bodoni, Playfair, Georgia), **handwritten** (Pinyon, Dancing, Caveat) or **modern** (Bebas, Anton, Montserrat). Switch fonts in one click and see the result live.',
+    designsTitle: 'Prefer a ready-made message?',
+    designsText: 'Our quote cases, to give without creating anything:',
+    designsAll: 'See the quote cases',
+    modelsTitle: 'Compatible models',
+    modelsMore: 'Xiaomi, Redmi, Google Pixel, Honor and more Samsung models are also available (some made to order, 2 extra days).',
+    faqTitle: 'Name case FAQ',
+    faq: [
+      ['How much does a name case cost?', `${flat} flat and ${relief} raised, whatever the number of texts and photos.`],
+      ['Can I add several names?', 'Yes: add as many texts as you like, each with its own font, size and colour. Handy for the whole family.'],
+      ['Are accents and special characters possible?', 'Yes: accents (é, è, ç, ï…), hyphens and apostrophes print exactly as you type them. Check the spelling in the preview before ordering.'],
+      ['Can I add a photo with the name?', 'Yes: upload a photo and add text on top. You can move, resize and rotate each element.'],
+      ['How fast will it arrive?', 'It is printed and shipped within 1 to 2 working days, then delivered in about 3 working days in France, or 5 to 9 working days to the rest of Europe.'],
+      ['Can I return it?', 'A custom case is made just for you: as the law provides, it is not covered by the right of withdrawal. If there is a print defect, we remake it.'],
+    ],
+    more: 'For two: <a href="URL2" class="underline underline-offset-4 hover:text-cream transition-colors">couple case</a> · <a href="URL" class="underline underline-offset-4 hover:text-cream transition-colors">Custom case with your photos</a>',
+    home: 'Home',
+    parent: 'Custom case',
+  },
+  de: {
+    title: 'Handyhülle mit Namen: dein Name auf deiner Hülle',
+    description: `Handyhülle mit Namen, Initialen oder Monogramm: 14 Schriften, elegante Hintergründe, Live-Vorschau. iPhone, Samsung, Xiaomi, einzeln in Frankreich gedruckt, ab ${flat}.`,
+    h1: 'Personalisierte Handyhülle mit Namen',
+    intro: `Ein Name, Initialen oder ein Monogramm: Eine **Namenshülle** erkennt man auf den ersten Blick, und sie gleicht keiner anderen. Wähle Schrift, Farbe und Hintergrund in unserem Studio und füge auf Wunsch ein Foto hinzu. Sie wird einzeln in unserem Atelier in Frankreich gedruckt.`,
+    cta: 'Meine Namenshülle gestalten',
+    price: `Ab ${flat}, ${relief} erhaben · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    whoTitle: 'Eine Namenshülle für jeden',
+    who: [
+      ['Für dich', 'Deine goldenen Initialen auf Nachtblau mit der Vorlage **Goldene Initialen**: schlicht, edel, und dein Handy wird nie mehr verwechselt.'],
+      ['Für ein Kind oder einen Teenager', 'Der Name in großen Buchstaben, in moderner oder handschriftlicher Schrift, in den Lieblingsfarben. Ein Geburtstagsgeschenk, das immer dabei ist.'],
+      ['Für Mama', 'Die Namen ihrer Kinder, mit oder ohne Fotos. Ein Muttertagsgeschenk, das immer ankommt.'],
+      ['Für ein Paar', 'Eure beiden Initialen und ein Datum oder eure Namen auf Partnerhüllen. Siehe unsere [Pärchenhülle](/coque-couple/).'],
+      ['Zur Geburt', 'Der Name des Babys und sein Geburtsdatum, für frischgebackene Eltern, die hundertmal am Tag aufs Handy schauen.'],
+      ['Ein Wort statt eines Namens', 'Ein Spitzname, ein Motto oder ein liebes Wort: Jeder Text ist möglich, in der Schrift deiner Wahl.'],
+    ],
+    formatsTitle: 'Vorlagen für Namen und Initialen',
+    formats: [
+      ['Goldene Initialen', 'Zwei Initialen und ein Datum, in Gold auf Nachtblau.'],
+      ['Creme-Initialen', 'Eine große kalligrafische Initiale auf cremefarbenem Grund.'],
+      ['Smaragd', 'Eine elegante Initiale auf tiefem Smaragdgrün.'],
+      ['Name und Foto', 'Dein Lieblingsfoto mit einem Namen darüber.'],
+    ],
+    stepsTitle: 'So gestaltest du deine Namenshülle',
+    steps: [
+      ['Wähle dein Handy', 'Wähle das genaue Modell (Einstellungen, dann „Info“). Die Hülle wird dafür gefertigt.'],
+      ['Schreib den Namen', 'Starte mit einer Vorlage (Goldene Initialen, Creme-Initialen, Smaragd) oder einer leeren Hülle, tippe deinen Text und wähle aus 14 Schriften: klassisch, handschriftlich oder modern.'],
+      ['Bequem nach Hause', 'Deine Hülle wird einzeln in unserem Atelier gedruckt und innerhalb von 1 bis 2 Werktagen verschickt.'],
+    ],
+    reliefTitle: 'Flach oder erhaben',
+    reliefText: `**Flach (${flat})**: glatte Oberfläche, scharfe Buchstaben. **Erhaben (${relief})**: Die Tinte wird in mehreren Schichten aufgetragen, die Buchstaben sind fühlbar. Der schönste Effekt für Namen und Initialen.`,
+    secretTitle: '14 Schriften zur Auswahl',
+    secretText: '**Klassische** Schriften (Bodoni, Playfair, Georgia), **handschriftliche** (Pinyon, Dancing, Caveat) oder **moderne** (Bebas, Anton, Montserrat). Wechsle die Schrift mit einem Klick und sieh das Ergebnis live.',
+    designsTitle: 'Lieber eine fertige Botschaft?',
+    designsText: 'Unsere Sprüche-Hüllen, zum Verschenken ohne selbst zu gestalten:',
+    designsAll: 'Sprüche-Hüllen ansehen',
+    modelsTitle: 'Kompatible Modelle',
+    modelsMore: 'Xiaomi, Redmi, Google Pixel, Honor und weitere Samsung-Modelle sind ebenfalls erhältlich (manche auf Bestellung, 2 Tage länger).',
+    faqTitle: 'Häufige Fragen zur Namenshülle',
+    faq: [
+      ['Was kostet eine Hülle mit Namen?', `${flat} flach und ${relief} erhaben, egal wie viele Texte und Fotos.`],
+      ['Kann ich mehrere Namen hinzufügen?', 'Ja: Füge so viele Texte hinzu, wie du möchtest, jeweils mit eigener Schrift, Größe und Farbe. Praktisch für die ganze Familie.'],
+      ['Sind Umlaute und Sonderzeichen möglich?', 'Ja: Umlaute (ä, ö, ü), Akzente, Bindestriche und Apostrophe werden genau so gedruckt, wie du sie tippst. Prüfe die Schreibweise in der Vorschau vor der Bestellung.'],
+      ['Kann ich ein Foto zum Namen hinzufügen?', 'Ja: Lade ein Foto hoch und füge einen Text darüber. Du kannst jedes Element verschieben, vergrößern und drehen.'],
+      ['Wie schnell kommt sie an?', 'Sie wird innerhalb von 1 bis 2 Werktagen gedruckt und verschickt. Nach Deutschland dauert die Lieferung insgesamt etwa 5 bis 9 Werktage.'],
+      ['Kann ich sie zurückgeben?', 'Eine personalisierte Hülle wird nur für dich gefertigt: Laut Gesetz gilt dafür kein Widerrufsrecht. Bei einem Druckfehler drucken wir sie neu.'],
+    ],
+    more: 'Zu zweit: <a href="URL2" class="underline underline-offset-4 hover:text-cream transition-colors">Pärchenhülle</a> · <a href="URL" class="underline underline-offset-4 hover:text-cream transition-colors">Handyhülle mit deinen Fotos</a>',
+    home: 'Startseite',
+    parent: 'Handyhülle mit Foto',
+  },
+}[lang];
+
+// Lien éventuel dans un texte : [libellé](/chemin/) → <a>, préfixé par la langue.
+const mdl = (s: string) => md(s).replace(/\[(.+?)\]\((\/[^)]*)\)/g, (_, t, p) => `<a href="${url(p)}" class="underline underline-offset-4 hover:text-cream transition-colors">${t}</a>`);
+
+const pageUrl = `${siteConfig.url}${url('/coque-prenom/')}`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: T.home, item: `${siteConfig.url}${url('/')}` },
+      { '@type': 'ListItem', position: 2, name: T.parent, item: `${siteConfig.url}${url('/coque-personnalisee/')}` },
+      { '@type': 'ListItem', position: 3, name: T.h1, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: T.stepsTitle,
+    step: T.steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text: plain(text) })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: T.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })),
+  },
+];
+const h2 = 'text-2xl md:text-3xl font-medium tracking-tight text-cream';
+const card = 'rounded-2xl border border-white/[0.08] bg-panel p-6';
+---
+
+<BaseLayout title={`${T.title} | ${siteConfig.name}`} description={T.description} jsonLd={jsonLd} image="/images/menu-studio-wide.webp">
+  <div class="crumbs-shell max-w-7xl mx-auto px-6 pt-6 md:pt-8 pb-16 md:pb-24">
+    <nav class="site-breadcrumb flex items-center gap-2 text-xs text-n-500 mb-6 font-light" aria-label="breadcrumb">
+      <a href={url('/')} class="hover:text-cream transition-colors">{T.home}</a>
+      <span>/</span>
+      <a href={url('/coque-personnalisee/')} class="hover:text-cream transition-colors">{T.parent}</a>
+      <span>/</span>
+      <span class="text-n-400">{T.h1}</span>
+    </nav>
+
+    <section class="grid md:grid-cols-2 gap-8 md:gap-12 items-center mb-14">
+      <div class="order-2 md:order-1">
+        <h1 class="text-4xl md:text-5xl font-medium tracking-tight text-cream leading-[1.1] mb-5">{T.h1}</h1>
+        <p class="text-base md:text-lg text-n-400 font-light leading-relaxed mb-7" set:html={md(T.intro)} />
+        <a href={url('/personnaliser/?tpl=initiales-creme')} class="btn-primary inline-flex items-center gap-2">{T.cta} →</a>
+        <p class="text-sm text-n-500 font-light mt-4">{T.price}</p>
+      </div>
+      <img class="order-1 md:order-2 w-full rounded-3xl object-cover aspect-[5/2] md:aspect-[4/3]" src="/images/menu-studio-wide.webp"
+        alt={T.h1} width="1400" height="560" fetchpriority="high" decoding="async" />
+    </section>
+
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.whoTitle}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {T.who.map(([name, text]) => (
+          <div class={card}>
+            <h3 class="text-lg font-medium text-cream mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed" set:html={mdl(text)} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.formatsTitle}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {T.formats.map(([name, text]) => (
+          <div class={card}>
+            <h3 class="text-lg font-medium text-cream mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.stepsTitle}</h2>
+      <ol class="grid md:grid-cols-3 gap-6">
+        {T.steps.map(([name, text], i) => (
+          <li class={card}>
+            <span class="text-xs font-medium text-n-500 tracking-widest">0{i + 1}</span>
+            <h3 class="text-lg font-medium text-cream mt-2 mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(text)} />
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="grid md:grid-cols-2 gap-6 mb-20">
+      {[[T.reliefTitle, T.reliefText], [T.secretTitle, T.secretText]].map(([h, p]) => (
+        <div class={card}>
+          <h2 class="text-lg font-medium text-cream mb-2">{h}</h2>
+          <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(p)} />
+        </div>
+      ))}
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-3`}>{T.designsTitle}</h2>
+      <p class="text-base text-n-400 font-light mb-8 max-w-2xl">{T.designsText}</p>
+      <ul class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {DESIGNS.map((d) => (
+          <li>
+            <a href={url(`/product/${d.slug}/`)} class="group block">
+              <img src={d.img} alt={d.name[lang]} width="400" height="500" loading="lazy" decoding="async"
+                class="w-full aspect-[4/5] object-cover rounded-[1.4rem] border border-white/[0.08] group-hover:scale-[1.02] transition-transform duration-300" />
+              <span class="block mt-3 text-sm font-medium text-cream">{d.name[lang]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="text-sm text-n-400 font-light mt-6">
+        <a href={url('/product-category/coques-citations/')} class="underline underline-offset-4 hover:text-cream transition-colors">{T.designsAll} →</a>
+      </p>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-5`}>{T.modelsTitle}</h2>
+      <p class="text-sm text-n-400 font-light leading-relaxed"><strong class="text-cream font-medium">iPhone :</strong> {iphones.join(', ')}</p>
+      <p class="text-sm text-n-400 font-light leading-relaxed mt-2"><strong class="text-cream font-medium">Samsung :</strong> {galaxies.join(', ')}</p>
+      <p class="text-sm text-n-400 font-light leading-relaxed mt-2">{T.modelsMore}</p>
+    </section>
+
+    <section class="max-w-3xl mb-16">
+      <h2 class={`${h2} mb-6`}>{T.faqTitle}</h2>
+      <div class="space-y-3">
+        {T.faq.map(([q, a]) => (
+          <details class="rounded-2xl border border-white/[0.08] bg-panel px-6 py-4">
+            <summary class="cursor-pointer font-medium text-cream"><h3 class="inline text-base font-medium">{q}</h3></summary>
+            <p class="mt-3 text-sm text-n-400 font-light leading-relaxed" set:html={md(a)} />
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <div class="text-center">
+      <a href={url('/personnaliser/?tpl=initiales-creme')} class="btn-primary inline-flex items-center gap-2">{T.cta} →</a>
+      <p class="text-sm text-n-500 font-light mt-4" set:html={T.more.replace('URL2', url('/coque-couple/')).replace('URL', url('/coque-personnalisee/'))} />
+    </div>
+  </div>
+</BaseLayout>

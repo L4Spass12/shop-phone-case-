@@ -54,7 +54,9 @@ ${line('Coque personnalisée', '/coque-personnalisee/', 'studio en ligne, ajoute
 ${line('Coque photo de chat', '/coque-photo-chat/', 'la photo de votre chat sur une coque')}
 ${line('Coque photo de chien', '/coque-photo-chien/', 'la photo de votre chien sur une coque')}
 ${line('Coque foot personnalisée', '/coque-foot-personnalisee/', 'maillot, numéro et nom')}
-${line('Coque Saint-Valentin', '/coque-saint-valentin/', 'coque couple avec vos photos, prénoms ou une date')}
+${line('Coque couple', '/coque-couple/', 'photos à deux, prénoms, date de rencontre, coques assorties (livraison offerte dès 2 coques)')}
+${line('Coque prénom', '/coque-prenom/', 'prénom, initiales ou monogramme, 14 polices')}
+${line('Coque Saint-Valentin', '/coque-saint-valentin/', 'cadeau du 14 février avec vos photos, prénoms ou une date')}
 ${line('Coque cadeau de Noël', '/coque-cadeau-noel/')}
 
 ## Catalogue
