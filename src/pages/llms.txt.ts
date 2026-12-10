@@ -56,6 +56,8 @@ ${line('Coque photo de chien', '/coque-photo-chien/', 'la photo de votre chien s
 ${line('Coque foot personnalisée', '/coque-foot-personnalisee/', 'maillot, numéro et nom')}
 ${line('Coque couple', '/coque-couple/', 'photos à deux, prénoms, date de rencontre, coques assorties (livraison offerte dès 2 coques)')}
 ${line('Coque prénom', '/coque-prenom/', 'prénom, initiales ou monogramme, 14 polices')}
+${line('Coque Polaroid', '/coque-polaroid/', 'vos photos dans des cadres façon Polaroid, de 1 à 17 photos')}
+${line('Coque pêle-mêle', '/coque-pele-mele/', 'collage de plusieurs photos sur une coque, même prix quel que soit le nombre de photos')}
 ${line('Coque Saint-Valentin', '/coque-saint-valentin/', 'cadeau du 14 février avec vos photos, prénoms ou une date')}
 ${line('Coque cadeau de Noël', '/coque-cadeau-noel/')}
 

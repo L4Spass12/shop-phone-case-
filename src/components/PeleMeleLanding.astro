@@ -1,0 +1,335 @@
+---
+// Page « coque pêle-mêle » (/coque-pele-mele/, /en/…, /de/…) : recherches
+// « coque pêle-mêle », « coque plusieurs photos », « coque collage photo ».
+// Le bouton ouvre le studio sur le modèle Pêle-mêle (3 cadres). Distincte
+// de la page Polaroid : ici l'idée est de réunir plusieurs photos.
+// Même gabarit que CoupleLanding.
+//
+// Textes : **mot** = mis en gras (<strong>), [libellé](/chemin/) = lien.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import siteConfig from '../../site.config.mjs';
+import { localePrefix, type Locale } from '../lib/i18n';
+import { PHONE_MODELS } from '../lib/models';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const lp = localePrefix(lang);
+const url = (p: string) => `${lp}${p}`;
+const intl = lang === 'en' ? 'en-IE' : lang === 'de' ? 'de-DE' : 'fr-FR';
+const money = (c: number) => new Intl.NumberFormat(intl, { style: 'currency', currency: siteConfig.shop.currency }).format(c / 100);
+const flat = money(siteConfig.shop?.customCasePriceCents ?? 1990);
+const relief = money(siteConfig.shop?.customCaseReliefPriceCents ?? 2490);
+const iphones = PHONE_MODELS.filter((m) => m.brand === 'apple').map((m) => m.label);
+const galaxies = PHONE_MODELS.filter((m) => m.brand === 'samsung').map((m) => m.label);
+
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong class="text-cream font-medium">$1</strong>');
+const plain = (s: string) => s.replace(/\*\*/g, '');
+
+// Quelques motifs de la boutique, pour qui préfère un dessin tout prêt.
+const DESIGNS = [
+  { slug: 'coque-tigres-lune', name: { fr: 'Tigres de Lune', en: 'Moon Tigers', de: 'Mondtiger' } },
+  { slug: 'coque-japon-bleu', name: { fr: 'Japon Bleu', en: 'Blue Japan', de: 'Blaues Japan' } },
+  { slug: 'coque-damas-vert', name: { fr: 'Damas Vert', en: 'Green Damask', de: 'Grüner Damast' } },
+  { slug: 'coque-tourbillon-lune', name: { fr: 'Tourbillon de Lune', en: 'Moon Swirl', de: 'Mondwirbel' } },
+].map((d) => ({ ...d, img: `/images/products/${d.slug}-plat-400w.webp` }));
+
+const T = {
+  fr: {
+    title: 'Coque pêle-mêle photo : plusieurs photos sur une coque',
+    description: `Coque pêle-mêle personnalisée : un collage de plusieurs photos sur une coque de téléphone, pour vos souvenirs, vos amis ou votre famille. iPhone, Samsung, Xiaomi, imprimée à l'unité en France, dès ${flat}.`,
+    h1: 'Coque pêle-mêle photo personnalisée',
+    intro: `Pourquoi choisir une seule photo ? Une **coque pêle-mêle** réunit plusieurs de vos souvenirs sur une même coque : vacances, amis, famille, animaux. Un collage qui raconte une année entière. Créée en quelques minutes dans notre studio, elle est imprimée à l'unité dans notre atelier en France.`,
+    cta: 'Créer ma coque pêle-mêle',
+    price: `À partir de ${flat}, ${relief} en relief · Prix identique quel que soit le nombre de photos`,
+    whoTitle: 'Des idées de collages photo',
+    who: [
+      ['Une année en photos', 'Vos meilleurs moments de l’année réunis sur une coque : anniversaires, vacances, fêtes. Le résumé parfait.'],
+      ['La bande d’amis', 'Les photos de vos soirées, de vos voyages et de vos fous rires. Le cadeau d’anniversaire idéal pour une meilleure amie.'],
+      ['La famille', 'Les enfants, les grands-parents, les cousins : toute la famille sur une coque. Parfait pour la fête des mères ou des grands-mères.'],
+      ['Un voyage', 'Les paysages, les plats et les sourires d’un voyage, pour le revivre à chaque fois que vous prenez votre téléphone.'],
+      ['Vos animaux', 'Plusieurs photos de votre chien ou de votre chat. Voir aussi la [coque photo chien](/coque-photo-chien/) et la [coque photo chat](/coque-photo-chat/).'],
+      ['Façon Polaroid', 'Vos photos dans des cadres blancs façon photo instantanée. Voir notre [coque Polaroid](/coque-polaroid/).'],
+    ],
+    formatsTitle: 'Les modèles pour plusieurs photos',
+    formats: [
+      ['Pêle-mêle', 'Trois grandes photos en cadres Polaroid, légèrement inclinées.'],
+      ['Polaroid', 'Un mur de 17 cadres qui couvre toute la coque.'],
+      ['Souvenirs', 'Une planche façon scrapbook avec une grande photo.'],
+      ['Collage libre', 'Partez d’une coque vierge et placez vos photos où vous voulez.'],
+    ],
+    stepsTitle: 'Comment créer votre coque pêle-mêle ?',
+    steps: [
+      ['Choisissez votre téléphone', 'Sélectionnez le modèle exact (Réglages, puis « Informations »). La coque est fabriquée pour lui.'],
+      ['Ajoutez vos photos', 'Partez du modèle Pêle-mêle ou d’une coque vierge, importez vos photos puis déplacez, agrandissez et tournez chacune d’elles. Vous voyez le rendu en direct.'],
+      ['Recevez-la chez vous', 'Votre coque est imprimée à l’unité dans notre atelier puis expédiée sous 24 à 48 h ouvrées.'],
+    ],
+    reliefTitle: 'À plat ou en relief',
+    reliefText: `**À plat (${flat})** : surface lisse, couleurs fidèles à vos photos. **En relief (${relief})** : l'encre est déposée en plusieurs couches, chaque photo se sent sous le doigt.`,
+    secretTitle: 'Combien de photos ?',
+    secretText: 'Le prix est le même avec 2 ou 20 photos. Conseil : **3 à 6 photos** restent bien lisibles sur une coque. Au-delà, préférez des photos simples, avec un sujet bien visible.',
+    designsTitle: 'Plutôt un motif tout prêt ?',
+    designsText: 'Plus de 200 motifs exclusifs, à porter sans rien créer :',
+    designsAll: 'Voir toute la boutique',
+    modelsTitle: 'Modèles compatibles',
+    modelsMore: 'Xiaomi, Redmi, Google Pixel, Honor et d\'autres Samsung sont aussi disponibles (certains sur commande, 2 jours de délai en plus).',
+    faqTitle: 'Questions fréquentes sur la coque pêle-mêle',
+    faq: [
+      ['Combien coûte une coque pêle-mêle ?', `${flat} à plat et ${relief} en relief, quel que soit le nombre de photos.`],
+      ['Combien de photos peut-on mettre ?', 'Autant que vous voulez. Pour un rendu lisible, nous conseillons 3 à 6 photos, ou le modèle Polaroid pour un mur de souvenirs.'],
+      ['Peut-on ajouter du texte ?', 'Oui : un prénom, une date ou une légende sous chaque photo, avec 14 polices au choix.'],
+      ['Mes photos ne sont pas parfaites, est-ce grave ?', 'Des photos prises avec un smartphone récent suffisent. En cas de doute, l’onglet Aide du studio vous permet d’envoyer vos photos : notre atelier prépare le collage pour vous (6,90 €, ajoutés seulement si vous commandez).'],
+      ['En combien de temps la reçoit-on ?', 'Elle est imprimée et expédiée sous 24 à 48 h ouvrées. Comptez ensuite environ 3 jours ouvrés en Lettre suivie, ou 4 à 7 jours ouvrés en point relais en France.'],
+      ['Peut-on la retourner ?', 'Une coque personnalisée est fabriquée pour vous seul : comme le prévoit la loi, elle ne bénéficie pas du droit de rétractation. En cas de défaut d’impression, nous la refaisons.'],
+    ],
+    more: 'Style photo instantanée : <a href="URL2" class="underline underline-offset-4 hover:text-cream transition-colors">coque Polaroid</a> · <a href="URL" class="underline underline-offset-4 hover:text-cream transition-colors">Coque personnalisée avec vos photos</a>',
+    home: 'Accueil',
+    parent: 'Coque personnalisée',
+  },
+  en: {
+    title: 'Photo collage phone case: several photos on one case',
+    description: `Custom photo collage phone case: several photos on one phone case, for your memories, friends or family. iPhone, Samsung, Xiaomi, printed one at a time in France, from ${flat}.`,
+    h1: 'Custom photo collage phone case',
+    intro: `Why pick just one photo? A **photo collage case** brings several of your memories together on one case: holidays, friends, family, pets. A collage that tells a whole year. Created in a few minutes in our studio, it is printed one at a time in our workshop in France.`,
+    cta: 'Create my collage case',
+    price: `From ${flat}, ${relief} raised · Same price whatever the number of photos`,
+    whoTitle: 'Photo collage ideas',
+    who: [
+      ['A year in photos', 'Your best moments of the year on one case: birthdays, holidays, parties. The perfect recap.'],
+      ['Your friends', 'Photos of your nights out, trips and laughs. The ideal birthday gift for a best friend.'],
+      ['The family', 'Kids, grandparents, cousins: the whole family on one case. Perfect for Mother’s Day.'],
+      ['A trip', 'The views, the food and the smiles of a trip, to relive it every time you pick up your phone.'],
+      ['Your pets', 'Several photos of your dog or cat. See also the [dog photo case](/coque-photo-chien/) and the [cat photo case](/coque-photo-chat/).'],
+      ['Polaroid style', 'Your photos in white instant-photo frames. See our [Polaroid case](/coque-polaroid/).'],
+    ],
+    formatsTitle: 'Templates for several photos',
+    formats: [
+      ['Collage', 'Three large photos in Polaroid frames, slightly tilted.'],
+      ['Polaroid', 'A wall of 17 frames covering the whole case.'],
+      ['Memories', 'A scrapbook-style board with one large photo.'],
+      ['Free collage', 'Start from a blank case and place your photos wherever you like.'],
+    ],
+    stepsTitle: 'How to create your collage case',
+    steps: [
+      ['Pick your phone', 'Select the exact model (Settings, then "About"). The case is made for it.'],
+      ['Add your photos', 'Start from the Collage template or a blank case, upload your photos, then move, resize and rotate each one. You see the result live.'],
+      ['Get it at home', 'Your case is printed one at a time in our workshop and shipped within 1 to 2 working days.'],
+    ],
+    reliefTitle: 'Flat or raised',
+    reliefText: `**Flat (${flat})**: smooth surface, colours true to your photos. **Raised (${relief})**: the ink is built up in several layers, so you can feel each photo.`,
+    secretTitle: 'How many photos?',
+    secretText: 'The price is the same with 2 or 20 photos. Tip: **3 to 6 photos** stay easy to see on a case. Beyond that, choose simple photos with a clear subject.',
+    designsTitle: 'Prefer a ready-made design?',
+    designsText: '200+ exclusive designs, nothing to create:',
+    designsAll: 'See the whole shop',
+    modelsTitle: 'Compatible models',
+    modelsMore: 'Xiaomi, Redmi, Google Pixel, Honor and more Samsung models are also available (some made to order, 2 extra days).',
+    faqTitle: 'Photo collage case FAQ',
+    faq: [
+      ['How much does a photo collage case cost?', `${flat} flat and ${relief} raised, whatever the number of photos.`],
+      ['How many photos can I add?', 'As many as you like. For a clear result we recommend 3 to 6 photos, or the Polaroid template for a wall of memories.'],
+      ['Can I add text?', 'Yes: a name, a date or a caption under each photo, with 14 fonts to choose from.'],
+      ['My photos are not perfect, is that a problem?', 'Photos from a recent smartphone are enough. If in doubt, the Help tab in the studio lets you send your photos: our workshop prepares the collage for you (€6.90, only added if you order).'],
+      ['How fast will it arrive?', 'It is printed and shipped within 1 to 2 working days, then delivered in about 3 working days in France, or 5 to 9 working days to the rest of Europe.'],
+      ['Can I return it?', 'A custom case is made just for you: as the law provides, it is not covered by the right of withdrawal. If there is a print defect, we remake it.'],
+    ],
+    more: 'Instant photo style: <a href="URL2" class="underline underline-offset-4 hover:text-cream transition-colors">Polaroid case</a> · <a href="URL" class="underline underline-offset-4 hover:text-cream transition-colors">Custom case with your photos</a>',
+    home: 'Home',
+    parent: 'Custom case',
+  },
+  de: {
+    title: 'Fotocollage-Handyhülle: mehrere Fotos auf einer Hülle',
+    description: `Personalisierte Fotocollage-Handyhülle: mehrere Fotos auf einer Handyhülle, für deine Erinnerungen, Freunde oder Familie. iPhone, Samsung, Xiaomi, einzeln in Frankreich gedruckt, ab ${flat}.`,
+    h1: 'Personalisierte Fotocollage-Handyhülle',
+    intro: `Warum nur ein Foto wählen? Eine **Fotocollage-Hülle** vereint mehrere deiner Erinnerungen auf einer Hülle: Urlaub, Freunde, Familie, Haustiere. Eine Collage, die ein ganzes Jahr erzählt. In wenigen Minuten in unserem Studio gestaltet, einzeln in unserem Atelier in Frankreich gedruckt.`,
+    cta: 'Meine Collage-Hülle gestalten',
+    price: `Ab ${flat}, ${relief} erhaben · Gleicher Preis, egal wie viele Fotos`,
+    whoTitle: 'Ideen für Fotocollagen',
+    who: [
+      ['Ein Jahr in Fotos', 'Deine schönsten Momente des Jahres auf einer Hülle: Geburtstage, Urlaub, Feiern. Der perfekte Rückblick.'],
+      ['Die Clique', 'Fotos von euren Partys, Reisen und Lachanfällen. Das ideale Geburtstagsgeschenk für die beste Freundin.'],
+      ['Die Familie', 'Kinder, Großeltern, Cousins: die ganze Familie auf einer Hülle. Perfekt zum Muttertag.'],
+      ['Eine Reise', 'Landschaften, Essen und Lächeln einer Reise, um sie bei jedem Blick aufs Handy neu zu erleben.'],
+      ['Deine Haustiere', 'Mehrere Fotos von deinem Hund oder deiner Katze. Siehe auch die [Hundefoto-Hülle](/coque-photo-chien/) und die [Katzenfoto-Hülle](/coque-photo-chat/).'],
+      ['Im Polaroid-Stil', 'Deine Fotos in weißen Sofortbild-Rahmen. Siehe unsere [Polaroid-Hülle](/coque-polaroid/).'],
+    ],
+    formatsTitle: 'Vorlagen für mehrere Fotos',
+    formats: [
+      ['Collage', 'Drei große Fotos in Polaroid-Rahmen, leicht schräg.'],
+      ['Polaroid', 'Eine Wand aus 17 Rahmen über die ganze Hülle.'],
+      ['Erinnerungen', 'Eine Scrapbook-Seite mit einem großen Foto.'],
+      ['Freie Collage', 'Starte mit einer leeren Hülle und platziere deine Fotos, wo du willst.'],
+    ],
+    stepsTitle: 'So gestaltest du deine Collage-Hülle',
+    steps: [
+      ['Wähle dein Handy', 'Wähle das genaue Modell (Einstellungen, dann „Info“). Die Hülle wird dafür gefertigt.'],
+      ['Füge deine Fotos hinzu', 'Starte mit der Vorlage Collage oder einer leeren Hülle, lade deine Fotos hoch und verschiebe, vergrößere und drehe jedes einzeln. Du siehst das Ergebnis live.'],
+      ['Bequem nach Hause', 'Deine Hülle wird einzeln in unserem Atelier gedruckt und innerhalb von 1 bis 2 Werktagen verschickt.'],
+    ],
+    reliefTitle: 'Flach oder erhaben',
+    reliefText: `**Flach (${flat})**: glatte Oberfläche, farbgetreu zu deinen Fotos. **Erhaben (${relief})**: Die Tinte wird in mehreren Schichten aufgetragen, jedes Foto ist fühlbar.`,
+    secretTitle: 'Wie viele Fotos?',
+    secretText: 'Der Preis ist mit 2 oder 20 Fotos derselbe. Tipp: **3 bis 6 Fotos** bleiben auf einer Hülle gut erkennbar. Bei mehr lieber einfache Fotos mit klarem Motiv wählen.',
+    designsTitle: 'Lieber ein fertiges Motiv?',
+    designsText: 'Über 200 exklusive Motive, ohne selbst zu gestalten:',
+    designsAll: 'Den ganzen Shop ansehen',
+    modelsTitle: 'Kompatible Modelle',
+    modelsMore: 'Xiaomi, Redmi, Google Pixel, Honor und weitere Samsung-Modelle sind ebenfalls erhältlich (manche auf Bestellung, 2 Tage länger).',
+    faqTitle: 'Häufige Fragen zur Fotocollage-Hülle',
+    faq: [
+      ['Was kostet eine Fotocollage-Hülle?', `${flat} flach und ${relief} erhaben, egal wie viele Fotos.`],
+      ['Wie viele Fotos kann ich verwenden?', 'So viele du möchtest. Für ein klares Ergebnis empfehlen wir 3 bis 6 Fotos, oder die Vorlage Polaroid für eine Erinnerungswand.'],
+      ['Kann ich Text hinzufügen?', 'Ja: einen Namen, ein Datum oder eine Bildunterschrift unter jedem Foto, mit 14 Schriften zur Auswahl.'],
+      ['Meine Fotos sind nicht perfekt, ist das schlimm?', 'Fotos von einem aktuellen Smartphone reichen. Im Zweifel kannst du deine Fotos über den Hilfe-Tab im Studio schicken: Unser Atelier bereitet die Collage für dich vor (6,90 €, nur bei Bestellung berechnet).'],
+      ['Wie schnell kommt sie an?', 'Sie wird innerhalb von 1 bis 2 Werktagen gedruckt und verschickt. Nach Deutschland dauert die Lieferung insgesamt etwa 5 bis 9 Werktage.'],
+      ['Kann ich sie zurückgeben?', 'Eine personalisierte Hülle wird nur für dich gefertigt: Laut Gesetz gilt dafür kein Widerrufsrecht. Bei einem Druckfehler drucken wir sie neu.'],
+    ],
+    more: 'Im Sofortbild-Stil: <a href="URL2" class="underline underline-offset-4 hover:text-cream transition-colors">Polaroid-Hülle</a> · <a href="URL" class="underline underline-offset-4 hover:text-cream transition-colors">Handyhülle mit deinen Fotos</a>',
+    home: 'Startseite',
+    parent: 'Handyhülle mit Foto',
+  },
+}[lang];
+
+// Lien éventuel dans un texte : [libellé](/chemin/) → <a>, préfixé par la langue.
+const mdl = (s: string) => md(s).replace(/\[(.+?)\]\((\/[^)]*)\)/g, (_, t, p) => `<a href="${url(p)}" class="underline underline-offset-4 hover:text-cream transition-colors">${t}</a>`);
+
+const pageUrl = `${siteConfig.url}${url('/coque-pele-mele/')}`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: T.home, item: `${siteConfig.url}${url('/')}` },
+      { '@type': 'ListItem', position: 2, name: T.parent, item: `${siteConfig.url}${url('/coque-personnalisee/')}` },
+      { '@type': 'ListItem', position: 3, name: T.h1, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: T.stepsTitle,
+    step: T.steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text: plain(text) })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: T.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })),
+  },
+];
+const h2 = 'text-2xl md:text-3xl font-medium tracking-tight text-cream';
+const card = 'rounded-2xl border border-white/[0.08] bg-panel p-6';
+---
+
+<BaseLayout title={`${T.title} | ${siteConfig.name}`} description={T.description} jsonLd={jsonLd} image="/images/menu-studio-wide.webp">
+  <div class="crumbs-shell max-w-7xl mx-auto px-6 pt-6 md:pt-8 pb-16 md:pb-24">
+    <nav class="site-breadcrumb flex items-center gap-2 text-xs text-n-500 mb-6 font-light" aria-label="breadcrumb">
+      <a href={url('/')} class="hover:text-cream transition-colors">{T.home}</a>
+      <span>/</span>
+      <a href={url('/coque-personnalisee/')} class="hover:text-cream transition-colors">{T.parent}</a>
+      <span>/</span>
+      <span class="text-n-400">{T.h1}</span>
+    </nav>
+
+    <section class="grid md:grid-cols-2 gap-8 md:gap-12 items-center mb-14">
+      <div class="order-2 md:order-1">
+        <h1 class="text-4xl md:text-5xl font-medium tracking-tight text-cream leading-[1.1] mb-5">{T.h1}</h1>
+        <p class="text-base md:text-lg text-n-400 font-light leading-relaxed mb-7" set:html={md(T.intro)} />
+        <a href={url('/personnaliser/?tpl=pelemele')} class="btn-primary inline-flex items-center gap-2">{T.cta} →</a>
+        <p class="text-sm text-n-500 font-light mt-4">{T.price}</p>
+      </div>
+      <img class="order-1 md:order-2 w-full rounded-3xl object-cover aspect-[5/2] md:aspect-[4/3]" src="/images/menu-studio-wide.webp"
+        alt={T.h1} width="1400" height="560" fetchpriority="high" decoding="async" />
+    </section>
+
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.whoTitle}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {T.who.map(([name, text]) => (
+          <div class={card}>
+            <h3 class="text-lg font-medium text-cream mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed" set:html={mdl(text)} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.formatsTitle}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {T.formats.map(([name, text]) => (
+          <div class={card}>
+            <h3 class="text-lg font-medium text-cream mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.stepsTitle}</h2>
+      <ol class="grid md:grid-cols-3 gap-6">
+        {T.steps.map(([name, text], i) => (
+          <li class={card}>
+            <span class="text-xs font-medium text-n-500 tracking-widest">0{i + 1}</span>
+            <h3 class="text-lg font-medium text-cream mt-2 mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(text)} />
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="grid md:grid-cols-2 gap-6 mb-20">
+      {[[T.reliefTitle, T.reliefText], [T.secretTitle, T.secretText]].map(([h, p]) => (
+        <div class={card}>
+          <h2 class="text-lg font-medium text-cream mb-2">{h}</h2>
+          <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(p)} />
+        </div>
+      ))}
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-3`}>{T.designsTitle}</h2>
+      <p class="text-base text-n-400 font-light mb-8 max-w-2xl">{T.designsText}</p>
+      <ul class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {DESIGNS.map((d) => (
+          <li>
+            <a href={url(`/product/${d.slug}/`)} class="group block">
+              <img src={d.img} alt={d.name[lang]} width="400" height="500" loading="lazy" decoding="async"
+                class="w-full aspect-[4/5] object-cover rounded-[1.4rem] border border-white/[0.08] group-hover:scale-[1.02] transition-transform duration-300" />
+              <span class="block mt-3 text-sm font-medium text-cream">{d.name[lang]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="text-sm text-n-400 font-light mt-6">
+        <a href={url('/boutique/')} class="underline underline-offset-4 hover:text-cream transition-colors">{T.designsAll} →</a>
+      </p>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-5`}>{T.modelsTitle}</h2>
+      <p class="text-sm text-n-400 font-light leading-relaxed"><strong class="text-cream font-medium">iPhone :</strong> {iphones.join(', ')}</p>
+      <p class="text-sm text-n-400 font-light leading-relaxed mt-2"><strong class="text-cream font-medium">Samsung :</strong> {galaxies.join(', ')}</p>
+      <p class="text-sm text-n-400 font-light leading-relaxed mt-2">{T.modelsMore}</p>
+    </section>
+
+    <section class="max-w-3xl mb-16">
+      <h2 class={`${h2} mb-6`}>{T.faqTitle}</h2>
+      <div class="space-y-3">
+        {T.faq.map(([q, a]) => (
+          <details class="rounded-2xl border border-white/[0.08] bg-panel px-6 py-4">
+            <summary class="cursor-pointer font-medium text-cream"><h3 class="inline text-base font-medium">{q}</h3></summary>
+            <p class="mt-3 text-sm text-n-400 font-light leading-relaxed" set:html={md(a)} />
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <div class="text-center">
+      <a href={url('/personnaliser/?tpl=pelemele')} class="btn-primary inline-flex items-center gap-2">{T.cta} →</a>
+      <p class="text-sm text-n-500 font-light mt-4" set:html={T.more.replace('URL2', url('/coque-polaroid/')).replace('URL', url('/coque-personnalisee/'))} />
+    </div>
+  </div>
+</BaseLayout>

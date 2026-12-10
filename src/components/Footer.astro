@@ -17,6 +17,8 @@ const customLabel = ({ fr: 'Coque personnalisée', en: 'Custom phone case', de: 
 const catLabel = ({ fr: 'Coque photo chat', en: 'Custom cat phone case', de: 'Handyhülle mit Katzenfoto' } as Record<string, string>)[lang] ?? 'Coque photo chat';
 const coupleLabel = ({ fr: 'Coque couple', en: 'Couple case', de: 'Pärchenhülle' } as Record<string, string>)[lang] ?? 'Coque couple';
 const prenomLabel = ({ fr: 'Coque prénom', en: 'Name case', de: 'Hülle mit Namen' } as Record<string, string>)[lang] ?? 'Coque prénom';
+const polaroidLabel = ({ fr: 'Coque Polaroid', en: 'Polaroid case', de: 'Polaroid-Hülle' } as Record<string, string>)[lang] ?? 'Coque Polaroid';
+const peleMeleLabel = ({ fr: 'Coque pêle-mêle', en: 'Photo collage case', de: 'Fotocollage-Hülle' } as Record<string, string>)[lang] ?? 'Coque pêle-mêle';
 const valentinLabel = ({ fr: 'Coque Saint-Valentin', en: "Valentine's Day case", de: 'Valentinstag-Hülle' } as Record<string, string>)[lang] ?? 'Coque Saint-Valentin';
 const noelLabel = ({ fr: 'Coque cadeau de Noël', en: 'Christmas gift case', de: 'Weihnachtsgeschenk-Hülle' } as Record<string, string>)[lang] ?? 'Coque cadeau de Noël';
 const dogLabel = ({ fr: 'Coque photo chien', en: 'Custom dog phone case', de: 'Handyhülle mit Hundefoto' } as Record<string, string>)[lang] ?? 'Coque photo chien';
@@ -73,6 +75,8 @@ const BRAND_LABELS: Record<string, Record<string, string>> = {
         <li><a href={url('/coque-saint-valentin/')} class="hover:text-cream transition-colors">{valentinLabel}</a></li>
         <li><a href={url('/coque-couple/')} class="hover:text-cream transition-colors">{coupleLabel}</a></li>
         <li><a href={url('/coque-prenom/')} class="hover:text-cream transition-colors">{prenomLabel}</a></li>
+        <li><a href={url('/coque-polaroid/')} class="hover:text-cream transition-colors">{polaroidLabel}</a></li>
+        <li><a href={url('/coque-pele-mele/')} class="hover:text-cream transition-colors">{peleMeleLabel}</a></li>
         <li><a href={url('/coque-photo-chien/')} class="hover:text-cream transition-colors">{dogLabel}</a></li>
         <li><a href={url('/coque-photo-chat/')} class="hover:text-cream transition-colors">{catLabel}</a></li>
         {lang === 'fr' && <li><a href="/coque-foot-personnalisee/" class="hover:text-cream transition-colors">Coque foot personnalisée</a></li>}
