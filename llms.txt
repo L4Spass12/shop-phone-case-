@@ -1,0 +1,70 @@
+# Moroji
+
+> Moroji est une boutique française de coques de téléphone imprimées à l'unité dans son atelier de Roubaix (Nord, France). Chaque coque est imprimée à la commande, soit à plat, soit en relief (l'encre déposée en plusieurs couches se sent sous le doigt). On peut choisir un des 202 motifs exclusifs du catalogue ou créer sa propre coque personnalisée avec ses photos, un prénom ou un texte.
+
+## L'essentiel
+
+- Coque personnalisée (vos photos, prénom, texte) : 22,90 € à plat, 27,90 € en relief.
+- Coques du catalogue : à partir de 22,90 €, option relief disponible sur la plupart des motifs.
+- Compatibilité : 72 modèles en stock (iPhone, Samsung Galaxy, Xiaomi), plus 51 modèles sur commande (Samsung Galaxy, Xiaomi, Google Pixel, Honor), expédiés 2 jours plus tard. Liste complète plus bas.
+- Fabrication : imprimée en France, à l'unité, dans notre atelier de Roubaix. Coques transparentes ou à fond coloré.
+- Expédition sous 24 à 48 h ouvrées. France : Lettre suivie La Poste 2,90 € (environ 3 jours ouvrés), point relais Mondial Relay 3,90 € (4 à 7 jours ouvrés). Livraison aussi en Belgique, Luxembourg, Pays-Bas, Allemagne, Espagne, Portugal et Italie.
+- Paiement sécurisé (Stripe) par carte bancaire, PayPal, Apple Pay ou Google Pay.
+- Droit de rétractation de 14 jours après réception (hors coques personnalisées, fabriquées sur mesure).
+- Idée cadeau : Noël, Saint-Valentin, anniversaire, fête des mères et des pères. Une coque avec la photo d'un animal, d'un couple ou d'un enfant est un cadeau personnel à petit prix.
+- Contact : contact@moroji.com
+
+## Créer sa coque
+
+- [Coque personnalisée](https://moroji.com/coque-personnalisee/): studio en ligne, ajoutez vos photos et textes, aperçu en direct
+- [Coque photo de chat](https://moroji.com/coque-photo-chat/): la photo de votre chat sur une coque
+- [Coque photo de chien](https://moroji.com/coque-photo-chien/): la photo de votre chien sur une coque
+- [Coque foot personnalisée](https://moroji.com/coque-foot-personnalisee/): maillot, numéro et nom
+- [Coque Saint-Valentin](https://moroji.com/coque-saint-valentin/): coque couple avec vos photos, prénoms ou une date
+- [Coque cadeau de Noël](https://moroji.com/coque-cadeau-noel/)
+
+## Catalogue
+
+- [Toutes les coques](https://moroji.com/boutique/)
+- [Coques iPhone](https://moroji.com/product-category/coques-iphone/)
+- [Coques Samsung Galaxy](https://moroji.com/product-category/coques-samsung/)
+- [Coques Xiaomi et Redmi](https://moroji.com/product-category/coques-xiaomi/)
+- [Coques Google Pixel](https://moroji.com/product-category/coques-google-pixel/)
+- [Coques Honor](https://moroji.com/product-category/coques-honor/)
+- [Coques animaux](https://moroji.com/product-category/coques-animaux/)
+- [Coques romantique](https://moroji.com/product-category/coques-romantique/)
+- [Coques mignon & kawaii](https://moroji.com/product-category/coques-kawaii/)
+- [Coques fleurs & nature](https://moroji.com/product-category/coques-fleurs/)
+- [Coques paysages & art](https://moroji.com/product-category/coques-paysages/)
+- [Coques riviera & dolce vita](https://moroji.com/product-category/coques-riviera/)
+- [Coques zen & estampes](https://moroji.com/product-category/coques-zen/)
+- [Coques motifs & imprimés](https://moroji.com/product-category/coques-motifs/)
+- [Coques auto & moto](https://moroji.com/product-category/coques-auto/)
+- [Coques citations](https://moroji.com/product-category/coques-citations/)
+
+## Coques par modèle de téléphone
+
+- iPhone : iPhone 18 Pro Max, iPhone 18 Pro, iPhone 17 Pro Max, iPhone 17 Pro, iPhone 17, iPhone 16 Pro Max, iPhone 16 Pro, iPhone 16 Plus, iPhone 16, iPhone 15 Pro Max, iPhone 15 Pro, iPhone 15 Plus, iPhone 15, iPhone 14, iPhone 13, iPhone 12, iPhone 11, iPhone 17 Air, iPhone 17e, iPhone 16e, iPhone 14 Pro Max, iPhone 14 Pro, iPhone 14 Plus, iPhone 13 Pro Max, iPhone 13 Pro, iPhone 13 mini, iPhone 12 Pro Max, iPhone 12 Pro, iPhone 12 mini
+- Samsung Galaxy : Galaxy S26 Ultra, Galaxy S26, Galaxy S25 Ultra, Galaxy S25, Galaxy S24 Ultra, Galaxy S24, Galaxy A56 5G, Galaxy A36 5G, Galaxy S26+, Galaxy S26 Edge, Galaxy S26 FE, Galaxy S25+, Galaxy S25 Edge, Galaxy S25 FE, Galaxy S24+, Galaxy S24 FE, Galaxy S23 Ultra, Galaxy S23+, Galaxy S23, Galaxy S23 FE, Galaxy S22, Galaxy A57, Galaxy A55, Galaxy A37, Galaxy A35 5G, Galaxy A27, Galaxy A26 5G, Galaxy A25 5G, Galaxy A18, Galaxy A17, Galaxy A16 5G, Galaxy A15, Galaxy A07, Galaxy A06 5G, Galaxy A05s
+- Xiaomi : Redmi Note 15 Pro 5G, Redmi Note 15 5G, Redmi Note 15 4G, Redmi Note 14 Pro 5G, Redmi Note 14 5G, Redmi Note 14 4G, Redmi 15C, Redmi 14C
+
+Sur commande (+2 jours) :
+- Samsung Galaxy : Galaxy S22 Ultra, Galaxy S22+, Galaxy S21 Ultra, Galaxy S21+, Galaxy S21, Galaxy S21 FE, Galaxy S20 Ultra, Galaxy S20+, Galaxy S20 FE, Galaxy A70, Galaxy A42 5G, Galaxy A34 5G, Galaxy A23 5G, Galaxy A23
+- Xiaomi : Xiaomi 17 Ultra, Xiaomi 17 Pro, Xiaomi 17, Xiaomi 17T Pro, Xiaomi 17T, Xiaomi 15 Ultra, Xiaomi 15, Xiaomi 15T Pro, Xiaomi 15T, Xiaomi 14 Ultra, Xiaomi 14 Pro, Xiaomi 14, Xiaomi 14T Pro, Xiaomi 14T, Xiaomi 13T Pro, Xiaomi 13T, Redmi Note 15 Pro 4G, Redmi Note 14 Pro 4G, Redmi Note 13 Pro 5G, Redmi Note 13 4G, Redmi 13C 4G, Redmi A7 Pro, Redmi A5
+- Google Pixel : Pixel 9, Pixel 9a, Pixel 8, Pixel 8a
+- Honor : Honor 600 Pro, Honor 600, Honor 400, Honor 400 Lite, Honor 200 Lite, Honor Magic 8 Lite, Honor Magic 7 Lite, Honor Magic 6 Lite, Honor X5C Plus, Honor X5C
+
+Pages dédiées aux modèles les plus demandés : https://moroji.com/coques/iphone-17/, https://moroji.com/coques/iphone-16/, https://moroji.com/coques/galaxy-s25/ (même schéma pour les autres).
+
+## Informations pratiques
+
+- [Avis clients](https://moroji.com/avis/)
+- [Livraisons et retours](https://moroji.com/livraisons-et-retours/)
+- [À propos de Moroji](https://moroji.com/a-propos/)
+- [Contact](https://moroji.com/contact/)
+- [Conditions générales de vente](https://moroji.com/conditions-generales-de-vente-cgv/)
+
+## Autres langues
+
+- English: https://moroji.com/en/ (custom case: https://moroji.com/en/coque-personnalisee/)
+- Deutsch: https://moroji.com/de/ (personalisierte Hülle: https://moroji.com/de/coque-personnalisee/)
