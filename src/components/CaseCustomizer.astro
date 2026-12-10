@@ -33,7 +33,15 @@ const { lang = 'fr', realistic = false } = Astro.props;
 // Modèles sur commande : pas de gabarit connu, l'aperçu est un rectangle
 // simple avec la zone caméra signalée (cf. specOf / renderCase).
 const ON_DEMAND = {
-  models: (siteConfig.phoneModels?.onDemand?.brands ?? []).flatMap((b) => b.models),
+  // Aperçu rectangle : modèles sur commande + modèles en stock sans gabarit
+  // précis (`noTemplate`, coques Aura de décembre 2026).
+  models: [
+    ...(siteConfig.phoneModels?.onDemand?.brands ?? []).flatMap((b) => b.models),
+    ...(siteConfig.phoneModels?.brands ?? []).flatMap((b: any) => b.models.filter((m: any) => m.noTemplate).map((m: any) => m.label)),
+  ],
+  // Suffixe « sur commande » : seulement le catalogue fournisseur (le stock
+  // en direct s'ajoute côté client, cf. modelOd).
+  odOnly: (siteConfig.phoneModels?.onDemand?.brands ?? []).flatMap((b) => b.models),
   camLabel: t('model.cameraZone', lang),
   // Ajouté au nom de l'article, comme sur les fiches produit (ModelPicker) :
   // l'atelier voit qu'il faut d'abord commander la coque vierge.
@@ -1886,9 +1894,11 @@ const apiOrigin = atelier.widgetUrl ? new URL(atelier.widgetUrl).origin : '';
     var OD = {};
     var OD_CAM = '';
     var OD_SUFFIX = '';
+    var OD_ONLY = {};
     try {
       var odData = JSON.parse(root.dataset.ondemand || '{}');
       (odData.models || []).forEach(function (m) { OD[m] = 1; });
+      (odData.odOnly || []).forEach(function (m) { OD_ONLY[m] = 1; });
       OD_CAM = odData.camLabel || '';
       OD_SUFFIX = odData.suffix || '';
     } catch (e) {}
@@ -3134,8 +3144,19 @@ const apiOrigin = atelier.widgetUrl ? new URL(atelier.widgetUrl).origin : '';
       state.model = label || '';
       renderCase();
     }
+    // Modèle « sur commande » au sens du sélecteur : catalogue fournisseur OU
+    // coque vierge épuisée (stock en direct, cf. ModelPicker). Seul le suffixe
+    // du nom d'article en dépend ; le gabarit (specOf) reste celui du modèle.
+    var modelOd = {};
     document.addEventListener('model:change', function (e) {
-      if (e.detail && e.detail.model) { setModel(e.detail.model); pushHistory(); }
+      if (e.detail && e.detail.model) {
+        modelOd[e.detail.model] = !!e.detail.onDemand;
+        // Le sélecteur renvoie le même modèle quand le stock arrive : pas
+        // d'entrée d'historique en double.
+        var same = e.detail.model === state.model;
+        setModel(e.detail.model);
+        if (!same) pushHistory();
+      }
     });
 
     /* ── Clavier ────────────────────────────────────────────────── */
@@ -3754,7 +3775,7 @@ const apiOrigin = atelier.widgetUrl ? new URL(atelier.widgetUrl).origin : '';
             name: I.itemName[mode === 'relief' ? 'relief' : 'flat']
                   + (atelierFee ? ' (' + I.atelierItem + ')' : '')
                   + ' · ' + (state.model || m)
-                  + (OD[state.model || m] && OD_SUFFIX ? ' · ' + OD_SUFFIX : ''),
+                  + (((state.model || m) in modelOd ? modelOd[state.model || m] : OD_ONLY[state.model || m]) && OD_SUFFIX ? ' · ' + OD_SUFFIX : ''),
             price: cents,
             image: up.previewUrl,
             // Ce que l'atelier lit pour savoir quoi imprimer, et comment.

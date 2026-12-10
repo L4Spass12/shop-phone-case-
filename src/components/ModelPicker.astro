@@ -97,6 +97,11 @@ const payload = {
   brands: tabBrands,
   delayDays,
   contactUrl: (lang === 'fr' ? '' : `/${lang}`) + '/contact/',
+  // Stock en direct (admin seamless > Produits > Stock) : un modèle épuisé y
+  // passe « sur commande ». Vide si le widget n'est pas configuré.
+  stockUrl: siteConfig.shop?.atelier?.shopId && siteConfig.shop?.atelier?.widgetUrl
+    ? new URL('/api/public/stock', siteConfig.shop.atelier.widgetUrl).href + '?shop_id=' + siteConfig.shop.atelier.shopId
+    : '',
   i18n: {
     onDemand: t('model.onDemand', lang),
     onDemandBadge: t('model.onDemandBadge', lang).replace('{n}', String(delayDays)),
@@ -551,6 +556,37 @@ const standalone = global || !siteConfig.shop?.enabled;
         else paintAll();
 
         // ─── Événements ───────────────────────────────────────────────────
+        // ─── Stock en direct ──────────────────────────────────────────────
+        // Une coque vierge épuisée (admin > Stock) fait passer le modèle « sur
+        // commande » : badge, encadré délai et suffixe du nom d'article, comme
+        // les modèles du catalogue fournisseur. Jamais « rupture ». Une seule
+        // requête par page, partagée par toutes les instances et le studio.
+        // En cas d'échec réseau, rien ne change.
+        if (data.stockUrl) {
+          var stockKey = function (s) {
+            return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+              .replace(/\(.*?\)/g, '').replace(/\bsamsung\b/g, '').replace(/[^a-z0-9+]/g, '');
+          };
+          window.__moroStock = window.__moroStock || fetch(data.stockUrl)
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+              var out = {};
+              if (j && j.ok && j.models) Object.keys(j.models).forEach(function (l) { if (j.models[l] === 'out') out[stockKey(l)] = 1; });
+              return { out: out, key: stockKey };
+            })
+            .catch(function () { return { out: {}, key: stockKey }; });
+          window.__moroStock.then(function (st) {
+            var changed = false;
+            MODELS.forEach(function (m) {
+              if (!m.od && st.out[st.key(m.label)]) { m.od = true; changed = true; }
+            });
+            if (!changed) return;
+            if (isOpen()) render();
+            paintOdNotes();
+            if (chosen) root.dispatchEvent(new CustomEvent('model:change', { bubbles: true, detail: { model: chosen, onDemand: isOd(chosen) } }));
+          });
+        }
+
         trigger.addEventListener('click', function () { isOpen() ? close(true) : open(); });
         closeBtn.addEventListener('click', function () { close(true); });
         backdrop.addEventListener('click', function () { close(true); });

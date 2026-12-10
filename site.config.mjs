@@ -172,6 +172,21 @@ const config = {
           { label: 'iPhone 13', popular: true },
           { label: 'iPhone 12', popular: true },
           { label: 'iPhone 11', popular: true },
+          // Coques Aura commandées en décembre 2026 (MyProtect) : en stock, mais
+          // hors de la liste courte. `noTemplate` : pas encore de gabarit précis
+          // dans le studio, qui garde l'aperçu rectangle des modèles sur commande.
+          { label: 'iPhone 17 Air', noTemplate: true },
+          { label: 'iPhone 17e', noTemplate: true },
+          { label: 'iPhone 16e', noTemplate: true },
+          { label: 'iPhone 14 Pro Max', noTemplate: true },
+          { label: 'iPhone 14 Pro', noTemplate: true },
+          { label: 'iPhone 14 Plus', noTemplate: true },
+          { label: 'iPhone 13 Pro Max', noTemplate: true },
+          { label: 'iPhone 13 Pro', noTemplate: true },
+          { label: 'iPhone 13 mini', noTemplate: true },
+          { label: 'iPhone 12 Pro Max', noTemplate: true },
+          { label: 'iPhone 12 Pro', noTemplate: true },
+          { label: 'iPhone 12 mini', noTemplate: true },
         ],
       },
       {
@@ -187,6 +202,50 @@ const config = {
           { label: 'Galaxy S24', popular: true },
           { label: 'Galaxy A56 5G', popular: true },
           { label: 'Galaxy A36 5G', popular: true },
+          // Coques Aura commandées en décembre 2026 (voir iPhone ci-dessus).
+          { label: 'Galaxy S26+', noTemplate: true },
+          { label: 'Galaxy S26 Edge', noTemplate: true },
+          { label: 'Galaxy S26 FE', noTemplate: true },
+          { label: 'Galaxy S25+', noTemplate: true },
+          { label: 'Galaxy S25 Edge', noTemplate: true },
+          { label: 'Galaxy S25 FE', noTemplate: true },
+          { label: 'Galaxy S24+', noTemplate: true },
+          { label: 'Galaxy S24 FE', noTemplate: true },
+          { label: 'Galaxy S23 Ultra', noTemplate: true },
+          { label: 'Galaxy S23+', noTemplate: true },
+          { label: 'Galaxy S23', noTemplate: true },
+          { label: 'Galaxy S23 FE', noTemplate: true },
+          { label: 'Galaxy S22', noTemplate: true },
+          { label: 'Galaxy A57', noTemplate: true },
+          { label: 'Galaxy A55', noTemplate: true },
+          { label: 'Galaxy A37', noTemplate: true },
+          { label: 'Galaxy A35 5G', noTemplate: true },
+          { label: 'Galaxy A27', noTemplate: true },
+          { label: 'Galaxy A26 5G', noTemplate: true },
+          { label: 'Galaxy A25 5G', noTemplate: true },
+          { label: 'Galaxy A18', noTemplate: true },
+          { label: 'Galaxy A17', noTemplate: true },
+          { label: 'Galaxy A16 5G', noTemplate: true },
+          { label: 'Galaxy A15', noTemplate: true },
+          { label: 'Galaxy A07', noTemplate: true },
+          { label: 'Galaxy A06 5G', noTemplate: true },
+          { label: 'Galaxy A05s', noTemplate: true },
+        ],
+      },
+      {
+        // Redmi en coque Aura (commande de décembre 2026). Les autres Xiaomi
+        // restent sur commande (onDemand ci-dessous).
+        id: 'xiaomi',
+        label: 'Xiaomi',
+        models: [
+          { label: 'Redmi Note 15 Pro 5G', noTemplate: true },
+          { label: 'Redmi Note 15 5G', noTemplate: true },
+          { label: 'Redmi Note 15 4G', noTemplate: true },
+          { label: 'Redmi Note 14 Pro 5G', noTemplate: true },
+          { label: 'Redmi Note 14 5G', noTemplate: true },
+          { label: 'Redmi Note 14 4G', noTemplate: true },
+          { label: 'Redmi 15C', noTemplate: true },
+          { label: 'Redmi 14C', noTemplate: true },
         ],
       },
     ],
@@ -200,37 +259,20 @@ const config = {
     onDemand: {
       delayDays: 2,
       brands: [
-        {
-          id: 'apple',
-          label: 'iPhone',
-          models: [
-            'iPhone 17 Air', 'iPhone 17e', 'iPhone 16e',
-            'iPhone 14 Pro Max', 'iPhone 14 Pro', 'iPhone 14 Plus',
-            'iPhone 13 Pro Max', 'iPhone 13 Pro', 'iPhone 13 mini',
-            'iPhone 12 Pro Max', 'iPhone 12 Pro', 'iPhone 12 mini',
-          ],
-        },
+        // Plus d'iPhone ici depuis décembre 2026 : tous en stock (coques Aura).
         {
           id: 'samsung',
           label: 'Samsung Galaxy',
           models: [
-            // S26 FE ajouté le 07/11/2026 (demande cliente).
-            'Galaxy S26+', 'Galaxy S26 Edge', 'Galaxy S26 FE',
-            'Galaxy S25+', 'Galaxy S25 Edge', 'Galaxy S25 FE',
-            'Galaxy S24+', 'Galaxy S24 FE',
-            'Galaxy S23 Ultra', 'Galaxy S23+', 'Galaxy S23', 'Galaxy S23 FE',
             // S22+ ajouté le 06/11/2026 (demande cliente), avec les S22 Ultra, S21
             // et S20 du catalogue fournisseur.
-            'Galaxy S22 Ultra', 'Galaxy S22+', 'Galaxy S22',
+            'Galaxy S22 Ultra', 'Galaxy S22+',
             'Galaxy S21 Ultra', 'Galaxy S21+', 'Galaxy S21', 'Galaxy S21 FE',
             'Galaxy S20 Ultra', 'Galaxy S20+', 'Galaxy S20 FE',
-            // A70 ajouté le 25/11/2026.
-            // A42 5G ajouté le 06/12/2026.
-            'Galaxy A70', 'Galaxy A57', 'Galaxy A55', 'Galaxy A42 5G', 'Galaxy A37', 'Galaxy A35 5G', 'Galaxy A34 5G',
-            'Galaxy A26 5G', 'Galaxy A25 5G',
+            // A70 ajouté le 25/11/2026, A42 5G le 06/12/2026.
+            'Galaxy A70', 'Galaxy A42 5G', 'Galaxy A34 5G',
             // A23 ajouté le 27/11/2026 (demande cliente) : 4G et 5G n'ont pas le même bloc photo.
-            'Galaxy A23 5G', 'Galaxy A23', 'Galaxy A18', 'Galaxy A17',
-            'Galaxy A16 5G', 'Galaxy A15', 'Galaxy A07', 'Galaxy A06 5G', 'Galaxy A05s',
+            'Galaxy A23 5G', 'Galaxy A23',
           ],
         },
         {
@@ -243,10 +285,8 @@ const config = {
             'Xiaomi 15 Ultra', 'Xiaomi 15', 'Xiaomi 15T Pro', 'Xiaomi 15T',
             'Xiaomi 14 Ultra', 'Xiaomi 14 Pro', 'Xiaomi 14', 'Xiaomi 14T Pro', 'Xiaomi 14T',
             'Xiaomi 13T Pro', 'Xiaomi 13T',
-            'Redmi Note 15 Pro 5G', 'Redmi Note 15 Pro 4G', 'Redmi Note 15 5G', 'Redmi Note 15 4G',
-            'Redmi Note 14 Pro 5G', 'Redmi Note 14 Pro 4G', 'Redmi Note 14 5G', 'Redmi Note 14 4G',
-            'Redmi Note 13 Pro 5G', 'Redmi Note 13 4G',
-            'Redmi 15C', 'Redmi 14C', 'Redmi 13C 4G', 'Redmi A7 Pro', 'Redmi A5',
+            'Redmi Note 15 Pro 4G', 'Redmi Note 14 Pro 4G', 'Redmi Note 13 Pro 5G', 'Redmi Note 13 4G',
+            'Redmi 13C 4G', 'Redmi A7 Pro', 'Redmi A5',
           ],
         },
         {
