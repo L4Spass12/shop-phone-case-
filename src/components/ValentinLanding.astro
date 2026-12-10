@@ -1,0 +1,353 @@
+---
+// Page « coque Saint-Valentin » (/coque-saint-valentin/, /en/…, /de/…) :
+// répond aux recherches « cadeau saint valentin personnalisé », « coque
+// couple », « coque personnalisée saint valentin », « cadeau saint valentin
+// pour lui / pour elle ». Publiée tôt (décembre) pour que Google et les
+// assistants IA l'aient indexée avant le pic de recherches de janvier.
+// Même gabarit que NoelLanding.
+//
+// ⚠️ À revoir chaque année : DEADLINE (date limite de commande pour le 14/02).
+// Calculée sur le délai le plus long en France (point relais, 7 jours ouvrés,
+// fabrication comprise) : mercredi 3 février 2027 → au plus tard ven. 12.
+//
+// Textes : **mot** = mis en gras (<strong>).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import siteConfig from '../../site.config.mjs';
+import { localePrefix, type Locale } from '../lib/i18n';
+import { PHONE_MODELS } from '../lib/models';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const lp = localePrefix(lang);
+const url = (p: string) => `${lp}${p}`;
+const intl = lang === 'en' ? 'en-IE' : lang === 'de' ? 'de-DE' : 'fr-FR';
+const money = (c: number) => new Intl.NumberFormat(intl, { style: 'currency', currency: siteConfig.shop.currency }).format(c / 100);
+const flat = money(siteConfig.shop?.customCasePriceCents ?? 1990);
+const relief = money(siteConfig.shop?.customCaseReliefPriceCents ?? 2490);
+const iphones = PHONE_MODELS.filter((m) => m.brand === 'apple').map((m) => m.label);
+const galaxies = PHONE_MODELS.filter((m) => m.brand === 'samsung').map((m) => m.label);
+
+// Date limite de commande pour une livraison avant le 14 février en France.
+const DEADLINE = new Date('2027-02-03T12:00:00Z');
+const deadline = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(DEADLINE);
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong class="text-cream font-medium">$1</strong>');
+const plain = (s: string) => s.replace(/\*\*/g, '');
+
+// Motifs de la boutique pour les amoureux, pour qui préfère un dessin.
+const DESIGNS = [
+  { slug: 'coque-chats-amoureux', name: { fr: 'Chats Amoureux', en: 'Cats in Love', de: 'Verliebte Katzen' } },
+  { slug: 'coque-chiens-amoureux', name: { fr: 'Chiens Amoureux', en: 'Dogs in Love', de: 'Verliebte Hunde' } },
+  { slug: 'coque-coeur-noeud', name: { fr: 'Cœur et Nœud', en: 'Heart & Bow', de: 'Herz und Schleife' } },
+  { slug: 'coque-cygnes-baroques', name: { fr: 'Cygnes Baroques', en: 'Baroque Swans', de: 'Barocke Schwäne' } },
+].map((d) => ({ ...d, img: `/images/products/${d.slug}-plat-400w.webp` }));
+
+const T = {
+  fr: {
+    title: 'Coque Saint-Valentin personnalisée : le cadeau couple',
+    description: `Idée cadeau Saint-Valentin personnalisé : une coque de téléphone avec vos photos de couple, vos prénoms ou une date. Pour lui ou pour elle, imprimée à l'unité en France, dès ${flat}.`,
+    h1: 'Une coque personnalisée pour la Saint-Valentin',
+    intro: `Pour la Saint-Valentin, offrez un cadeau qu'il ou elle aura en main tous les jours : une **coque personnalisée** avec une photo de vous deux, vos prénoms ou la date de votre rencontre. Créée en quelques minutes dans notre studio, elle est imprimée à l'unité dans notre atelier en France.`,
+    cta: 'Créer notre coque',
+    price: `À partir de ${flat}, ${relief} en relief · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    deadlineTitle: 'Date limite pour la Saint-Valentin',
+    deadlineText: `Pour une livraison **avant le 14 février en France**, commandez au plus tard le **${deadline}**. Chaque coque est fabriquée à la commande : plus vous commandez tôt, plus vous êtes tranquille.`,
+    whoTitle: 'Une idée pour chaque couple',
+    who: [
+      ['Pour elle', 'Une photo de vous deux en plein format, ou le modèle **Amour rose** avec vos prénoms. Un cadeau romantique qui ne finira pas dans un tiroir.'],
+      ['Pour lui', 'Une photo de votre dernier voyage, ses initiales dorées, ou une coque aux couleurs de son équipe avec la [coque foot personnalisée](/coque-foot-personnalisee/).'],
+      ['Coques assorties', 'Deux coques qui se répondent : la même photo, ou chacun la moitié d\'une image. Une **coque couple** pour vous deux.'],
+      ['Votre histoire', 'Un **pêle-mêle** de vos plus beaux souvenirs : premier rendez-vous, voyages, fous rires, dans des cadres Polaroid.'],
+      ['Une date qui compte', 'Le modèle **Toi & Moi** avec la date de votre rencontre, de votre mariage ou de vos fiançailles.'],
+      ['Un mot doux', 'Un surnom, un mot doux ou une phrase rien qu\'à vous, avec nos polices manuscrites.'],
+    ],
+    formatsTitle: 'Les modèles préférés des amoureux',
+    formats: [
+      ['Toi & Moi', 'Deux photos et vos prénoms, réunis sur une coque.'],
+      ['Amour rose', 'Un décor tendre pour une photo de couple et un mot doux.'],
+      ['Polaroid', 'Une à plusieurs photos dans des cadres façon Polaroid.'],
+      ['Pêle-mêle', 'Un collage de vos souvenirs, plusieurs photos sur une coque.'],
+    ],
+    stepsTitle: 'Comment créer votre coque de Saint-Valentin ?',
+    steps: [
+      ['Choisissez son téléphone', "Repérez discrètement le modèle exact (Réglages, puis « Informations »). La coque est fabriquée pour lui."],
+      ['Ajoutez vos photos', 'Importez vos photos de couple, choisissez un modèle (Toi & Moi, Amour rose, Polaroid…), ajoutez vos prénoms. Vous voyez le rendu en direct.'],
+      ['Recevez-la à temps', `Commandez avant le **${deadline}** pour une livraison avant le 14 février en France.`],
+    ],
+    reliefTitle: 'À plat ou en relief',
+    reliefText: `**À plat (${flat})** : surface lisse, couleurs fidèles à vos photos. **En relief (${relief})** : l'encre est déposée en plusieurs couches, le motif se sent sous le doigt. Un effet qui surprend au déballage.`,
+    secretTitle: 'Garder la surprise',
+    secretText: "Vos photos de couple sont déjà dans votre téléphone. Pour le modèle, un coup d'œil à son téléphone suffit : la marque et la taille du bloc photo vous mettent sur la piste.",
+    designsTitle: 'Plutôt un motif tout prêt ?',
+    designsText: "Plus de 200 motifs exclusifs, à offrir sans rien créer. Quelques idées pour les amoureux :",
+    designsAll: 'Voir les coques romantiques',
+    modelsTitle: 'Modèles compatibles',
+    modelsMore: 'Xiaomi, Redmi, Google Pixel, Honor et d\'autres Samsung sont aussi disponibles (certains sur commande, 2 jours de délai en plus).',
+    faqTitle: 'Questions fréquentes sur la coque de Saint-Valentin',
+    faq: [
+      ['Jusqu’à quand commander pour la recevoir avant la Saint-Valentin ?', `En France, commandez au plus tard le ${deadline}. Pour une livraison hors de France, commandez quelques jours plus tôt.`],
+      ['Combien coûte une coque personnalisée ?', `${flat} à plat et ${relief} en relief, quel que soit le nombre de photos et de textes.`],
+      ['Peut-on commander deux coques assorties ?', 'Oui : créez la première, ajoutez-la au panier, puis recommencez avec le modèle de téléphone de l’autre. Chaque coque est fabriquée pour son téléphone, même si vos modèles sont différents.'],
+      ['Je ne connais pas le modèle de son téléphone, comment faire ?', "Le nom exact se trouve dans Réglages, puis « Informations » (iPhone) ou « À propos du téléphone » (Android). Vous pouvez aussi nous écrire avec une photo du téléphone : on vous aide à l'identifier."],
+      ['Ma photo n’est pas parfaite, est-ce grave ?', 'Une photo prise avec un smartphone récent suffit. En cas de doute, l’onglet Aide du studio vous permet d’envoyer vos photos : notre atelier prépare le design pour vous (6,90 €, ajoutés seulement si vous commandez).'],
+      ['Puis-je la retourner si elle ne plaît pas ?', 'Une coque personnalisée est fabriquée pour une seule personne : comme le prévoit la loi, elle ne bénéficie pas du droit de rétractation. En cas de défaut d’impression, nous la refaisons. Les coques à motifs de la boutique peuvent, elles, être retournées sous 14 jours.'],
+    ],
+    more: 'Envie d’autres idées ? <a href="URL" class="underline underline-offset-4 hover:text-cream transition-colors">Coque personnalisée avec vos photos</a>',
+    home: 'Accueil',
+    parent: 'Coque personnalisée',
+  },
+  en: {
+    title: "Custom Valentine's Day phone case: the couple gift",
+    description: `Personalised Valentine's gift idea: a phone case with your couple photos, your names or a special date. For him or for her, printed one at a time in France, from ${flat}.`,
+    h1: "A custom phone case for Valentine's Day",
+    intro: `For Valentine's Day, give a gift they will hold every day: a **custom phone case** with a photo of you both, your names or the date you met. Created in a few minutes in our studio, it is printed one at a time in our workshop in France.`,
+    cta: 'Create our case',
+    price: `From ${flat}, ${relief} raised · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    deadlineTitle: "Valentine's Day order deadline",
+    deadlineText: `For delivery **before 14 February in France**, order by **${deadline}**. Outside France, please order a few days earlier. Every case is made to order: the earlier you order, the more relaxed you can be.`,
+    whoTitle: 'An idea for every couple',
+    who: [
+      ['For her', 'A full-size photo of you both, or the **Pink love** template with your names. A romantic gift that never ends up in a drawer.'],
+      ['For him', 'A photo from your last trip, his golden initials, or his favourite team colours.'],
+      ['Matching cases', 'Two cases that go together: the same photo, or each one half of a picture. A **couple case** for both of you.'],
+      ['Your story', 'A **collage** of your best memories: first date, trips, laughs, in Polaroid frames.'],
+      ['A date that matters', 'The **You & Me** template with the date you met, got engaged or married.'],
+      ['A sweet word', 'A nickname, a sweet word or a phrase only you two understand, in our handwritten fonts.'],
+    ],
+    formatsTitle: 'Favourite templates for couples',
+    formats: [
+      ['You & Me', 'Two photos and your names, together on one case.'],
+      ['Pink love', 'A tender background for a couple photo and a sweet word.'],
+      ['Polaroid', 'One or more photos in Polaroid-style frames.'],
+      ['Collage', 'A collage of your memories, several photos on one case.'],
+    ],
+    stepsTitle: "How to create your Valentine's case",
+    steps: [
+      ['Pick their phone', 'Discreetly check the exact model (Settings, then "About"). The case is made for it.'],
+      ['Add your photos', 'Upload your couple photos, pick a template (You & Me, Pink love, Polaroid…), add your names. You see the result live.'],
+      ['Get it in time', `Order by **${deadline}** for delivery before 14 February in France.`],
+    ],
+    reliefTitle: 'Flat or raised',
+    reliefText: `**Flat (${flat})**: smooth surface, colours true to your photos. **Raised (${relief})**: the ink is built up in several layers, so you can feel the design. A lovely surprise when unwrapping.`,
+    secretTitle: 'Keep it a surprise',
+    secretText: 'Your couple photos are already on your phone. For the model, a quick look at their phone is enough: the brand and camera block size will put you on the right track.',
+    designsTitle: 'Prefer a ready-made design?',
+    designsText: '200+ exclusive designs, to give without creating anything. A few ideas for lovers:',
+    designsAll: 'See the romantic cases',
+    modelsTitle: 'Compatible models',
+    modelsMore: 'Xiaomi, Redmi, Google Pixel, Honor and more Samsung models are also available (some made to order, 2 extra days).',
+    faqTitle: "Valentine's case FAQ",
+    faq: [
+      ["When should I order to receive it before Valentine's Day?", `In France, order by ${deadline}. For delivery outside France, order a few days earlier.`],
+      ['How much does a custom case cost?', `${flat} flat and ${relief} raised, whatever the number of photos and texts.`],
+      ['Can we order two matching cases?', 'Yes: create the first one, add it to your cart, then start again with the other phone model. Each case is made for its phone, even if your models are different.'],
+      ["I don't know their phone model, what should I do?", 'The exact name is in Settings, then "About". You can also send us a photo of the phone: we will help you identify it.'],
+      ['My photo is not perfect, is that a problem?', 'A photo from a recent smartphone is enough. If in doubt, the Help tab in the studio lets you send your photos: our workshop prepares the design for you (€6.90, only added if you order).'],
+      ["Can I return it if they don't like it?", 'A custom case is made for one person only: as the law provides, it is not covered by the right of withdrawal. If there is a print defect, we remake it. Ready-made designs from the shop can be returned within 14 days.'],
+    ],
+    more: 'Looking for more ideas? <a href="URL" class="underline underline-offset-4 hover:text-cream transition-colors">Custom case with your photos</a>',
+    home: 'Home',
+    parent: 'Custom case',
+  },
+  de: {
+    title: 'Handyhülle zum Valentinstag: das Pärchen-Geschenk',
+    description: `Personalisierte Geschenkidee zum Valentinstag: eine Handyhülle mit euren Pärchenfotos, euren Namen oder einem besonderen Datum. Für ihn oder für sie, einzeln in Frankreich gedruckt, ab ${flat}.`,
+    h1: 'Eine personalisierte Handyhülle zum Valentinstag',
+    intro: `Schenk zum Valentinstag etwas, das er oder sie jeden Tag in der Hand hat: eine **personalisierte Handyhülle** mit einem Foto von euch beiden, euren Namen oder dem Datum eures Kennenlernens. In wenigen Minuten in unserem Studio gestaltet, wird sie einzeln in unserem Atelier in Frankreich gedruckt.`,
+    cta: 'Unsere Hülle gestalten',
+    price: `Ab ${flat}, ${relief} erhaben · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    deadlineTitle: 'Bestellschluss für den Valentinstag',
+    deadlineText: `Für eine Lieferung **vor dem 14. Februar in Frankreich** bestelle bis spätestens **${deadline}**. Außerhalb Frankreichs bitte ein paar Tage früher. Jede Hülle wird auf Bestellung gefertigt: Je früher du bestellst, desto entspannter.`,
+    whoTitle: 'Eine Idee für jedes Paar',
+    who: [
+      ['Für sie', 'Ein Foto von euch beiden im Vollformat oder die Vorlage **Rosa Liebe** mit euren Namen. Ein romantisches Geschenk, das nicht in der Schublade landet.'],
+      ['Für ihn', 'Ein Foto von eurer letzten Reise, seine goldenen Initialen oder die Farben seines Lieblingsvereins.'],
+      ['Partnerhüllen', 'Zwei Hüllen, die zusammengehören: dasselbe Foto oder jeder eine Hälfte eines Bildes. Eine **Pärchenhülle** für euch beide.'],
+      ['Eure Geschichte', 'Eine **Collage** eurer schönsten Erinnerungen: erstes Date, Reisen, Lachanfälle, in Polaroid-Rahmen.'],
+      ['Ein wichtiges Datum', 'Die Vorlage **Du & Ich** mit dem Datum eures Kennenlernens, eurer Verlobung oder Hochzeit.'],
+      ['Ein liebes Wort', 'Ein Spitzname, ein liebes Wort oder ein Satz nur für euch zwei, in unseren Handschrift-Schriften.'],
+    ],
+    formatsTitle: 'Die Lieblingsvorlagen für Paare',
+    formats: [
+      ['Du & Ich', 'Zwei Fotos und eure Namen, vereint auf einer Hülle.'],
+      ['Rosa Liebe', 'Ein zarter Hintergrund für ein Pärchenfoto und ein liebes Wort.'],
+      ['Polaroid', 'Ein oder mehrere Fotos in Polaroid-Rahmen.'],
+      ['Collage', 'Eine Collage eurer Erinnerungen, mehrere Fotos auf einer Hülle.'],
+    ],
+    stepsTitle: 'So gestaltest du deine Valentinstags-Hülle',
+    steps: [
+      ['Wähle das Handymodell', 'Finde unauffällig das genaue Modell heraus (Einstellungen, dann „Info“). Die Hülle wird dafür gefertigt.'],
+      ['Füge eure Fotos hinzu', 'Lade eure Pärchenfotos hoch, wähle eine Vorlage (Du & Ich, Rosa Liebe, Polaroid…), füge eure Namen hinzu. Du siehst das Ergebnis live.'],
+      ['Rechtzeitig erhalten', `Bestelle bis **${deadline}** für eine Lieferung vor dem 14. Februar in Frankreich.`],
+    ],
+    reliefTitle: 'Flach oder erhaben',
+    reliefText: `**Flach (${flat})**: glatte Oberfläche, farbgetreu zu deinen Fotos. **Erhaben (${relief})**: Die Tinte wird in mehreren Schichten aufgetragen, das Motiv ist fühlbar. Eine schöne Überraschung beim Auspacken.`,
+    secretTitle: 'Die Überraschung bewahren',
+    secretText: 'Eure Pärchenfotos sind schon auf deinem Handy. Für das Modell reicht ein Blick auf sein oder ihr Handy: Marke und Größe des Kamerablocks bringen dich auf die richtige Spur.',
+    designsTitle: 'Lieber ein fertiges Motiv?',
+    designsText: 'Über 200 exklusive Motive, zum Verschenken ohne selbst zu gestalten. Ein paar Ideen für Verliebte:',
+    designsAll: 'Romantische Hüllen ansehen',
+    modelsTitle: 'Kompatible Modelle',
+    modelsMore: 'Xiaomi, Redmi, Google Pixel, Honor und weitere Samsung-Modelle sind ebenfalls erhältlich (manche auf Bestellung, 2 Tage länger).',
+    faqTitle: 'Häufige Fragen zur Valentinstags-Hülle',
+    faq: [
+      ['Bis wann bestellen, um sie vor dem Valentinstag zu erhalten?', `In Frankreich bis spätestens ${deadline}. Für eine Lieferung außerhalb Frankreichs ein paar Tage früher.`],
+      ['Was kostet eine personalisierte Hülle?', `${flat} flach und ${relief} erhaben, egal wie viele Fotos und Texte.`],
+      ['Können wir zwei Partnerhüllen bestellen?', 'Ja: Gestalte die erste, lege sie in den Warenkorb und beginne dann mit dem anderen Handymodell von vorn. Jede Hülle wird für ihr Handy gefertigt, auch wenn eure Modelle verschieden sind.'],
+      ['Ich kenne das Handymodell nicht, was tun?', 'Der genaue Name steht unter Einstellungen, dann „Info“ (iPhone) oder „Telefoninfo“ (Android). Du kannst uns auch ein Foto des Handys schicken: Wir helfen dir, es zu erkennen.'],
+      ['Mein Foto ist nicht perfekt, ist das schlimm?', 'Ein Foto von einem aktuellen Smartphone reicht. Im Zweifel kannst du deine Fotos über den Hilfe-Tab im Studio schicken: Unser Atelier bereitet das Design für dich vor (6,90 €, nur bei Bestellung berechnet).'],
+      ['Kann ich sie zurückgeben, wenn sie nicht gefällt?', 'Eine personalisierte Hülle wird für eine einzige Person gefertigt: Laut Gesetz gilt dafür kein Widerrufsrecht. Bei einem Druckfehler drucken wir sie neu. Fertige Motive aus dem Shop können innerhalb von 14 Tagen zurückgegeben werden.'],
+    ],
+    more: 'Noch mehr Ideen? <a href="URL" class="underline underline-offset-4 hover:text-cream transition-colors">Handyhülle mit deinen Fotos</a>',
+    home: 'Startseite',
+    parent: 'Handyhülle mit Foto',
+  },
+}[lang];
+
+// Lien éventuel dans un texte : [libellé](/chemin/) → <a>, préfixé par la langue.
+const mdl = (s: string) => md(s).replace(/\[(.+?)\]\((\/[^)]*)\)/g, (_, t, p) => `<a href="${url(p)}" class="underline underline-offset-4 hover:text-cream transition-colors">${t}</a>`);
+
+const pageUrl = `${siteConfig.url}${url('/coque-saint-valentin/')}`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: T.home, item: `${siteConfig.url}${url('/')}` },
+      { '@type': 'ListItem', position: 2, name: T.parent, item: `${siteConfig.url}${url('/coque-personnalisee/')}` },
+      { '@type': 'ListItem', position: 3, name: T.h1, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: T.stepsTitle,
+    step: T.steps.map(([name, text], i) => ({ '@type': 'HowToStep', position: i + 1, name, text: plain(text) })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: T.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })),
+  },
+];
+const h2 = 'text-2xl md:text-3xl font-medium tracking-tight text-cream';
+const card = 'rounded-2xl border border-white/[0.08] bg-panel p-6';
+---
+
+<BaseLayout title={`${T.title} | ${siteConfig.name}`} description={T.description} jsonLd={jsonLd} image="/images/menu-studio-wide.webp">
+  <div class="crumbs-shell max-w-7xl mx-auto px-6 pt-6 md:pt-8 pb-16 md:pb-24">
+    <nav class="site-breadcrumb flex items-center gap-2 text-xs text-n-500 mb-6 font-light" aria-label="breadcrumb">
+      <a href={url('/')} class="hover:text-cream transition-colors">{T.home}</a>
+      <span>/</span>
+      <a href={url('/coque-personnalisee/')} class="hover:text-cream transition-colors">{T.parent}</a>
+      <span>/</span>
+      <span class="text-n-400">{T.h1}</span>
+    </nav>
+
+    <section class="grid md:grid-cols-2 gap-8 md:gap-12 items-center mb-14">
+      <div class="order-2 md:order-1">
+        <h1 class="text-4xl md:text-5xl font-medium tracking-tight text-cream leading-[1.1] mb-5">{T.h1}</h1>
+        <p class="text-base md:text-lg text-n-400 font-light leading-relaxed mb-7" set:html={md(T.intro)} />
+        <a href={url('/personnaliser')} class="btn-primary inline-flex items-center gap-2">{T.cta} →</a>
+        <p class="text-sm text-n-500 font-light mt-4">{T.price}</p>
+      </div>
+      <img class="order-1 md:order-2 w-full rounded-3xl object-cover aspect-[5/2] md:aspect-[4/3]" src="/images/menu-studio-wide.webp"
+        alt={T.h1} width="1400" height="560" fetchpriority="high" decoding="async" />
+    </section>
+
+    <section class={`${card} mb-20 max-w-3xl`} aria-label={T.deadlineTitle}>
+      <h2 class="text-lg font-medium text-cream mb-2">💝 {T.deadlineTitle}</h2>
+      <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(T.deadlineText)} />
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.whoTitle}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {T.who.map(([name, text]) => (
+          <div class={card}>
+            <h3 class="text-lg font-medium text-cream mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed" set:html={mdl(text)} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.formatsTitle}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {T.formats.map(([name, text]) => (
+          <div class={card}>
+            <h3 class="text-lg font-medium text-cream mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed">{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.stepsTitle}</h2>
+      <ol class="grid md:grid-cols-3 gap-6">
+        {T.steps.map(([name, text], i) => (
+          <li class={card}>
+            <span class="text-xs font-medium text-n-500 tracking-widest">0{i + 1}</span>
+            <h3 class="text-lg font-medium text-cream mt-2 mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(text)} />
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="grid md:grid-cols-2 gap-6 mb-20">
+      {[[T.reliefTitle, T.reliefText], [T.secretTitle, T.secretText]].map(([h, p]) => (
+        <div class={card}>
+          <h2 class="text-lg font-medium text-cream mb-2">{h}</h2>
+          <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(p)} />
+        </div>
+      ))}
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-3`}>{T.designsTitle}</h2>
+      <p class="text-base text-n-400 font-light mb-8 max-w-2xl">{T.designsText}</p>
+      <ul class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {DESIGNS.map((d) => (
+          <li>
+            <a href={url(`/product/${d.slug}/`)} class="group block">
+              <img src={d.img} alt={d.name[lang]} width="400" height="500" loading="lazy" decoding="async"
+                class="w-full aspect-[4/5] object-cover rounded-[1.4rem] border border-white/[0.08] group-hover:scale-[1.02] transition-transform duration-300" />
+              <span class="block mt-3 text-sm font-medium text-cream">{d.name[lang]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="text-sm text-n-400 font-light mt-6">
+        <a href={url('/product-category/coques-romantique/')} class="underline underline-offset-4 hover:text-cream transition-colors">{T.designsAll} →</a>
+      </p>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-5`}>{T.modelsTitle}</h2>
+      <p class="text-sm text-n-400 font-light leading-relaxed"><strong class="text-cream font-medium">iPhone :</strong> {iphones.join(', ')}</p>
+      <p class="text-sm text-n-400 font-light leading-relaxed mt-2"><strong class="text-cream font-medium">Samsung :</strong> {galaxies.join(', ')}</p>
+      <p class="text-sm text-n-400 font-light leading-relaxed mt-2">{T.modelsMore}</p>
+    </section>
+
+    <section class="max-w-3xl mb-16">
+      <h2 class={`${h2} mb-6`}>{T.faqTitle}</h2>
+      <div class="space-y-3">
+        {T.faq.map(([q, a]) => (
+          <details class="rounded-2xl border border-white/[0.08] bg-panel px-6 py-4">
+            <summary class="cursor-pointer font-medium text-cream"><h3 class="inline text-base font-medium">{q}</h3></summary>
+            <p class="mt-3 text-sm text-n-400 font-light leading-relaxed" set:html={md(a)} />
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <div class="text-center">
+      <a href={url('/personnaliser')} class="btn-primary inline-flex items-center gap-2">{T.cta} →</a>
+      <p class="text-sm text-n-500 font-light mt-4" set:html={T.more.replace('URL', url('/coque-personnalisee/'))} />
+    </div>
+  </div>
+</BaseLayout>

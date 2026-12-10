@@ -122,6 +122,11 @@ jobs:
           for attempt in 1 2 3; do
             if timeout 300 git push --no-thin "$LEASE" origin "${COMMIT}:refs/heads/hostinger-deploy"; then
               echo "✅ branche hostinger-deploy mise à jour depuis ${GITHUB_SHA::7} ($(git rev-parse --short "$COMMIT"))"
+              # Pages HTML changées depuis le dernier déploiement : signalées à
+              # Bing (et donc à ChatGPT) par IndexNow à l'étape suivante.
+              if [ -n "${PARENT:-}" ]; then
+                git diff --name-only "$PARENT" "$COMMIT" -- '*.html' > "$GITHUB_WORKSPACE/indexnow-pages.txt" || true
+              fi
               exit 0
             fi
             echo "::warning::push échoué ou bloqué (tentative ${attempt}/3), nouvel essai dans 15 s"
@@ -129,3 +134,44 @@ jobs:
           done
           echo "::error::impossible de pousser sur hostinger-deploy après 3 tentatives"
           exit 1
+
+      # ─── IndexNow (Bing, Yandex… et ChatGPT, qui cherche via Bing) ────────
+      # Attend que Hostinger serve ce build (build-info.txt), puis signale les
+      # pages modifiées. La clé est publique par conception : le fichier
+      # /147ba6a7f8649a07168998da589b8a15.txt à la racine du site prouve qu'on en est propriétaire.
+      # N'échoue jamais le déploiement.
+      - name: Signaler les pages modifiées (IndexNow)
+        if: success()
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          INDEXNOW_KEY: 147ba6a7f8649a07168998da589b8a15
+          SITE: https://moroji.com
+        run: |
+          set -uo pipefail
+          F="$GITHUB_WORKSPACE/indexnow-pages.txt"
+          [ -s "$F" ] || { echo "Aucune page modifiée"; exit 0; }
+          for i in $(seq 1 40); do
+            curl -fsS "$SITE/build-info.txt" 2>/dev/null | grep -q "$GITHUB_SHA" && break
+            sleep 20
+          done
+          python3 - "$F" <<'PY'
+          import json, os, sys, urllib.request
+          site, key = os.environ["SITE"], os.environ["INDEXNOW_KEY"]
+          urls = []
+          for line in open(sys.argv[1]):
+              path = line.strip()
+              if not path.endswith("index.html"):
+                  continue  # 404.html et autres pages techniques
+              urls.append(site + "/" + path[: -len("index.html")])
+          urls = urls[:10000]
+          if not urls:
+              print("Aucune URL publique"); sys.exit(0)
+          body = json.dumps({"host": "moroji.com", "key": key, "keyLocation": f"{site}/{key}.txt", "urlList": urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  print(f"IndexNow : {len(urls)} URL envoyées, réponse {r.status}")
+          except Exception as e:
+              print(f"::warning::IndexNow a échoué : {e}")
+          PY
