@@ -15,6 +15,7 @@ import { getCollection } from 'astro:content';
 import { inlineMd } from '../lib/inline-md';
 import { parseEntrySlug, localePrefix, localeMeta, type Locale } from '../lib/i18n';
 import { unsplashSrcset } from '../lib/image';
+import { getPopularity, getSales } from '../lib/recommend';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -29,7 +30,7 @@ const TEXTS = {
     eyebrow: 'Coques en relief', heroLines: ['Le design', 'prend du', 'relief.'],
     seoH1: 'Coques de téléphone personnalisées pour iPhone et Samsung : ',
     seeCollection: 'Voir la collection', createCase: 'Créer ma coque',
-    selection: 'Sélection', featured: 'Produits en vedette', viewAll: 'Voir tout', from: 'À partir de',
+    selection: 'Coups de cœur clients', featured: 'Meilleures ventes', viewAll: 'Voir tout', from: 'À partir de',
     studioAlt: "Une table de travail où l'on choisit ses visuels : la coque vierge d'un côté, les coques imprimées alignées de l'autre",
     studioTitle: 'Personnalisez votre coque', collection: 'Collection',
     prevProducts: 'Produits précédents', nextProducts: 'Produits suivants', swipe: 'Glissez pour explorer',
@@ -56,7 +57,7 @@ const TEXTS = {
     eyebrow: 'Raised-print cases', heroLines: ['Design', 'you can', 'feel.'],
     seoH1: 'Custom phone cases for iPhone and Samsung: ',
     seeCollection: 'View the collection', createCase: 'Create my case',
-    selection: 'Selection', featured: 'Featured products', viewAll: 'View all', from: 'From',
+    selection: 'Customer favourites', featured: 'Best sellers', viewAll: 'View all', from: 'From',
     studioAlt: 'A work table where designs are chosen: the blank case on one side, printed cases lined up on the other',
     studioTitle: 'Customise your case', collection: 'Collection',
     prevProducts: 'Previous products', nextProducts: 'Next products', swipe: 'Swipe to explore',
@@ -83,7 +84,7 @@ const TEXTS = {
     eyebrow: 'Hüllen mit Relief', heroLines: ['Design', 'zum', 'Anfassen.'],
     seoH1: 'Personalisierte Handyhüllen für iPhone und Samsung: ',
     seeCollection: 'Zur Kollektion', createCase: 'Hülle gestalten',
-    selection: 'Auswahl', featured: 'Ausgewählte Produkte', viewAll: 'Alle ansehen', from: 'Ab',
+    selection: 'Kundenlieblinge', featured: 'Bestseller', viewAll: 'Alle ansehen', from: 'Ab',
     studioAlt: 'Ein Arbeitstisch, an dem Motive ausgewählt werden: die leere Hülle auf der einen Seite, die bedruckten Hüllen auf der anderen',
     studioTitle: 'Gestalte deine Hülle', collection: 'Kollektion',
     prevProducts: 'Vorherige Produkte', nextProducts: 'Nächste Produkte', swipe: 'Wischen zum Entdecken',
@@ -125,11 +126,21 @@ const sortedProducts = allProducts
       data: { ...p.data, name: tr?.data.name ?? p.data.name, imageAlt: tr?.data.imageAlt ?? p.data.imageAlt },
     };
   });
-// 8 produits "vedettes" : d'abord ceux marqués featured, puis les plus récents
-const featuredProducts = [
-  ...sortedProducts.filter(p => p.data.featured),
-  ...sortedProducts.filter(p => !p.data.featured),
-].slice(0, 8);
+// 8 meilleures ventes : coques vendues sur 365 jours (API popularity du
+// widget, lue au build ; le site est reconstruit chaque nuit). À égalité ou
+// pour compléter : popularité récente (vues, paniers), puis les fiches
+// marquées featured, puis l'ordre du catalogue. Sans réseau, on retombe
+// sur featured puis l'ordre du catalogue.
+const [sales, scores] = await Promise.all([getSales(), getPopularity()]);
+const featuredProducts = sortedProducts
+  .map((p, i) => ({ p, i }))
+  .sort((a, b) =>
+    (sales[b.p.slug] ?? 0) - (sales[a.p.slug] ?? 0)
+    || (scores[b.p.slug] ?? 0) - (scores[a.p.slug] ?? 0)
+    || Number(!!b.p.data.featured) - Number(!!a.p.data.featured)
+    || a.i - b.i)
+  .map(({ p }) => p)
+  .slice(0, 8);
 
 // Produits par catégorie (TOUS les produits, pas juste quelques-uns)
 function byCategory(slug: string) {

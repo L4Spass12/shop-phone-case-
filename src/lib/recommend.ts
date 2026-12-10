@@ -17,23 +17,35 @@ type Candidate = { slug: string; name: string; categories: string[] };
 const GENERIC = new Set(['coques-iphone']);
 const STOP = new Set(['coque', 'de', 'des', 'du', 'la', 'le', 'les', 'et', 'en', 'aux', 'au', 'a', 'sur', 'dans', 'un', 'une', 'd', 'l']);
 
-let popularity: Promise<Record<string, number>> | null = null;
+type PopularityBody = { scores: Record<string, number>; sales: Record<string, number> };
+let popularity: Promise<PopularityBody> | null = null;
 
-export function getPopularity(): Promise<Record<string, number>> {
+// Une seule requête par build pour les deux chiffres (scores et ventes).
+function loadPopularity(): Promise<PopularityBody> {
   if (popularity) return popularity;
   const atelier = siteConfig.shop?.atelier ?? {};
+  const pick = (v: unknown) => (v && typeof v === 'object' ? (v as Record<string, number>) : {});
   popularity = (async () => {
     try {
       const origin = new URL(atelier.widgetUrl ?? '').origin;
       const res = await fetch(`${origin}/api/public/popularity?shop_id=${atelier.shopId}`);
-      if (!res.ok) return {};
+      if (!res.ok) return { scores: {}, sales: {} };
       const body = await res.json();
-      return body?.scores && typeof body.scores === 'object' ? (body.scores as Record<string, number>) : {};
+      return { scores: pick(body?.scores), sales: pick(body?.sales) };
     } catch {
-      return {};
+      return { scores: {}, sales: {} };
     }
   })();
   return popularity;
+}
+
+export async function getPopularity(): Promise<Record<string, number>> {
+  return (await loadPopularity()).scores;
+}
+
+/** Coques vendues par fiche sur les 365 derniers jours (hors personnalisées). */
+export async function getSales(): Promise<Record<string, number>> {
+  return (await loadPopularity()).sales;
 }
 
 /** « Coque Chats amoureux » → {chat, amoureux} : accents et pluriels retirés. */
