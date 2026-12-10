@@ -9,3 +9,7 @@ keywords:
   - "heart phone case"
   - "valentine phone case"
 ---
+
+## Create a case for two
+
+Want a case that tells your story? Create a [couple case](/en/coque-couple/) with your photos together, your names or the date you met, or give a [Valentine's Day case](/en/coque-saint-valentin/) for 14 February. To bring several memories together, try the [Polaroid case](/en/coque-polaroid/).

@@ -8,3 +8,7 @@ keywords:
   - "handyhülle sprüche"
   - "handyhülle mit spruch"
 ---
+
+## Deine eigenen Worte auf einer Hülle
+
+Lieber eine eigene Botschaft? Gestalte eine [Hülle mit Namen](/de/coque-prenom/) mit einem Namen, Initialen oder einem Satz deiner Wahl, in einer von 14 Schriften. Als Geschenk zu zweit gibt es auch die [Pärchenhülle](/de/coque-couple/).

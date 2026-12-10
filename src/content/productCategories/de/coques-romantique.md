@@ -9,3 +9,7 @@ keywords:
   - "handyhülle herz"
   - "valentinstag geschenk"
 ---
+
+## Eine Hülle zu zweit gestalten
+
+Lust auf eine Hülle, die eure Geschichte erzählt? Gestalte eine [Pärchenhülle](/de/coque-couple/) mit euren Fotos, euren Namen oder dem Datum eures Kennenlernens, oder verschenke eine [Valentinstag-Hülle](/de/coque-saint-valentin/) zum 14. Februar. Für mehrere Erinnerungen probiere die [Polaroid-Hülle](/de/coque-polaroid/).

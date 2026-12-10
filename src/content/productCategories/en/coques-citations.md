@@ -8,3 +8,7 @@ keywords:
   - "quote phone case"
   - "phone case with words"
 ---
+
+## Your own words on a case
+
+Prefer your own message? Create a [name case](/en/coque-prenom/) with a name, initials or the sentence you like, in one of 14 fonts. For a gift for two, see also the [couple case](/en/coque-couple/).

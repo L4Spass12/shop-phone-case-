@@ -68,10 +68,12 @@ const T = {
     ideasTitle: 'Idées de coque personnalisée',
     ideasIntro: 'Besoin d’inspiration ? Voici les créations que nos clients préfèrent.',
     ideas: [
-      ['Coque personnalisée couple', 'Votre plus belle photo à deux, une date qui compte ou vos deux prénoms : le modèle « Toi & Moi » est fait pour ça.'],
-      ['Coque avec votre animal', 'Votre chien ou votre chat sur votre **coque personnalisée**, en photo ou en relief pour un effet encore plus vivant.'],
-      ['Coque photo de famille', 'Les enfants, un mariage, une naissance : un collage de souvenirs que vous gardez toujours sur vous.'],
-      ['Coque avec prénom ou texte', 'Un prénom, une citation, des initiales : ajoutez votre texte avec la police et la couleur de votre choix.'],
+      ['Coque personnalisée couple', 'Votre plus belle photo à deux, une date qui compte ou vos deux prénoms : le modèle « Toi & Moi » est fait pour ça.', '/coque-couple/'],
+      ['Coque avec votre animal', 'Votre chien ou votre chat sur votre **coque personnalisée**, en photo ou en relief pour un effet encore plus vivant.', '/coque-photo-chien/'],
+      ['Coque pêle-mêle photo', 'Les enfants, un mariage, un voyage : un collage de plusieurs photos que vous gardez toujours sur vous.', '/coque-pele-mele/'],
+      ['Coque avec prénom ou texte', 'Un prénom, une citation, des initiales : ajoutez votre texte avec la police et la couleur de votre choix.', '/coque-prenom/'],
+      ['Coque Polaroid', 'Vos photos dans des cadres blancs façon photo instantanée, de 1 à 17 souvenirs.', '/coque-polaroid/'],
+      ['Coque Saint-Valentin', 'Un cadeau romantique pour le 14 février, avec vos photos à deux et un mot doux.', '/coque-saint-valentin/'],
     ],
     dogLink: 'Votre chien sur votre coque ? Créez votre **coque photo chien** avec son nom.',
     catLink: 'Votre chat sur votre coque ? Créez votre **coque photo chat** avec son nom.',
@@ -125,10 +127,12 @@ const T = {
     ideasTitle: 'Custom phone case ideas',
     ideasIntro: 'Looking for inspiration? Here are our customers’ favourite designs.',
     ideas: [
-      ['Couple phone case', 'Your best photo together, a special date or both your names: the “You & Me” template is made for it.'],
-      ['Pet phone case', 'Your dog or cat on your **custom case**, as a photo or raised for an even more lifelike effect.'],
-      ['Family photo case', 'Kids, a wedding, a birth: a collage of memories you always carry with you.'],
-      ['Name or text case', 'A name, a quote, initials: add your text in the font and colour you like.'],
+      ['Couple phone case', 'Your best photo together, a special date or both your names: the “You & Me” template is made for it.', '/coque-couple/'],
+      ['Pet phone case', 'Your dog or cat on your **custom case**, as a photo or raised for an even more lifelike effect.', '/coque-photo-chien/'],
+      ['Photo collage case', 'Kids, a wedding, a trip: a collage of several photos you always carry with you.', '/coque-pele-mele/'],
+      ['Name or text case', 'A name, a quote, initials: add your text in the font and colour you like.', '/coque-prenom/'],
+      ['Polaroid case', 'Your photos in white instant-photo frames, from 1 to 17 memories.', '/coque-polaroid/'],
+      ["Valentine's Day case", 'A romantic gift for 14 February, with your photos together and a sweet word.', '/coque-saint-valentin/'],
     ],
     dogLink: 'Your dog on your case? Create your **custom dog phone case** with its name.',
     catLink: 'Your cat on your case? Create your **custom cat phone case** with its name.',
@@ -182,10 +186,12 @@ const T = {
     ideasTitle: 'Ideen für deine Handyhülle mit Foto',
     ideasIntro: 'Auf der Suche nach Inspiration? Das sind die Lieblingsdesigns unserer Kunden.',
     ideas: [
-      ['Pärchen-Handyhülle', 'Euer schönstes gemeinsames Foto, ein wichtiges Datum oder eure Namen: Die Vorlage „Du & Ich“ ist dafür gemacht.'],
-      ['Hülle mit deinem Haustier', 'Dein Hund oder deine Katze auf deiner **personalisierten Hülle**, als Foto oder mit Relief für einen noch lebendigeren Effekt.'],
-      ['Familienfoto-Hülle', 'Kinder, eine Hochzeit, eine Geburt: eine Collage voller Erinnerungen, die du immer dabeihast.'],
-      ['Hülle mit Name oder Text', 'Ein Name, ein Spruch, Initialen: Füge deinen Text in der Schrift und Farbe deiner Wahl hinzu.'],
+      ['Pärchen-Handyhülle', 'Euer schönstes gemeinsames Foto, ein wichtiges Datum oder eure Namen: Die Vorlage „Du & Ich“ ist dafür gemacht.', '/coque-couple/'],
+      ['Hülle mit deinem Haustier', 'Dein Hund oder deine Katze auf deiner **personalisierten Hülle**, als Foto oder mit Relief für einen noch lebendigeren Effekt.', '/coque-photo-chien/'],
+      ['Fotocollage-Hülle', 'Kinder, eine Hochzeit, eine Reise: eine Collage aus mehreren Fotos, die du immer dabeihast.', '/coque-pele-mele/'],
+      ['Hülle mit Name oder Text', 'Ein Name, ein Spruch, Initialen: Füge deinen Text in der Schrift und Farbe deiner Wahl hinzu.', '/coque-prenom/'],
+      ['Polaroid-Hülle', 'Deine Fotos in weißen Sofortbild-Rahmen, von 1 bis 17 Erinnerungen.', '/coque-polaroid/'],
+      ['Valentinstag-Hülle', 'Ein romantisches Geschenk zum 14. Februar, mit euren gemeinsamen Fotos und einem lieben Wort.', '/coque-saint-valentin/'],
     ],
     dogLink: 'Dein Hund auf deiner Hülle? Gestalte deine **Handyhülle mit Hundefoto** und seinem Namen.',
     catLink: 'Deine Katze auf deiner Hülle? Gestalte deine **Handyhülle mit Katzenfoto** und ihrem Namen.',
@@ -312,14 +318,16 @@ const card = 'rounded-2xl border border-white/[0.08] bg-panel p-6';
     <section class="mb-20">
       <h2 class={`${h2} mb-3`}>{T.ideasTitle}</h2>
       <p class="text-base text-n-400 font-light mb-8 max-w-2xl">{T.ideasIntro}</p>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {T.ideas.map(([name, text]) => (
-          <div class={card}>
-            <h3 class="text-lg font-medium text-cream mb-2">{name}</h3>
-            <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(text)} />
-          </div>
+      <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {T.ideas.map(([name, text, path]) => (
+          <li>
+            <a href={url(path)} class={`${card} group block h-full hover:border-white/20 transition-colors`}>
+              <h3 class="text-lg font-medium text-cream mb-2">{name} <span aria-hidden="true" class="inline-block text-n-500 group-hover:translate-x-1 group-hover:text-cream transition-transform">→</span></h3>
+              <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(text)} />
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
       <p class="text-sm text-n-400 font-light mt-6">
         <a href={url('/coque-photo-chien/')} class="underline underline-offset-4 hover:text-cream transition-colors" set:html={md(T.dogLink)} />
       </p>

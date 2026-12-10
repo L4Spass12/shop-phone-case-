@@ -9,3 +9,7 @@ keywords:
   - "coque phrase"
   - "coque message"
 ---
+
+## Vos propres mots sur une coque
+
+Vous préférez votre propre message ? Créez une [coque prénom](/coque-prenom/) avec un prénom, des initiales ou la phrase de votre choix, parmi 14 polices. Pour un cadeau à deux, voyez aussi la [coque couple](/coque-couple/).
