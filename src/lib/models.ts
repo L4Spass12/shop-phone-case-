@@ -182,7 +182,6 @@ export const ON_DEMAND_TEXT: Record<Locale, {
   title: (m: PhoneModel) => string;
   description: (m: PhoneModel, n: number) => string;
   intro: (m: PhoneModel, n: number) => string;
-  delay: string;
   cta: (m: PhoneModel) => string;
   lookalike: (m: PhoneModel, other: string) => string;
   imageNote: (m: PhoneModel) => string;
@@ -193,7 +192,6 @@ export const ON_DEMAND_TEXT: Record<Locale, {
     title: (m) => `Coque ${m.label} : motifs exclusifs ou personnalisée`,
     description: (m, n) => `${n} coques pour ${m.label} : fleurs, animaux, estampes japonaises, citations… ou votre photo. Imprimées à l'unité en France, livraison suivie.`,
     intro: (m, n) => `Tous nos motifs existent pour le ${m.label}, soit ${n} designs, et vous pouvez aussi créer la vôtre avec vos photos. Chaque coque transparente est moulée pour le ${m.label}, avec la découpe de son module photo, puis imprimée à l'unité dans notre atelier en France.`,
-    delay: `Fabriquée sur commande : ${OD_DAYS} jours de délai en plus, au même prix.`,
     cta: (m) => `Créer ma coque ${m.label} avec mes photos`,
     lookalike: (m, o) => `Attention à ne pas confondre le ${m.label} et le ${o} : ils n'ont pas le même format ni le même module photo, une coque de l'un ne va pas sur l'autre.`,
     imageNote: (m) => `Les visuels montrent le motif. Votre coque est fabriquée au format du ${m.label}.`,
@@ -209,7 +207,6 @@ export const ON_DEMAND_TEXT: Record<Locale, {
     title: (m) => `${m.label} case: exclusive designs or personalised`,
     description: (m, n) => `${n} cases for the ${m.label}: flowers, animals, Japanese prints, quotes… or your own photo. Printed one at a time in France, tracked shipping.`,
     intro: (m, n) => `Every design we make is available for the ${m.label}, ${n} in all, and you can also create your own with your photos. Each clear case is moulded for the ${m.label}, with the cut-out for its camera module, then printed one at a time in our workshop in France.`,
-    delay: `Made to order: ${OD_DAYS} extra days, same price.`,
     cta: (m) => `Create my ${m.label} case with my photos`,
     lookalike: (m, o) => `Don't mix up the ${m.label} and the ${o}: they don't share the same size or camera module, so a case for one won't fit the other.`,
     imageNote: (m) => `The pictures show the design. Your case is made to the ${m.label}'s exact size.`,
@@ -225,7 +222,6 @@ export const ON_DEMAND_TEXT: Record<Locale, {
     title: (m) => `${m.label} Hülle: exklusive Motive oder personalisiert`,
     description: (m, n) => `${n} Hüllen für das ${m.label}: Blumen, Tiere, japanische Drucke, Sprüche… oder dein eigenes Foto. Einzeln in Frankreich bedruckt, Versand mit Sendungsverfolgung.`,
     intro: (m, n) => `Jedes unserer Motive gibt es für das ${m.label}, insgesamt ${n} Designs, und du kannst auch deine eigene Hülle mit deinen Fotos gestalten. Jede transparente Hülle ist für das ${m.label} geformt, mit Aussparung für das Kameramodul, und wird einzeln in unserem Atelier in Frankreich bedruckt.`,
-    delay: `Auf Bestellung gefertigt: ${OD_DAYS} Tage längere Lieferzeit, gleicher Preis.`,
     cta: (m) => `Meine ${m.label} Hülle mit meinen Fotos gestalten`,
     lookalike: (m, o) => `Verwechsle das ${m.label} nicht mit dem ${o}: Größe und Kameramodul sind unterschiedlich, eine Hülle für das eine passt nicht auf das andere.`,
     imageNote: (m) => `Die Bilder zeigen das Motiv. Deine Hülle wird im Format des ${m.label} gefertigt.`,

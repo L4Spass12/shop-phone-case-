@@ -107,10 +107,6 @@ import CategoryChips from './CategoryChips.astro';
       <p class="text-base md:text-lg text-n-400 font-light leading-relaxed">{intro}</p>
       {OD && (
         <>
-          <p class="mt-5 inline-flex items-center gap-2 rounded-full border border-white/[0.12] px-4 py-2 text-sm text-cream">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h4V5H2v12h3" /><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1" /><circle cx="7.5" cy="17.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" /></svg>
-            {OD.delay}
-          </p>
           <div class="mt-6">
             <a href={url('/personnaliser/')} data-model-link={model.label} class="inline-block rounded-full bg-cream text-dark px-6 py-3 text-sm font-medium hover:bg-n-400 transition-colors">{OD.cta(model)} →</a>
           </div>
