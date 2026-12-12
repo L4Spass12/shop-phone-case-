@@ -4,7 +4,7 @@ import siteConfig from '../../site.config.mjs';
 const FORM_API = (() => { try { return new URL(siteConfig.shop?.atelier?.widgetUrl ?? '').origin + '/api/public/contact'; } catch { return ''; } })();
 import { t, localeFromPath, localePrefix } from '../lib/i18n';
 import { getCollection } from 'astro:content';
-import { PHONE_MODELS, MODEL_TEXT } from '../lib/models';
+import { PAGE_MODELS, MODEL_TEXT } from '../lib/models';
 
 const lang = localeFromPath(Astro.url.pathname);
 const lp = localePrefix(lang);
@@ -131,8 +131,8 @@ const BRAND_LABELS: Record<string, Record<string, string>> = {
       leur donne du poids (pas de page qui les regroupe : c'est la boutique). */}
   <nav class="max-w-7xl mx-auto mb-10 text-[11px] text-n-500 font-light leading-relaxed" aria-label={MODEL_TEXT[lang].footer}>
     <span class="text-n-400 mr-2">{MODEL_TEXT[lang].footer} :</span>
-    {PHONE_MODELS.map((m, i) => (
-      <><a href={url(`/coques/${m.id}/`)} class="hover:text-cream transition-colors">{m.label}</a>{i < PHONE_MODELS.length - 1 && <span class="mx-1.5">·</span>}</>
+    {PAGE_MODELS.map((m, i) => (
+      <><a href={url(`/coques/${m.id}/`)} class="hover:text-cream transition-colors">{m.label}</a>{i < PAGE_MODELS.length - 1 && <span class="mx-1.5">·</span>}</>
     ))}
   </nav>
 

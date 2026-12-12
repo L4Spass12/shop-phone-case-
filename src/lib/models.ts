@@ -16,7 +16,10 @@ export type PhoneModel = {
   label: string;
   /** Nom complet pour les textes : « Samsung Galaxy S25 Ultra ». */
   fullName: string;
-  brand: 'apple' | 'samsung';
+  brand: 'apple' | 'samsung' | 'honor';
+  /** Modèle sur commande (catalogue fournisseur) : pas de photos à lui, sa
+   *  page montre les visuels des motifs et annonce le délai. */
+  onDemand?: boolean;
   /** Modèle au même gabarit dont il reprend photos et calques (iPhone 18 Pro
    *  → 17 Pro, voir src/data/model-aliases.json). Libellé du modèle d'origine. */
   sameAs?: string;
@@ -30,6 +33,30 @@ export const PHONE_MODELS: PhoneModel[] = Object.entries(V._models).map(([id, la
     ...(alias ? { sameAs: V._models[alias.from] } : {}),
   };
 });
+
+/** Marques sur commande qui ont une page par modèle (/coques/honor-400/…). */
+const ON_DEMAND_PAGE_BRANDS = ['honor'] as const;
+const slugify = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** Pages des modèles sur commande : ni photos, ni épingles, juste la page. */
+export const ON_DEMAND_PAGE_MODELS: PhoneModel[] = ((siteConfig.phoneModels?.onDemand?.brands ?? []) as { id: string; models: string[] }[])
+  .filter((b) => (ON_DEMAND_PAGE_BRANDS as readonly string[]).includes(b.id))
+  .flatMap((b) => b.models.map((label) => ({ id: slugify(label), label, fullName: label, brand: b.id as PhoneModel['brand'], onDemand: true })));
+
+/** Toutes les pages /coques/<id>/ : modèles en stock puis sur commande. */
+export const PAGE_MODELS: PhoneModel[] = [...PHONE_MODELS, ...ON_DEMAND_PAGE_MODELS];
+
+/** Modèle facile à confondre (format et module photo différents). */
+const LOOKALIKE: Record<string, string> = {
+  'Honor 400': 'Honor 400 Lite', 'Honor 400 Lite': 'Honor 400',
+  'Honor 600': 'Honor 600 Pro', 'Honor 600 Pro': 'Honor 600',
+  'Honor X5C': 'Honor X5C Plus', 'Honor X5C Plus': 'Honor X5C',
+  'Honor Magic 7 Lite': 'Honor Magic 8 Lite', 'Honor Magic 8 Lite': 'Honor Magic 7 Lite',
+};
+export function lookalike(m: PhoneModel): PhoneModel | null {
+  const label = LOOKALIKE[m.label];
+  return (label && PAGE_MODELS.find((x) => x.label === label)) || null;
+}
 
 /** Modèles qui ont vraiment leurs photos (les alias reprennent celles d'un
  *  autre modèle et n'ont pas de fichiers à eux). */
@@ -145,6 +172,70 @@ export const MODEL_TEXT: Record<Locale, {
     home: 'Startseite',
     shop: 'Shop',
     footer: 'Hüllen nach Modell',
+  },
+};
+
+/** Textes des pages des modèles sur commande (Honor) : pas de photos sur le
+ *  téléphone, donc on le dit, on annonce le délai et on pousse le studio. */
+const OD_DAYS = siteConfig.phoneModels?.onDemand?.delayDays ?? 2;
+export const ON_DEMAND_TEXT: Record<Locale, {
+  title: (m: PhoneModel) => string;
+  description: (m: PhoneModel, n: number) => string;
+  intro: (m: PhoneModel, n: number) => string;
+  delay: string;
+  cta: (m: PhoneModel) => string;
+  lookalike: (m: PhoneModel, other: string) => string;
+  imageNote: (m: PhoneModel) => string;
+  faq: (m: PhoneModel) => { q: string; a: string }[];
+  brandPage: (brand: string) => string;
+}> = {
+  fr: {
+    title: (m) => `Coque ${m.label} : motifs exclusifs ou personnalisée`,
+    description: (m, n) => `${n} coques pour ${m.label} : fleurs, animaux, estampes japonaises, citations… ou votre photo. Imprimées à l'unité en France, livraison suivie.`,
+    intro: (m, n) => `Tous nos motifs existent pour le ${m.label}, soit ${n} designs, et vous pouvez aussi créer la vôtre avec vos photos. Chaque coque transparente est moulée pour le ${m.label}, avec la découpe de son module photo, puis imprimée à l'unité dans notre atelier en France.`,
+    delay: `Fabriquée sur commande : ${OD_DAYS} jours de délai en plus, au même prix.`,
+    cta: (m) => `Créer ma coque ${m.label} avec mes photos`,
+    lookalike: (m, o) => `Attention à ne pas confondre le ${m.label} et le ${o} : ils n'ont pas le même format ni le même module photo, une coque de l'un ne va pas sur l'autre.`,
+    imageNote: (m) => `Les visuels montrent le motif. Votre coque est fabriquée au format du ${m.label}.`,
+    faq: (m) => [
+      { q: `Ces coques sont-elles bien compatibles avec mon ${m.label} ?`, a: `Oui : choisissez « ${m.label} » sur la fiche produit, la coque est moulée pour ce modèle et uniquement lui. Le nom exact de votre téléphone se trouve dans Paramètres, puis « À propos du téléphone ».` },
+      { q: `Quel est le délai pour une coque ${m.label} ?`, a: `Le ${m.label} est fabriqué sur commande : comptez ${OD_DAYS} jours de plus qu'un modèle en stock, au même prix. La coque est ensuite expédiée en suivi, livrée en 3 jours ouvrés à domicile en France.` },
+      { q: `Puis-je mettre ma propre photo sur une coque ${m.label} ?`, a: `Oui : le studio de personnalisation fonctionne pour le ${m.label}. Photos, prénom, collage ou texte, avec un aperçu avant de commander.` },
+      { q: 'Comment la coque est-elle imprimée ?', a: 'Le motif est imprimé à l’unité au dos d’une coque transparente, dans notre atelier en France. Les boutons, le port de charge et le module photo restent accessibles.' },
+    ],
+    brandPage: (b) => `Toutes les coques ${b}`,
+  },
+  en: {
+    title: (m) => `${m.label} case: exclusive designs or personalised`,
+    description: (m, n) => `${n} cases for the ${m.label}: flowers, animals, Japanese prints, quotes… or your own photo. Printed one at a time in France, tracked shipping.`,
+    intro: (m, n) => `Every design we make is available for the ${m.label}, ${n} in all, and you can also create your own with your photos. Each clear case is moulded for the ${m.label}, with the cut-out for its camera module, then printed one at a time in our workshop in France.`,
+    delay: `Made to order: ${OD_DAYS} extra days, same price.`,
+    cta: (m) => `Create my ${m.label} case with my photos`,
+    lookalike: (m, o) => `Don't mix up the ${m.label} and the ${o}: they don't share the same size or camera module, so a case for one won't fit the other.`,
+    imageNote: (m) => `The pictures show the design. Your case is made to the ${m.label}'s exact size.`,
+    faq: (m) => [
+      { q: `Will these cases fit my ${m.label}?`, a: `Yes: pick "${m.label}" on the product page and the case is moulded for that model only. You can find your phone's exact name in Settings, then About phone.` },
+      { q: `How long does a ${m.label} case take?`, a: `The ${m.label} is made to order: allow ${OD_DAYS} more days than an in-stock model, at the same price. The case is then shipped with tracking; delivery times depend on your country.` },
+      { q: `Can I put my own photo on a ${m.label} case?`, a: `Yes: the design studio works for the ${m.label}. Photos, a name, a collage or text, with a preview before you order.` },
+      { q: 'How is the case printed?', a: 'The design is printed one at a time on the back of a clear case, in our workshop in France. Buttons, charging port and camera module stay accessible.' },
+    ],
+    brandPage: (b) => `All ${b} cases`,
+  },
+  de: {
+    title: (m) => `${m.label} Hülle: exklusive Motive oder personalisiert`,
+    description: (m, n) => `${n} Hüllen für das ${m.label}: Blumen, Tiere, japanische Drucke, Sprüche… oder dein eigenes Foto. Einzeln in Frankreich bedruckt, Versand mit Sendungsverfolgung.`,
+    intro: (m, n) => `Jedes unserer Motive gibt es für das ${m.label}, insgesamt ${n} Designs, und du kannst auch deine eigene Hülle mit deinen Fotos gestalten. Jede transparente Hülle ist für das ${m.label} geformt, mit Aussparung für das Kameramodul, und wird einzeln in unserem Atelier in Frankreich bedruckt.`,
+    delay: `Auf Bestellung gefertigt: ${OD_DAYS} Tage längere Lieferzeit, gleicher Preis.`,
+    cta: (m) => `Meine ${m.label} Hülle mit meinen Fotos gestalten`,
+    lookalike: (m, o) => `Verwechsle das ${m.label} nicht mit dem ${o}: Größe und Kameramodul sind unterschiedlich, eine Hülle für das eine passt nicht auf das andere.`,
+    imageNote: (m) => `Die Bilder zeigen das Motiv. Deine Hülle wird im Format des ${m.label} gefertigt.`,
+    faq: (m) => [
+      { q: `Passen diese Hüllen auf mein ${m.label}?`, a: `Ja: Wähle „${m.label}“ auf der Produktseite, die Hülle wird nur für dieses Modell geformt. Den genauen Namen deines Handys findest du unter Einstellungen, Telefoninfo.` },
+      { q: `Wie lange dauert eine ${m.label} Hülle?`, a: `Das ${m.label} wird auf Bestellung gefertigt: rechne mit ${OD_DAYS} Tagen mehr als bei einem Modell auf Lager, zum gleichen Preis. Danach wird die Hülle mit Sendungsverfolgung verschickt; die Lieferzeit hängt von deinem Land ab.` },
+      { q: `Kann ich mein eigenes Foto auf eine ${m.label} Hülle drucken?`, a: `Ja: Das Gestaltungsstudio funktioniert für das ${m.label}. Fotos, ein Name, eine Collage oder Text, mit Vorschau vor der Bestellung.` },
+      { q: 'Wie wird die Hülle bedruckt?', a: 'Das Motiv wird einzeln auf die Rückseite einer transparenten Hülle gedruckt, in unserem Atelier in Frankreich. Tasten, Ladeanschluss und Kameramodul bleiben frei.' },
+    ],
+    brandPage: (b) => `Alle ${b} Hüllen`,
   },
 };
 

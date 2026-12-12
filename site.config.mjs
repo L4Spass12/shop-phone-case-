@@ -298,9 +298,10 @@ const config = {
           id: 'honor',
           label: 'Honor',
           models: [
-            'Honor 600 Pro', 'Honor 600', 'Honor 400', 'Honor 400 Lite', 'Honor 200 Lite',
-            // Magic 6 Lite ajouté le 06/12/2026.
-            'Honor Magic 8 Lite', 'Honor Magic 7 Lite', 'Honor Magic 6 Lite', 'Honor X5C Plus', 'Honor X5C',
+            // Liste réduite le 12/12/2026 à ces 8 modèles (200 Lite et Magic 6
+            // Lite retirés). Chacun a sa page /coques/<id>/ (src/lib/models.ts).
+            'Honor 600 Pro', 'Honor 600', 'Honor 400', 'Honor 400 Lite',
+            'Honor Magic 8 Lite', 'Honor Magic 7 Lite', 'Honor X5C Plus', 'Honor X5C',
           ],
         },
       ],

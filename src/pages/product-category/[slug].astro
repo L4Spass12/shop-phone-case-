@@ -8,7 +8,7 @@ import { unsplashSrcset } from '../../lib/image';
 import { inlineMd } from '../../lib/inline-md';
 import { parseEntrySlug } from '../../lib/i18n';
 import InfiniteReveal from '../../components/InfiniteReveal.astro';
-import { brandModels, cardImage, PHONE_MODELS } from '../../lib/models';
+import { brandModels, cardImage, PHONE_MODELS, ON_DEMAND_PAGE_MODELS } from '../../lib/models';
 
 export async function getStaticPaths() {
   const allProducts = await getCollection('products');
@@ -126,6 +126,7 @@ const BT = ({
 const cardImg = (p: any) => cardImage(p.slug, p.data.image, (category as any).cardModel);
 const modelHref = (id: string) => `${''}/coques/${id}/`;
 const inStockLinks = (brandList?.inStock ?? []).map((label) => { const m = PHONE_MODELS.find((x) => x.label === label); return { label, href: m ? modelHref(m.id) : null }; });
+const onDemandLinks = (brandList?.onDemand ?? []).map((label) => { const m = ON_DEMAND_PAGE_MODELS.find((x) => x.label === label); return { label, href: m ? modelHref(m.id) : null }; });
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription} jsonLd={jsonLd}>
@@ -229,8 +230,10 @@ const inStockLinks = (brandList?.inStock ?? []).map((label) => { const m = PHONE
           <>
             <h3 class="text-xs uppercase tracking-widest text-n-500 font-medium mb-3">{BT.onDemand}</h3>
             <ul class="flex flex-wrap gap-2">
-              {brandList.onDemand.map((label) => (
-                <li><span class="inline-block rounded-full border border-white/[0.08] px-3 py-1.5 text-xs text-n-400">{label}</span></li>
+              {onDemandLinks.map((m) => (
+                <li>{m.href
+                  ? <a href={m.href} class="inline-block rounded-full border border-white/[0.12] px-3 py-1.5 text-xs text-cream hover:border-white/30 transition-colors">{m.label}</a>
+                  : <span class="inline-block rounded-full border border-white/[0.08] px-3 py-1.5 text-xs text-n-400">{m.label}</span>}</li>
               ))}
             </ul>
           </>
