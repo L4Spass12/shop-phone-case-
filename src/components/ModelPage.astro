@@ -8,21 +8,21 @@ import siteConfig from '../../site.config.mjs';
 import { listPrice } from '../lib/printModes';
 import { localePrefix, type Locale } from '../lib/i18n';
 import { localizedProducts } from '../lib/products';
-import { PAGE_MODELS, MODEL_TEXT, ON_DEMAND_TEXT, lookalike, modelPhoto, type PhoneModel } from '../lib/models';
+import { PAGE_MODELS, MODEL_TEXT, ON_DEMAND_TEXT, ON_DEMAND_BRAND_INFO, lookalike, modelPhoto, type PhoneModel } from '../lib/models';
 
 interface Props { lang: Locale; model: PhoneModel }
 const { lang, model } = Astro.props;
 const T = MODEL_TEXT[lang];
 // Modèle sur commande (Honor) : pas de photo sur le téléphone, on montre le
 // visuel principal du motif et on adapte les textes.
-const OD = model.onDemand ? ON_DEMAND_TEXT[lang] : null;
+const OD = model.noPhotos ? ON_DEMAND_TEXT[lang] : null;
 const lp = localePrefix(lang);
 const url = (p: string) => `${lp}${p}`;
 const SITE = siteConfig.url;
 
 const products = (await localizedProducts(lang))
   .filter((p) => (p.data.categories ?? []).length > 0)
-  .map((p) => ({ ...p, photo: model.onDemand ? p.data.image : modelPhoto(p.slug, model.id) }))
+  .map((p) => ({ ...p, photo: model.noPhotos ? p.data.image : modelPhoto(p.slug, model.id) }))
   .filter((p) => p.photo)
   .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
@@ -34,12 +34,12 @@ const others = PAGE_MODELS.filter((m) => m.id !== model.id);
 const title = OD ? OD.title(model) : T.title(model);
 const description = OD ? OD.description(model, n) : T.description(model, n);
 const intro = OD ? OD.intro(model, n) : T.intro(model, n);
-const brandName = model.brand === 'honor' ? 'Honor' : '';
-const brandCat = OD ? { name: OD.brandPage(brandName), href: url(`/product-category/coques-${model.brand}/`) } : null;
+const brandInfo = ON_DEMAND_BRAND_INFO[model.brand];
+const brandCat = OD && brandInfo ? { name: OD.brandPage(brandInfo.name[lang]), href: url(`/product-category/${brandInfo.category}/`) } : null;
 const twin = OD ? lookalike(model) : null;
 // Vignettes : photos de l'atelier (-500w / 1000w) ou visuels principaux
 // des motifs (-400w / -800w).
-const thumb = (src: string) => model.onDemand
+const thumb = (src: string) => model.noPhotos
   ? { src: src.replace(/\.webp$/, '-400w.webp'), srcset: `${src.replace(/\.webp$/, '-400w.webp')} 400w, ${src.replace(/\.webp$/, '-800w.webp')} 800w` }
   : { src: src.replace(/\.webp$/, '-500w.webp'), srcset: `${src.replace(/\.webp$/, '-500w.webp')} 500w, ${src} 1000w` };
 
@@ -133,7 +133,7 @@ import CategoryChips from './CategoryChips.astro';
                   src={thumb(p.photo!).src}
                   srcset={thumb(p.photo!).srcset}
                   sizes="(max-width: 767px) calc(50vw - 24px), (max-width: 1023px) calc(33vw - 24px), 300px"
-                  alt={OD ? `${p.data.name} ${lang === 'en' ? 'for' : lang === 'de' ? 'für' : 'pour'} ${model.label}` : `${p.data.name} ${model.fullName}`}
+                  alt={OD ? `${p.data.name} ${lang === 'en' ? 'for' : lang === 'de' ? 'für' : 'pour'} ${model.fullName}` : `${p.data.name} ${model.fullName}`}
                   class="w-full h-full object-contain group-hover:scale-105 transition-all duration-500"
                   width="500" height="750"
                   loading={i < 2 ? 'eager' : 'lazy'}

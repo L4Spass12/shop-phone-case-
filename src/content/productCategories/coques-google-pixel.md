@@ -27,3 +27,12 @@ Les Pixel ont une barre photo très reconnaissable : chaque coque est fabriquée
 ## Votre propre design
 
 Avec le [studio de personnalisation](/personnaliser/), créez une [coque personnalisée](/coque-personnalisee/) avec vos photos, un prénom ou un collage.
+
+## Coques par modèle
+
+Chaque modèle a sa page, avec tous nos motifs :
+
+- [Coque Google Pixel 9](/coques/google-pixel-9/)
+- [Coque Google Pixel 9a](/coques/google-pixel-9a/)
+- [Coque Google Pixel 8](/coques/google-pixel-8/)
+- [Coque Google Pixel 8a](/coques/google-pixel-8a/)

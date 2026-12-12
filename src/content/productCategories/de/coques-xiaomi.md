@@ -31,3 +31,39 @@ Blumen, Tiere, japanische Holzschnitte, Riviera, Sprüche: Jedes Motiv des Shops
 ## Dein eigenes Design
 
 Gestalte im [Studio](/de/personnaliser/) eine [Handyhülle mit Foto](/de/coque-personnalisee/), zum Beispiel mit deiner [Katze](/de/coque-photo-chat/) oder deinem [Hund](/de/coque-photo-chien/).
+
+## Hüllen nach Modell
+
+Jedes Modell hat seine eigene Seite mit allen Motiven:
+
+- [Redmi Note 15 Pro 5G Hülle](/de/coques/redmi-note-15-pro-5g/)
+- [Redmi Note 15 5G Hülle](/de/coques/redmi-note-15-5g/)
+- [Redmi Note 15 4G Hülle](/de/coques/redmi-note-15-4g/)
+- [Redmi Note 14 Pro 5G Hülle](/de/coques/redmi-note-14-pro-5g/)
+- [Redmi Note 14 5G Hülle](/de/coques/redmi-note-14-5g/)
+- [Redmi Note 14 4G Hülle](/de/coques/redmi-note-14-4g/)
+- [Redmi 15C Hülle](/de/coques/redmi-15c/)
+- [Redmi 14C Hülle](/de/coques/redmi-14c/)
+- [Xiaomi 17 Ultra Hülle](/de/coques/xiaomi-17-ultra/)
+- [Xiaomi 17 Pro Hülle](/de/coques/xiaomi-17-pro/)
+- [Xiaomi 17 Hülle](/de/coques/xiaomi-17/)
+- [Xiaomi 17T Pro Hülle](/de/coques/xiaomi-17t-pro/)
+- [Xiaomi 17T Hülle](/de/coques/xiaomi-17t/)
+- [Xiaomi 15 Ultra Hülle](/de/coques/xiaomi-15-ultra/)
+- [Xiaomi 15 Hülle](/de/coques/xiaomi-15/)
+- [Xiaomi 15T Pro Hülle](/de/coques/xiaomi-15t-pro/)
+- [Xiaomi 15T Hülle](/de/coques/xiaomi-15t/)
+- [Xiaomi 14 Ultra Hülle](/de/coques/xiaomi-14-ultra/)
+- [Xiaomi 14 Pro Hülle](/de/coques/xiaomi-14-pro/)
+- [Xiaomi 14 Hülle](/de/coques/xiaomi-14/)
+- [Xiaomi 14T Pro Hülle](/de/coques/xiaomi-14t-pro/)
+- [Xiaomi 14T Hülle](/de/coques/xiaomi-14t/)
+- [Xiaomi 13T Pro Hülle](/de/coques/xiaomi-13t-pro/)
+- [Xiaomi 13T Hülle](/de/coques/xiaomi-13t/)
+- [Redmi Note 15 Pro 4G Hülle](/de/coques/redmi-note-15-pro-4g/)
+- [Redmi Note 14 Pro 4G Hülle](/de/coques/redmi-note-14-pro-4g/)
+- [Redmi Note 13 Pro 5G Hülle](/de/coques/redmi-note-13-pro-5g/)
+- [Redmi Note 13 4G Hülle](/de/coques/redmi-note-13-4g/)
+- [Redmi 13C 4G Hülle](/de/coques/redmi-13c-4g/)
+- [Redmi A7 Pro Hülle](/de/coques/redmi-a7-pro/)
+- [Redmi A5 Hülle](/de/coques/redmi-a5/)

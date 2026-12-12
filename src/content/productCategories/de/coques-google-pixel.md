@@ -27,3 +27,12 @@ Pixel-Handys haben eine markante Kameraleiste: Jede Hülle wird für dein genaue
 ## Dein eigenes Design
 
 Gestalte im [Studio](/de/personnaliser/) eine [Handyhülle mit Foto](/de/coque-personnalisee/), mit Namen oder Collage.
+
+## Hüllen nach Modell
+
+Jedes Modell hat seine eigene Seite mit allen Motiven:
+
+- [Google Pixel 9 Hülle](/de/coques/google-pixel-9/)
+- [Google Pixel 9a Hülle](/de/coques/google-pixel-9a/)
+- [Google Pixel 8 Hülle](/de/coques/google-pixel-8/)
+- [Google Pixel 8a Hülle](/de/coques/google-pixel-8a/)

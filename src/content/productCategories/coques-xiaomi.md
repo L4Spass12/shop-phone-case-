@@ -31,3 +31,39 @@ Fleurs, animaux, estampes japonaises, Riviera, citations : tous les motifs de la
 ## Votre propre design
 
 Avec le [studio de personnalisation](/personnaliser/), créez une [coque personnalisée](/coque-personnalisee/) avec vos photos ou celles de votre [chat](/coque-photo-chat/) ou de votre [chien](/coque-photo-chien/).
+
+## Coques par modèle
+
+Chaque modèle a sa page, avec tous nos motifs :
+
+- [Coque Redmi Note 15 Pro 5G](/coques/redmi-note-15-pro-5g/)
+- [Coque Redmi Note 15 5G](/coques/redmi-note-15-5g/)
+- [Coque Redmi Note 15 4G](/coques/redmi-note-15-4g/)
+- [Coque Redmi Note 14 Pro 5G](/coques/redmi-note-14-pro-5g/)
+- [Coque Redmi Note 14 5G](/coques/redmi-note-14-5g/)
+- [Coque Redmi Note 14 4G](/coques/redmi-note-14-4g/)
+- [Coque Redmi 15C](/coques/redmi-15c/)
+- [Coque Redmi 14C](/coques/redmi-14c/)
+- [Coque Xiaomi 17 Ultra](/coques/xiaomi-17-ultra/)
+- [Coque Xiaomi 17 Pro](/coques/xiaomi-17-pro/)
+- [Coque Xiaomi 17](/coques/xiaomi-17/)
+- [Coque Xiaomi 17T Pro](/coques/xiaomi-17t-pro/)
+- [Coque Xiaomi 17T](/coques/xiaomi-17t/)
+- [Coque Xiaomi 15 Ultra](/coques/xiaomi-15-ultra/)
+- [Coque Xiaomi 15](/coques/xiaomi-15/)
+- [Coque Xiaomi 15T Pro](/coques/xiaomi-15t-pro/)
+- [Coque Xiaomi 15T](/coques/xiaomi-15t/)
+- [Coque Xiaomi 14 Ultra](/coques/xiaomi-14-ultra/)
+- [Coque Xiaomi 14 Pro](/coques/xiaomi-14-pro/)
+- [Coque Xiaomi 14](/coques/xiaomi-14/)
+- [Coque Xiaomi 14T Pro](/coques/xiaomi-14t-pro/)
+- [Coque Xiaomi 14T](/coques/xiaomi-14t/)
+- [Coque Xiaomi 13T Pro](/coques/xiaomi-13t-pro/)
+- [Coque Xiaomi 13T](/coques/xiaomi-13t/)
+- [Coque Redmi Note 15 Pro 4G](/coques/redmi-note-15-pro-4g/)
+- [Coque Redmi Note 14 Pro 4G](/coques/redmi-note-14-pro-4g/)
+- [Coque Redmi Note 13 Pro 5G](/coques/redmi-note-13-pro-5g/)
+- [Coque Redmi Note 13 4G](/coques/redmi-note-13-4g/)
+- [Coque Redmi 13C 4G](/coques/redmi-13c-4g/)
+- [Coque Redmi A7 Pro](/coques/redmi-a7-pro/)
+- [Coque Redmi A5](/coques/redmi-a5/)

@@ -31,3 +31,39 @@ Flowers, animals, Japanese prints, Riviera, quotes: every design in the shop is 
 ## Your own design
 
 With the [design studio](/en/personnaliser/), create a [custom phone case](/en/coque-personnalisee/) with your photos, or those of your [cat](/en/coque-photo-chat/) or [dog](/en/coque-photo-chien/).
+
+## Cases by model
+
+Each model has its own page with all our designs:
+
+- [Redmi Note 15 Pro 5G case](/en/coques/redmi-note-15-pro-5g/)
+- [Redmi Note 15 5G case](/en/coques/redmi-note-15-5g/)
+- [Redmi Note 15 4G case](/en/coques/redmi-note-15-4g/)
+- [Redmi Note 14 Pro 5G case](/en/coques/redmi-note-14-pro-5g/)
+- [Redmi Note 14 5G case](/en/coques/redmi-note-14-5g/)
+- [Redmi Note 14 4G case](/en/coques/redmi-note-14-4g/)
+- [Redmi 15C case](/en/coques/redmi-15c/)
+- [Redmi 14C case](/en/coques/redmi-14c/)
+- [Xiaomi 17 Ultra case](/en/coques/xiaomi-17-ultra/)
+- [Xiaomi 17 Pro case](/en/coques/xiaomi-17-pro/)
+- [Xiaomi 17 case](/en/coques/xiaomi-17/)
+- [Xiaomi 17T Pro case](/en/coques/xiaomi-17t-pro/)
+- [Xiaomi 17T case](/en/coques/xiaomi-17t/)
+- [Xiaomi 15 Ultra case](/en/coques/xiaomi-15-ultra/)
+- [Xiaomi 15 case](/en/coques/xiaomi-15/)
+- [Xiaomi 15T Pro case](/en/coques/xiaomi-15t-pro/)
+- [Xiaomi 15T case](/en/coques/xiaomi-15t/)
+- [Xiaomi 14 Ultra case](/en/coques/xiaomi-14-ultra/)
+- [Xiaomi 14 Pro case](/en/coques/xiaomi-14-pro/)
+- [Xiaomi 14 case](/en/coques/xiaomi-14/)
+- [Xiaomi 14T Pro case](/en/coques/xiaomi-14t-pro/)
+- [Xiaomi 14T case](/en/coques/xiaomi-14t/)
+- [Xiaomi 13T Pro case](/en/coques/xiaomi-13t-pro/)
+- [Xiaomi 13T case](/en/coques/xiaomi-13t/)
+- [Redmi Note 15 Pro 4G case](/en/coques/redmi-note-15-pro-4g/)
+- [Redmi Note 14 Pro 4G case](/en/coques/redmi-note-14-pro-4g/)
+- [Redmi Note 13 Pro 5G case](/en/coques/redmi-note-13-pro-5g/)
+- [Redmi Note 13 4G case](/en/coques/redmi-note-13-4g/)
+- [Redmi 13C 4G case](/en/coques/redmi-13c-4g/)
+- [Redmi A7 Pro case](/en/coques/redmi-a7-pro/)
+- [Redmi A5 case](/en/coques/redmi-a5/)

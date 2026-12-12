@@ -8,7 +8,7 @@ import { unsplashSrcset } from '../../lib/image';
 import { inlineMd } from '../../lib/inline-md';
 import { parseEntrySlug } from '../../lib/i18n';
 import InfiniteReveal from '../../components/InfiniteReveal.astro';
-import { brandModels, cardImage, PHONE_MODELS, ON_DEMAND_PAGE_MODELS } from '../../lib/models';
+import { brandModels, cardImage, PAGE_MODELS, ON_DEMAND_PAGE_MODELS } from '../../lib/models';
 
 export async function getStaticPaths() {
   const allProducts = await getCollection('products');
@@ -125,7 +125,7 @@ const BT = ({
 } as Record<string, { title: string; intro: string; inStock: string; onDemand: string }>)['fr'];
 const cardImg = (p: any) => cardImage(p.slug, p.data.image, (category as any).cardModel);
 const modelHref = (id: string) => `${''}/coques/${id}/`;
-const inStockLinks = (brandList?.inStock ?? []).map((label) => { const m = PHONE_MODELS.find((x) => x.label === label); return { label, href: m ? modelHref(m.id) : null }; });
+const inStockLinks = (brandList?.inStock ?? []).map((label) => { const m = PAGE_MODELS.find((x) => x.label === label); return { label, href: m ? modelHref(m.id) : null }; });
 const onDemandLinks = (brandList?.onDemand ?? []).map((label) => { const m = ON_DEMAND_PAGE_MODELS.find((x) => x.label === label); return { label, href: m ? modelHref(m.id) : null }; });
 ---
 

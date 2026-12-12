@@ -27,3 +27,12 @@ Pixel phones have a very recognisable camera bar: each case is made for your exa
 ## Your own design
 
 With the [design studio](/en/personnaliser/), create a [custom phone case](/en/coque-personnalisee/) with your photos, a name or a collage.
+
+## Cases by model
+
+Each model has its own page with all our designs:
+
+- [Google Pixel 9 case](/en/coques/google-pixel-9/)
+- [Google Pixel 9a case](/en/coques/google-pixel-9a/)
+- [Google Pixel 8 case](/en/coques/google-pixel-8/)
+- [Google Pixel 8a case](/en/coques/google-pixel-8a/)
