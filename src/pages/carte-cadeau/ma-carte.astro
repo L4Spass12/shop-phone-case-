@@ -43,7 +43,7 @@ const workerUrl = (() => { try { return new URL(atelier.widgetUrl ?? '').origin;
 
           <ol class="mc-steps">
             <li><span>1</span><p>Choisissez votre design et votre modèle, avec la finition <a href="/coque-en-relief/">en relief</a>.</p></li>
-            <li><span>2</span><p>Au paiement, collez le code dans « Code promo ».</p></li>
+            <li><span>2</span><p>Au paiement, le code s'applique tout seul. Sinon, collez-le dans « Code promo ».</p></li>
             <li><span>3</span><p>La coque et la livraison passent à 0 €.</p></li>
           </ol>
         </div>
@@ -68,6 +68,7 @@ const workerUrl = (() => { try { return new URL(atelier.widgetUrl ?? '').origin;
   .mc-exp { color: #d9cfe8; font-size: 12px; margin-top: 10px; }
   .mc-state { text-align: center; margin: 18px 0 0; font-size: 14px; color: #5b5566; }
   .mc-state.is-bad { color: #b91c1c; font-weight: 600; }
+  .mc-state.is-ok { color: #15803d; font-weight: 600; }
   .mc-actions { display: grid; gap: 10px; margin-top: 18px; }
   .mc-share { border: 1px solid rgba(17, 17, 19, .15); border-radius: 999px; padding: 12px; font-size: 14px; color: #111113; background: #fff; }
   .mc-steps { margin-top: 22px; display: grid; gap: 10px; font-size: 14px; color: #52525b; }
@@ -114,7 +115,11 @@ const workerUrl = (() => { try { return new URL(atelier.widgetUrl ?? '').origin;
           if (c.status === 'used') return bad('Cette carte a déjà été utilisée.');
           if (c.status === 'expired') return bad('Cette carte a expiré.');
           if (c.status !== 'active') return bad('Cette carte n’est plus active.');
-          state.hidden = true;
+          // Gardé pour le paiement : le panier l'applique tout seul
+          // (widget-cart, clé atelier-promo), puis l'oublie une fois utilisé.
+          try { localStorage.setItem('atelier-promo', JSON.stringify({ code, at: Date.now() })); } catch { /* navigation privée */ }
+          state.textContent = '✓ Le code sera appliqué automatiquement au paiement sur cet appareil.';
+          state.classList.add('is-ok');
           $('[data-actions]').hidden = false;
           if (navigator.share) {
             const share = $('[data-share]');
