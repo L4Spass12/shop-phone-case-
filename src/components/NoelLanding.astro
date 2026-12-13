@@ -27,7 +27,7 @@ const iphones = PHONE_MODELS.filter((m) => m.brand === 'apple').map((m) => m.lab
 const galaxies = PHONE_MODELS.filter((m) => m.brand === 'samsung').map((m) => m.label);
 
 // Date limite de commande pour une livraison avant Noël en France.
-const DEADLINE = new Date('2026-12-12T12:00:00Z');
+const DEADLINE = new Date('2026-12-16T11:00:00Z'); // mercredi 16/12 midi (Paris)
 const deadline = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(DEADLINE);
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

@@ -282,7 +282,7 @@ const headLabel = productRating.count > 0
   ? ({ fr: (n: number) => `${n} avis`, en: (n: number) => `${n} review${n > 1 ? 's' : ''}`, de: (n: number) => `${n} Bewertung${n > 1 ? 'en' : ''}` } as Record<string, (n: number) => string>)[lang]
   : ({ fr: (n: number) => `${n} avis sur ${siteConfig.name}`, en: (n: number) => `${n} review${n > 1 ? 's' : ''} of ${siteConfig.name}`, de: (n: number) => `${n} Bewertung${n > 1 ? 'en' : ''} für ${siteConfig.name}` } as Record<string, (n: number) => string>)[lang];
 // Bandeau Noël au-dessus du titre (masqué côté client après la date limite relais, cf. NoelLanding).
-const NOEL_UNTIL = '2026-12-12T12:00:00Z';
+const NOEL_UNTIL = '2026-12-16T11:00:00Z'; // mercredi 16/12 midi (Paris)
 const noelText = ({
   fr: { title: 'Livraison garantie avant Noël', long: 'Commandez dès aujourd’hui pour le glisser sous le sapin.', short: 'Commandez dès aujourd’hui.' },
   en: { title: 'Guaranteed delivery before Christmas', long: 'Order today to get it under the tree.', short: 'Order today.' },

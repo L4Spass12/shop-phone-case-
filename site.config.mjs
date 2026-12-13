@@ -380,8 +380,9 @@ const config = {
     // lui-même (remise, dates) se règle dans l'admin, rubrique Discounts.
     // `until` : la barre disparaît d'elle-même à cette date. null pour la
     // retirer.
-    // Noël 2026 (01/12) : même fin que le bandeau « livraison garantie avant Noël ».
-    promoBar: { code: 'NOEL20', until: '2026-12-12T12:00:00Z' },
+    // Noël 2026 (01/12, prolongé le 13/12) : même fin que le bandeau
+    // « livraison garantie avant Noël » (ProductPage) et la page Noël.
+    promoBar: { code: 'NOEL20', until: '2026-12-16T11:00:00Z' },
     // Sticker décoratif posé sur la photo produit. Chemin d'image, ou null
     // pour ne rien afficher : la fiche ne doit pas dépendre d'un fichier qui
     // n'existerait pas encore.
