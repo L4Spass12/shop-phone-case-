@@ -23,6 +23,8 @@ const T = {
     invalid: 'Ce lien n’est pas valide. Utilisez le lien reçu par e-mail ou passez par votre espace Mon compte.',
     already: 'Vous avez déjà donné votre avis sur cette commande. Merci !', error: 'L’envoi n’a pas abouti. Réessayez dans un instant.',
     back: 'Retour à la boutique', account: 'Mon compte',
+    thanksHi: 'Merci pour vos § étoiles !', thanksHiText: 'Dites-nous en une phrase ce qui vous plaît, et ajoutez une photo de votre coque si vous le souhaitez.',
+    thanksLo: 'Merci pour votre note.', thanksLoText: 'Dites-nous en une phrase ce qui n’a pas été : on lit chaque message et on veut faire mieux.',
   },
   en: {
     title: 'Leave a review', h1: 'Your review', loading: 'Loading…',
@@ -35,6 +37,8 @@ const T = {
     invalid: 'This link is not valid. Use the link from your email or go through your My account area.',
     already: 'You have already reviewed this order. Thank you!', error: 'Sending failed. Please try again in a moment.',
     back: 'Back to the shop', account: 'My account',
+    thanksHi: 'Thank you for your § stars!', thanksHiText: 'Tell us in one sentence what you like, and add a photo of your case if you wish.',
+    thanksLo: 'Thank you for your rating.', thanksLoText: 'Tell us in one sentence what went wrong: we read every message and want to do better.',
   },
   de: {
     title: 'Bewertung abgeben', h1: 'Deine Bewertung', loading: 'Wird geladen…',
@@ -47,6 +51,8 @@ const T = {
     invalid: 'Dieser Link ist ungültig. Nutze den Link aus der E-Mail oder deinen Bereich Mein Konto.',
     already: 'Du hast diese Bestellung bereits bewertet. Danke!', error: 'Das Senden hat nicht geklappt. Versuche es gleich noch einmal.',
     back: 'Zurück zum Shop', account: 'Mein Konto',
+    thanksHi: 'Danke für deine § Sterne!', thanksHiText: 'Sag uns in einem Satz, was dir gefällt, und füge gern ein Foto deiner Hülle hinzu.',
+    thanksLo: 'Danke für deine Bewertung.', thanksLoText: 'Sag uns in einem Satz, was nicht gepasst hat: Wir lesen jede Nachricht und wollen es besser machen.',
   },
 }[lang]!;
 const js = { ...T, hello: undefined, helloTpl: T.hello('§') };
@@ -83,6 +89,10 @@ const js = { ...T, hello: undefined, helloTpl: T.hello('§') };
             ))}
           </div>
           <p data-err-rating hidden class="rf-alert mt-2">{T.pickRating}</p>
+          <div data-thanks hidden class="rf-thanks" role="status">
+            <p class="rf-thanks-title" data-thanks-title></p>
+            <p class="rf-thanks-text" data-thanks-text></p>
+          </div>
         </fieldset>
         <label class="block">
           <span class="rf-label">{T.body}</span>
@@ -112,6 +122,11 @@ const js = { ...T, hello: undefined, helloTpl: T.hello('§') };
   .rf-input { width: 100%; background: rgb(var(--c-cream) / .03); border: 1px solid rgb(var(--c-cream) / .18); border-radius: 1rem; padding: .8rem 1rem; font-size: .95rem; color: rgb(var(--c-cream)); outline: none; }
   .rf-input:focus { border-color: rgb(var(--c-cream) / .55); }
   .rf-file { font-size: .85rem; color: rgb(var(--c-n400)); }
+  .rf-file::file-selector-button { margin-right: .8rem; padding: .55rem 1.1rem; border: 0; border-radius: 999px; background: #ffe14d; color: #2a1147; font-weight: 600; font-size: .85rem; cursor: pointer; }
+  .rf-thanks { margin-top: 1rem; border-radius: 1rem; padding: .9rem 1.1rem; background: #fff8d6; border: 1px solid #ffe14d; }
+  .rf-thanks-title { margin: 0; font-size: 1rem; font-weight: 600; color: #2a1147; }
+  .rf-thanks-text { margin: .2rem 0 0; font-size: .9rem; line-height: 1.45; color: #4a3566; }
+  .rf-input.rf-glow { border-color: #ffe14d; box-shadow: 0 0 0 3px rgb(255 225 77 / .35); }
   .rf-alert { border-radius: 1rem; padding: .8rem 1.1rem; font-size: .88rem; background: #fef2f2; color: #b91c1c; }
   .rf-stars { display: flex; gap: .25rem; }
   .rf-stars label { cursor: pointer; font-size: 2.4rem; line-height: 1; color: rgb(var(--c-cream) / .2); transition: color .15s, transform .15s; }
@@ -161,9 +176,28 @@ const js = { ...T, hello: undefined, helloTpl: T.hello('§') };
       show('form');
       if (link!.r) {
         const radio = root!.querySelector<HTMLInputElement>(`input[name="rating"][value="${link!.r}"]`);
-        if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change')); }
+        if (radio) {
+          radio.checked = true; radio.dispatchEvent(new Event('change'));
+          // Arrivé par une étoile de l'e-mail : merci + curseur dans le texte.
+          fromEmail = true; thanks(link!.r);
+          const ta = root!.querySelector<HTMLTextAreaElement>('textarea[name="body"]')!;
+          ta.classList.add('rf-glow');
+          ta.addEventListener('input', () => ta.classList.remove('rf-glow'), { once: true });
+          ta.scrollIntoView({ block: 'center' });
+          ta.focus({ preventScroll: true });
+        }
       }
     }
+
+    // Message de remerciement (arrivée depuis l'e-mail), suit la note choisie.
+    let fromEmail = false;
+    const thanks = (n: number) => {
+      const box = root.querySelector<HTMLElement>('[data-thanks]')!;
+      const hi = n >= 4;
+      box.querySelector('[data-thanks-title]')!.textContent = hi ? String(T.thanksHi).replace('§', String(n)) : T.thanksLo;
+      box.querySelector('[data-thanks-text]')!.textContent = hi ? T.thanksHiText : T.thanksLoText;
+      box.hidden = false;
+    };
 
     // Étoiles : surlignage jusqu'à la note choisie.
     const labels = [...root.querySelectorAll<HTMLLabelElement>('.rf-stars label')];
@@ -171,7 +205,7 @@ const js = { ...T, hello: undefined, helloTpl: T.hello('§') };
     labels.forEach((l, i) => {
       l.addEventListener('mouseenter', () => paint(i + 1));
       l.addEventListener('mouseleave', () => paint(Number((root.querySelector<HTMLInputElement>('input[name="rating"]:checked'))?.value || 0)));
-      l.querySelector('input')!.addEventListener('change', () => { paint(i + 1); root.querySelector<HTMLElement>('[data-err-rating]')!.hidden = true; });
+      l.querySelector('input')!.addEventListener('change', () => { paint(i + 1); root.querySelector<HTMLElement>('[data-err-rating]')!.hidden = true; if (fromEmail) thanks(i + 1); });
     });
 
     // Photo : réduite dans le navigateur (1600 px max, JPEG) avant l'envoi.
