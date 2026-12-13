@@ -130,10 +130,12 @@ const js = { ...T, hello: undefined, helloTpl: T.hello('§') };
     const show = (v: string) => root.querySelectorAll<HTMLElement>('[data-v]').forEach((el) => (el.hidden = el.dataset.v !== v));
     // Lien : #o=…&t=… (gardé le temps de la session, retiré de l'URL).
     const KEY = 'moroji-review-link';
-    let link: { o: string; t: string } | null = null;
+    let link: { o: string; t: string; r?: number } | null = null;
     const h = new URLSearchParams(location.hash.slice(1));
     if (h.get('o') && h.get('t')) {
-      link = { o: h.get('o')!, t: h.get('t')! };
+      // r : note cliquée dans l'e-mail (étoiles), cochée d'avance.
+      const r = Number(h.get('r'));
+      link = { o: h.get('o')!, t: h.get('t')!, ...(r >= 1 && r <= 5 ? { r: Math.round(r) } : {}) };
       try { sessionStorage.setItem(KEY, JSON.stringify(link)); } catch {}
       history.replaceState(null, '', location.pathname);
     } else {
@@ -157,6 +159,10 @@ const js = { ...T, hello: undefined, helloTpl: T.hello('§') };
       const author = root!.querySelector<HTMLInputElement>('input[name="author"]')!;
       if (d.display_name || d.first_name) author.value = d.display_name || d.first_name;
       show('form');
+      if (link!.r) {
+        const radio = root!.querySelector<HTMLInputElement>(`input[name="rating"][value="${link!.r}"]`);
+        if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change')); }
+      }
     }
 
     // Étoiles : surlignage jusqu'à la note choisie.
