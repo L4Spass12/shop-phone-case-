@@ -39,18 +39,21 @@ export const PHONE_MODELS: PhoneModel[] = Object.entries(V._models).map(([id, la
 /** Marques sur commande qui ont une page par modèle (/coques/honor-400/…),
  *  avec leur page catégorie et leur nom affiché. */
 export const ON_DEMAND_BRAND_INFO: Record<string, { category: string; name: Record<Locale, string> }> = {
+  // iPhone et Galaxy sans photos de l'atelier (ajout du 13/12/2026).
+  apple: { category: 'coques-iphone', name: { fr: 'iPhone', en: 'iPhone', de: 'iPhone' } },
+  samsung: { category: 'coques-samsung', name: { fr: 'Samsung Galaxy', en: 'Samsung Galaxy', de: 'Samsung Galaxy' } },
   honor: { category: 'coques-honor', name: { fr: 'Honor', en: 'Honor', de: 'Honor' } },
   xiaomi: { category: 'coques-xiaomi', name: { fr: 'Xiaomi et Redmi', en: 'Xiaomi and Redmi', de: 'Xiaomi und Redmi' } },
   google: { category: 'coques-google-pixel', name: { fr: 'Google Pixel', en: 'Google Pixel', de: 'Google Pixel' } },
 };
 const ON_DEMAND_PAGE_BRANDS = Object.keys(ON_DEMAND_BRAND_INFO);
-const slugify = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugify = (label: string) => label.toLowerCase().replace(/\+/g, ' plus').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 type BrandCfg = { id: string; models: ({ label: string } | string)[] };
 const toPage = (brandId: string, label: string, onDemand: boolean): PhoneModel => ({
   id: slugify(brandId === 'google' ? `google-${label}` : label),
   label,
-  fullName: brandId === 'google' ? `Google ${label}` : label,
+  fullName: brandId === 'google' ? `Google ${label}` : brandId === 'samsung' ? `Samsung ${label}` : label,
   brand: brandId as PhoneModel['brand'],
   noPhotos: true,
   onDemand,
@@ -67,7 +70,9 @@ export const ON_DEMAND_PAGE_MODELS: PhoneModel[] = [
   ...((siteConfig.phoneModels?.onDemand?.brands ?? []) as BrandCfg[])
     .filter((b) => ON_DEMAND_PAGE_BRANDS.includes(b.id))
     .flatMap((b) => b.models.map((m) => toPage(b.id, typeof m === 'string' ? m : m.label, true))),
-];
+// Sécurité : une page sans photos ne prend jamais l'adresse d'une page
+// existante (ni d'une autre page sans photos).
+].filter((m, i, all) => !(m.id in V._models) && all.findIndex((x) => x.id === m.id) === i);
 
 /** Toutes les pages /coques/<id>/ : modèles en stock puis sur commande. */
 export const PAGE_MODELS: PhoneModel[] = [...PHONE_MODELS, ...ON_DEMAND_PAGE_MODELS];
@@ -78,11 +83,14 @@ export const PAGE_MODELS: PhoneModel[] = [...PHONE_MODELS, ...ON_DEMAND_PAGE_MOD
 const LOOKALIKE: Record<string, string> = {
   'Honor Magic 7 Lite': 'Honor Magic 8 Lite', 'Honor Magic 8 Lite': 'Honor Magic 7 Lite',
 };
-const family = (label: string) => label.replace(/( (Pro|Ultra|Plus|Lite|4G|5G))+$/i, '').replace(/(\d)a$/i, '$1');
+const family = (label: string) => label
+  .replace(/\+$/, '')
+  .replace(/( (Pro|Max|Ultra|Plus|Lite|mini|Air|FE|Edge|4G|5G))+$/i, '')
+  .replace(/(\d)[ae]$/i, '$1');
 export function lookalike(m: PhoneModel): PhoneModel | null {
   const forced = LOOKALIKE[m.label];
   if (forced) return PAGE_MODELS.find((x) => x.label === forced) ?? null;
-  const sibs = ON_DEMAND_PAGE_MODELS.filter((x) => x.id !== m.id && x.brand === m.brand && family(x.label) === family(m.label));
+  const sibs = PAGE_MODELS.filter((x) => x.id !== m.id && x.brand === m.brand && family(x.label) === family(m.label));
   // Modèle de base → sa version Pro (ou la première variante) ; variante → le modèle de base.
   return sibs.find((x) => x.label === family(m.label)) ?? sibs.find((x) => / Pro\b/.test(x.label)) ?? sibs[0] ?? null;
 }
@@ -225,7 +233,7 @@ export const ON_DEMAND_TEXT: Record<Locale, {
     lookalike: (m, o) => `Attention à ne pas confondre le ${m.fullName} et le ${o} : ils n'ont pas le même format ni le même module photo, une coque de l'un ne va pas sur l'autre.`,
     imageNote: (m) => `Les visuels montrent le motif. Votre coque est fabriquée au format du ${m.fullName}.`,
     faq: (m) => [
-      { q: `Ces coques sont-elles bien compatibles avec mon ${m.fullName} ?`, a: `Oui : choisissez « ${m.label} » sur la fiche produit, la coque est moulée pour ce modèle et uniquement lui. Le nom exact de votre téléphone se trouve dans Paramètres, puis « À propos du téléphone ».` },
+      { q: `Ces coques sont-elles bien compatibles avec mon ${m.fullName} ?`, a: `Oui : choisissez « ${m.label} » sur la fiche produit, la coque est moulée pour ce modèle et uniquement lui. Le nom exact de votre téléphone se trouve dans ${m.brand === 'apple' ? 'Réglages, Général, Informations' : 'Paramètres, puis « À propos du téléphone »'}.` },
       { q: `Quel est le délai pour une coque ${m.fullName} ?`, a: m.onDemand
         ? `Le ${m.fullName} est fabriqué sur commande : comptez ${OD_DAYS} jours de plus qu'un modèle en stock, au même prix. La coque est ensuite expédiée en suivi, livrée en 3 jours ouvrés à domicile en France.`
         : `Chaque coque est imprimée à la commande puis expédiée sous 1 à 2 jours ouvrés, et livrée par La Poste en 3 jours ouvrés à domicile en France. En point relais, comptez 4 à 7 jours ouvrés au total.` },
@@ -242,7 +250,7 @@ export const ON_DEMAND_TEXT: Record<Locale, {
     lookalike: (m, o) => `Don't mix up the ${m.fullName} and the ${o}: they don't share the same size or camera module, so a case for one won't fit the other.`,
     imageNote: (m) => `The pictures show the design. Your case is made to the ${m.fullName}'s exact size.`,
     faq: (m) => [
-      { q: `Will these cases fit my ${m.fullName}?`, a: `Yes: pick "${m.label}" on the product page and the case is moulded for that model only. You can find your phone's exact name in Settings, then About phone.` },
+      { q: `Will these cases fit my ${m.fullName}?`, a: `Yes: pick "${m.label}" on the product page and the case is moulded for that model only. You can find your phone's exact name in ${m.brand === 'apple' ? 'Settings, General, About' : 'Settings, then About phone'}.` },
       { q: `How long does a ${m.fullName} case take?`, a: m.onDemand
         ? `The ${m.fullName} is made to order: allow ${OD_DAYS} more days than an in-stock model, at the same price. The case is then shipped with tracking; delivery times depend on your country.`
         : 'Each case is printed to order and shipped within 1 to 2 working days. Delivery times depend on your country.' },
@@ -259,7 +267,7 @@ export const ON_DEMAND_TEXT: Record<Locale, {
     lookalike: (m, o) => `Verwechsle das ${m.fullName} nicht mit dem ${o}: Größe und Kameramodul sind unterschiedlich, eine Hülle für das eine passt nicht auf das andere.`,
     imageNote: (m) => `Die Bilder zeigen das Motiv. Deine Hülle wird im Format des ${m.fullName} gefertigt.`,
     faq: (m) => [
-      { q: `Passen diese Hüllen auf mein ${m.fullName}?`, a: `Ja: Wähle „${m.label}“ auf der Produktseite, die Hülle wird nur für dieses Modell geformt. Den genauen Namen deines Handys findest du unter Einstellungen, Telefoninfo.` },
+      { q: `Passen diese Hüllen auf mein ${m.fullName}?`, a: `Ja: Wähle „${m.label}“ auf der Produktseite, die Hülle wird nur für dieses Modell geformt. Den genauen Namen deines Handys findest du unter ${m.brand === 'apple' ? 'Einstellungen, Allgemein, Info' : 'Einstellungen, Telefoninfo'}.` },
       { q: `Wie lange dauert eine ${m.fullName} Hülle?`, a: m.onDemand
         ? `Das ${m.fullName} wird auf Bestellung gefertigt: rechne mit ${OD_DAYS} Tagen mehr als bei einem Modell auf Lager, zum gleichen Preis. Danach wird die Hülle mit Sendungsverfolgung verschickt; die Lieferzeit hängt von deinem Land ab.`
         : 'Jede Hülle wird auf Bestellung bedruckt und innerhalb von 1 bis 2 Werktagen verschickt. Die Lieferzeit hängt von deinem Land ab.' },

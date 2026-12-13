@@ -110,7 +110,8 @@ const config = {
   },
 
   productCategories: [
-    { slug: 'coques-iphone', label: 'Coques iPhone' },
+    // brand 'apple' (13/12/2026) : liste des modèles compatibles, liés à leur page.
+    { slug: 'coques-iphone', label: 'Coques iPhone', brand: 'apple' },
     // Pages marque (07/11/2026) : toutes les coques, sans toucher aux fiches.
     // `brand` = id de marque dans phoneModels (liste des modèles compatibles) ;
     // `cardModel` = photos par modèle utilisées pour les vignettes.
