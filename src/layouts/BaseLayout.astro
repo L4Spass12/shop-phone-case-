@@ -31,6 +31,10 @@ interface Props {
    *  de la bannière d'accueil, qui n'est chargé que là). */
   preloadFonts?: string[];
   /** Preload hint pour le LCP : image(s) responsive prioritaires */
+  /** Langues où cette page existe vraiment (ex. article non traduit).
+   *  Par défaut : toutes les langues actives. Sert aux hreflang et au
+   *  sélecteur de langue, pour ne jamais annoncer une adresse en 404. */
+  locales?: string[];
   preloadImages?: Array<{
     href: string;
     media?: string;
@@ -66,6 +70,7 @@ const {
   jsonLd,
   preloadFonts = [],
   preloadImages = [],
+  locales,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? SITE_URL);
@@ -82,8 +87,9 @@ const currentLocaleMeta = localeMeta(currentLocale);
 // Rien non plus sur une page `noindex` (ex. la 404) : annoncer des alternates
 // pour une page exclue de l'index n'a pas de sens et Search Console les
 // remonterait comme erreurs.
-const hreflangAlternates = ACTIVE_LOCALES.length > 1 && !noindex
-  ? ACTIVE_LOCALES.map((lang) => ({
+const pageLocales = locales ? ACTIVE_LOCALES.filter((l) => locales.includes(l)) : ACTIVE_LOCALES;
+const hreflangAlternates = pageLocales.length > 1 && !noindex
+  ? pageLocales.map((lang) => ({
       hreflang: localeMeta(lang).htmlLang,
       href: new URL(localizeUrl(Astro.url.pathname, lang), SITE_URL).toString(),
     }))
@@ -302,7 +308,7 @@ const hasPromo = !!promoBar && Date.now() < Date.parse(promoBar.until);
         (src/components/Marquee.astro) pour pouvoir le remettre, mais on cesse
         d'expédier son balisage masqué sur les 56 pages du site. */}
     {hasPromo && <PromoBar />}
-    <Header langSwitcherFallbackHome={noindex} />
+    <Header langSwitcherFallbackHome={noindex} availableLocales={locales} />
     {/* Sélecteur de modèle global, ouvert par le bouton du header. */}
     {siteConfig.shop?.enabled && <ModelPicker id="global-model" global lang={currentLocale} />}
     {/* Photos par modèle : slugs qui en ont, et identifiant de chaque modèle.

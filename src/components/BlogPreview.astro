@@ -12,7 +12,7 @@ const { posts, lang = 'fr' } = Astro.props;
 
 const lp = localePrefix(lang);
 const url = (path: string) => `${lp}${path}`;
-const articleHref = (slug: string) => url('/' + parseEntrySlug(slug).slug);
+const articleHref = (slug: string) => url('/' + parseEntrySlug(slug).slug + '/');
 
 const intlLocale = lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'fr-FR';
 const formatDate = (date: Date) =>

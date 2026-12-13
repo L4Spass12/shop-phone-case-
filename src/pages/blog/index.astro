@@ -71,7 +71,7 @@ const breadcrumbSchema = {
 
     <!-- Featured post -->
     {featured && (
-      <a href={`/${featured.slug}`} class="group block mb-16 md:mb-20">
+      <a href={`/${featured.slug}/`} class="group block mb-16 md:mb-20">
         <div class="grid md:grid-cols-5 gap-8 md:gap-10">
           <div class="md:col-span-3 relative aspect-[16/10] md:aspect-[21/12] rounded-2xl overflow-hidden bg-panel border border-white/[0.05]">
             {featured.data.image
@@ -127,7 +127,7 @@ const breadcrumbSchema = {
       <>
       <div id="posts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
         {rest.map((post, i) => (
-          <a href={`/${post.slug}`} class="post-card group block">
+          <a href={`/${post.slug}/`} class="post-card group block">
             <div class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-panel border border-white/[0.05] mb-5">
               {post.data.image
                 ? <img

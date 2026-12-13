@@ -1,7 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import BlogSidebar from '../components/BlogSidebar.astro';
-import type { CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import siteConfig from '../../site.config.mjs';
 import type { MarkdownHeading } from 'astro';
 import { unsplashSrcset, unsplashAt } from '../lib/image';
@@ -20,8 +20,14 @@ const { title, description, pubDate, updatedDate, author, category, tags, image,
 // \u00e0 la racine FR, slug = "foo" \u2192 'fr'.
 const { lang, slug: bareSlug } = parseEntrySlug(post.slug);
 const lp = localePrefix(lang);
+// Langues où cet article existe (même slug) : hreflang et sélecteur de langue
+// n'annoncent que celles-là.
+const postLocales = (await getCollection('blog'))
+  .map((p) => parseEntrySlug(p.slug))
+  .filter((p) => p.slug === bareSlug)
+  .map((p) => p.lang as string);
 const url = (path: string) => `${lp}${path}`;
-const articleHref = (s: string) => url('/' + parseEntrySlug(s).slug);
+const articleHref = (s: string) => url('/' + parseEntrySlug(s).slug + '/');
 
 function catToSlug(cat: string): string {
   return (siteConfig.categorySlugs as Record<string,string>)?.[cat]
@@ -105,6 +111,7 @@ const breadcrumbSchema = {
   title={title.length + 3 + siteConfig.name.length <= 65 ? `${title} | ${siteConfig.name}` : title}
   description={description.length > 160 ? description.slice(0, 157).replace(/\s+\S*$/, '') + '…' : description}
   type="article"
+  locales={postLocales}
   image={image ?? '/og-image.jpg'}
   jsonLd={[articleSchema, breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])]}
 >
@@ -195,33 +202,38 @@ const breadcrumbSchema = {
             margin: 2rem 0;
             border-collapse: separate;
             border-spacing: 0;
-            border: 1px solid rgb(255 255 255 / 0.08);
+            border: 1px solid rgb(var(--c-cream) / 0.12);
             border-radius: 0.75rem;
             overflow: hidden;
             font-size: 0.9rem;
           }
           .blog-tables thead {
-            background: rgb(255 255 255 / 0.04);
+            background: rgb(var(--c-cream) / 0.05);
           }
           .blog-tables th {
-            color: rgb(248 246 240); /* cream */
+            color: rgb(var(--c-cream));
             font-weight: 500;
             text-align: left;
             padding: 0.875rem 1.25rem;
-            border-bottom: 1px solid rgb(255 255 255 / 0.12);
+            border-bottom: 1px solid rgb(var(--c-cream) / 0.14);
           }
           .blog-tables td {
-            color: rgb(163 163 163); /* n-400 */
-            font-weight: 300;
+            color: rgb(var(--c-n400));
+            font-weight: 400;
             padding: 0.875rem 1.25rem;
-            border-bottom: 1px solid rgb(255 255 255 / 0.06);
+            border-bottom: 1px solid rgb(var(--c-cream) / 0.08);
           }
           .blog-tables tbody tr:last-child td { border-bottom: 0; }
           .blog-tables tbody tr:hover td {
-            background: rgb(255 255 255 / 0.02);
+            background: rgb(var(--c-cream) / 0.03);
           }
+          @media (max-width: 640px) {
+            .blog-tables table { font-size: 0.8rem; table-layout: fixed; }
+            .blog-tables th, .blog-tables td { padding: 0.6rem 0.55rem; overflow-wrap: anywhere; hyphens: auto; }
+          }
+          .blog-tables td:first-child { color: rgb(var(--c-cream)); font-weight: 500; }
           .blog-tables td em, .blog-tables th em {
-            color: rgb(212 212 212);
+            color: rgb(var(--c-cream));
             font-style: italic;
           }
         </style>

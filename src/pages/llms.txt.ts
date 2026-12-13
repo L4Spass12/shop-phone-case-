@@ -20,6 +20,10 @@ export const GET: APIRoute = async () => {
   const relief = shop.customCaseReliefPriceCents ?? 2790;
 
   const products = (await getCollection('products')).filter((p) => parseEntrySlug(p.slug).lang === 'fr');
+  // Articles du blog (FR), du plus récent au plus ancien.
+  const posts = (await getCollection('blog'))
+    .filter((p) => parseEntrySlug(p.slug).lang === 'fr')
+    .sort((x, y) => y.data.pubDate.valueOf() - x.data.pubDate.valueOf());
   const brands = siteConfig.phoneModels.brands as Brand[];
   const categories = siteConfig.productCategories as Category[];
   const modelCount = brands.reduce((n, b) => n + b.models.length, 0);
@@ -83,7 +87,11 @@ ${od.brands
 
 Pages dédiées aux modèles les plus demandés : ${SITE}/coques/iphone-17/, ${SITE}/coques/iphone-16/, ${SITE}/coques/galaxy-s25/ (même schéma pour les autres).
 
-## Informations pratiques
+${posts.length ? `## Guides et conseils (blog)
+
+${posts.map((p) => line(p.data.title, `/${parseEntrySlug(p.slug).slug}/`, p.data.description)).join('\n')}
+
+` : ''}## Informations pratiques
 
 ${line('Avis clients', '/avis/')}
 ${line('Livraisons et retours', '/livraisons-et-retours/')}
