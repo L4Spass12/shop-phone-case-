@@ -23,12 +23,25 @@ const T = {
 const day = (iso: string) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 const initial = (name: string) => (name.trim()[0] ?? '?').toUpperCase();
 const LONG = 180;
+// Avis sans photo et sans texte (étoiles + nom) : seuls, ils laissaient une
+// grande carte presque vide à côté des cartes avec photo. On les range par
+// deux, l'un au-dessus de l'autre, à la place du premier des deux.
+const compact = (r: Review) => !r.photo && !(r.body ?? '').trim();
+const slots: Review[][] = [];
+let open: Review[] | null = null;
+for (const r of reviews) {
+  if (!compact(r)) { slots.push([r]); continue; }
+  if (open) { open.push(r); open = null; }
+  else { open = [r]; slots.push(open); }
+}
 ---
 {T && reviews.length > 0 && (
   <div class:list={['rt', `rt--${layout}`]} data-rt>
     <ul class="rt-track" data-rt-track>
-      {reviews.map((r) => (
-        <li class="rt-card">
+      {slots.map((slot) => (
+        <li class:list={['rt-slot', slot.length > 1 && 'rt-pair']}>
+        {slot.map((r) => (
+        <article class="rt-card">
           {r.photo && (
             <button type="button" class="rt-photo" data-rt-zoom={r.photo} aria-label={T.zoom}>
               <img src={r.photo} alt={T.photo(r.author)} loading="lazy" decoding="async" width="600" height="750" />
@@ -54,6 +67,8 @@ const LONG = 180;
               <span class="rt-date">{day(r.date)}</span>
             </div>
           </div>
+        </article>
+        ))}
         </li>
       ))}
     </ul>
@@ -139,9 +154,16 @@ const LONG = 180;
     overscroll-behavior-x: contain;
   }
   .rt-track::-webkit-scrollbar { display: none; }
-  .rt-card {
+  /* Emplacement du slider : une carte, ou deux avis courts empilés. */
+  .rt-slot {
     flex: 0 0 min(66vw, 250px);
     scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .rt-card {
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     background: #fff;
@@ -152,13 +174,13 @@ const LONG = 180;
   }
   @media (min-width: 768px) {
     .rt--slider .rt-track { margin: 0; padding-inline: .25rem; scroll-padding-inline: .25rem; }
-    .rt--slider .rt-card { flex-basis: 250px; }
+    .rt--slider .rt-slot { flex-basis: 250px; }
   }
 
   /* Mur de photos (page /avis, ordinateur) : colonnes, photo entière. */
   @media (min-width: 768px) {
     .rt--wall .rt-track { display: block; columns: 3; column-gap: 1.1rem; overflow: visible; margin: 0; padding: 0; }
-    .rt--wall .rt-card { break-inside: avoid; margin-bottom: 1.1rem; }
+    .rt--wall .rt-slot { break-inside: avoid; margin-bottom: 1.1rem; }
     .rt--wall .rt-photo img { aspect-ratio: auto; height: auto; }
   }
   @media (min-width: 1100px) { .rt--wall .rt-track { columns: 4; } }
