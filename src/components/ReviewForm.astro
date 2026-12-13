@@ -16,7 +16,7 @@ const T = {
     title: 'Donner mon avis', h1: 'Votre avis', loading: 'Chargement…',
     hello: (n: string) => n ? `Merci ${n} !` : 'Merci !', intro: 'Comment trouvez-vous votre commande ? Votre avis aide les prochains clients et notre petit atelier.',
     rating: 'Votre note', body: 'Votre avis (facultatif)', bodyPh: 'La qualité d’impression, les couleurs, la livraison…',
-    name: 'Nom affiché', namePh: 'Prénom et initiale, ex. Marie D.', photo: 'Ajouter une photo de votre coque (facultatif)',
+    name: 'Nom affiché', namePh: 'Prénom et initiale, ex. Marie D.', nameNote: 'Votre avis sera publié avec votre prénom et l’initiale de votre nom.', photo: 'Ajouter une photo de votre coque (facultatif)',
     consent: 'En publiant, vous acceptez que votre avis (nom affiché, note, texte et photo) apparaisse sur notre site. Il est relu avant publication.',
     send: 'Envoyer mon avis', sending: 'Envoi…', pickRating: 'Choisissez une note de 1 à 5 étoiles.',
     done: 'Merci pour votre avis !', doneText: 'Il sera publié après relecture, en général sous quelques jours.',
@@ -28,7 +28,7 @@ const T = {
     title: 'Leave a review', h1: 'Your review', loading: 'Loading…',
     hello: (n: string) => n ? `Thank you ${n}!` : 'Thank you!', intro: 'How do you like your order? Your review helps future customers and our small workshop.',
     rating: 'Your rating', body: 'Your review (optional)', bodyPh: 'Print quality, colours, delivery…',
-    name: 'Display name', namePh: 'First name and initial, e.g. Mary D.', photo: 'Add a photo of your case (optional)',
+    name: 'Display name', namePh: 'First name and initial, e.g. Mary D.', nameNote: 'Your review will be published with your first name and the initial of your last name.', photo: 'Add a photo of your case (optional)',
     consent: 'By publishing, you agree that your review (display name, rating, text and photo) appears on our website. It is checked before publication.',
     send: 'Send my review', sending: 'Sending…', pickRating: 'Pick a rating from 1 to 5 stars.',
     done: 'Thank you for your review!', doneText: 'It will be published after a check, usually within a few days.',
@@ -40,7 +40,7 @@ const T = {
     title: 'Bewertung abgeben', h1: 'Deine Bewertung', loading: 'Wird geladen…',
     hello: (n: string) => n ? `Danke ${n}!` : 'Danke!', intro: 'Wie gefällt dir deine Bestellung? Deine Bewertung hilft künftigen Kunden und unserem kleinen Atelier.',
     rating: 'Deine Note', body: 'Deine Bewertung (optional)', bodyPh: 'Druckqualität, Farben, Lieferung…',
-    name: 'Angezeigter Name', namePh: 'Vorname und Initiale, z. B. Anna M.', photo: 'Foto deiner Hülle hinzufügen (optional)',
+    name: 'Angezeigter Name', namePh: 'Vorname und Initiale, z. B. Anna M.', nameNote: 'Deine Bewertung wird mit deinem Vornamen und dem Anfangsbuchstaben deines Nachnamens veröffentlicht.', photo: 'Foto deiner Hülle hinzufügen (optional)',
     consent: 'Mit dem Veröffentlichen stimmst du zu, dass deine Bewertung (Name, Note, Text und Foto) auf unserer Website erscheint. Sie wird vor der Veröffentlichung geprüft.',
     send: 'Bewertung senden', sending: 'Wird gesendet…', pickRating: 'Wähle eine Note von 1 bis 5 Sternen.',
     done: 'Danke für deine Bewertung!', doneText: 'Sie wird nach einer Prüfung veröffentlicht, meist innerhalb weniger Tage.',
@@ -90,7 +90,8 @@ const js = { ...T, hello: undefined, helloTpl: T.hello('§') };
         </label>
         <label class="block">
           <span class="rf-label">{T.name}</span>
-          <input name="author" maxlength="60" required placeholder={T.namePh} class="rf-input" />
+          <input name="author" maxlength="60" required placeholder={T.namePh} class="rf-input" aria-describedby="rf-name-note" />
+          <span id="rf-name-note" class="rf-note">{T.nameNote}</span>
         </label>
         <label class="block">
           <span class="rf-label">{T.photo}</span>
@@ -106,6 +107,7 @@ const js = { ...T, hello: undefined, helloTpl: T.hello('§') };
 </BaseLayout>
 
 <style is:global>
+  .rf-note { display: block; margin-top: .4rem; font-size: .78rem; line-height: 1.4; color: rgb(var(--c-n500)); }
   .rf-label { display: block; font-size: .85rem; font-weight: 600; color: rgb(var(--c-cream)); margin-bottom: .45rem; }
   .rf-input { width: 100%; background: rgb(var(--c-cream) / .03); border: 1px solid rgb(var(--c-cream) / .18); border-radius: 1rem; padding: .8rem 1rem; font-size: .95rem; color: rgb(var(--c-cream)); outline: none; }
   .rf-input:focus { border-color: rgb(var(--c-cream) / .55); }
@@ -153,7 +155,7 @@ const js = { ...T, hello: undefined, helloTpl: T.hello('§') };
         li.append(document.createTextNode(it.name)); ul.append(li);
       }
       const author = root!.querySelector<HTMLInputElement>('input[name="author"]')!;
-      if (d.first_name) author.value = d.first_name;
+      if (d.display_name || d.first_name) author.value = d.display_name || d.first_name;
       show('form');
     }
 
