@@ -1,0 +1,260 @@
+---
+// Gabarit des pages thématiques (coque japonaise, fête des mères, meilleure
+// amie). Contenu et réglages : src/lib/theme-landings.ts.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import siteConfig from '../../site.config.mjs';
+import { localePrefix, type Locale } from '../lib/i18n';
+import { localizedProducts } from '../lib/products';
+import { listPrice } from '../lib/printModes';
+import { getSales, getPopularity } from '../lib/recommend';
+import { unsplashSrcset } from '../lib/image';
+import { THEME_LANDINGS, type ThemeSlug } from '../lib/theme-landings';
+
+interface Props { lang: Locale; page: ThemeSlug }
+const { lang, page } = Astro.props;
+const cfg = THEME_LANDINGS[page];
+const T0 = cfg.texts[lang];
+const lp = localePrefix(lang);
+const url = (p: string) => `${lp}${p}`;
+const intl = lang === 'en' ? 'en-IE' : lang === 'de' ? 'de-DE' : 'fr-FR';
+const money = (v: number) => new Intl.NumberFormat(intl, { style: 'currency', currency: siteConfig.shop.currency }).format(v);
+const flat = money((siteConfig.shop?.customCasePriceCents ?? 2290) / 100);
+const relief = money((siteConfig.shop?.customCaseReliefPriceCents ?? 2790) / 100);
+
+// Date limite de commande (fêtes à date) : affichée jusqu'à ce jour inclus
+// (le site est reconstruit chaque nuit).
+const dl = cfg.deadline?.[lang];
+const deadlineDate = dl ? new Date(`${dl}T23:59:59Z`) : null;
+const showDeadline = !!(deadlineDate && Date.now() <= deadlineDate.valueOf() && T0.deadlineText);
+const deadline = deadlineDate ? new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(deadlineDate) : '';
+
+const fill = (s: string) => s.replaceAll('{flat}', flat).replaceAll('{relief}', relief).replaceAll('{deadline}', deadline);
+const T = JSON.parse(fill(JSON.stringify(T0))) as typeof T0;
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (s: string) => esc(s)
+  .replace(/\*\*(.+?)\*\*/g, '<strong class="text-cream font-medium">$1</strong>')
+  .replace(/\[(.+?)\]\((\/[^)]*)\)/g, (_, t, p) => `<a href="${url(p)}" class="underline underline-offset-4 hover:text-cream transition-colors">${t}</a>`);
+const plain = (s: string) => s.replace(/\*\*/g, '').replace(/\[(.+?)\]\([^)]*\)/g, '$1');
+
+// Coques des catégories de la page, classées comme les meilleures ventes
+// de l'accueil.
+const products = await localizedProducts(lang);
+const [sales, scores] = await Promise.all([getSales(), getPopularity()]);
+const pool = products.filter((p) => (p.data.categories ?? []).some((c: string) => cfg.categories.includes(c)));
+const ranked = pool
+  .map((p, i) => ({ p, i }))
+  .sort((a, b) =>
+    (sales[b.p.slug] ?? 0) - (sales[a.p.slug] ?? 0)
+    || (scores[b.p.slug] ?? 0) - (scores[a.p.slug] ?? 0)
+    || Number(!!b.p.data.featured) - Number(!!a.p.data.featured)
+    || (a.p.data.order ?? 0) - (b.p.data.order ?? 0)
+    || a.i - b.i)
+  .map(({ p }) => p);
+const shown = ranked.slice(0, cfg.productCount);
+
+// Vidéos de l'atelier (coques filmées en main).
+const nameOf = new Map(products.map((p) => [p.slug, p.data.name]));
+const clip = (id: string) => ({
+  name: nameOf.get(`coque-${id}`) ?? '',
+  href: url(`/product/coque-${id}/`),
+  src: `/videos/atelier-${id}.mp4`,
+  poster: `/images/ugc/atelier-${id}.webp`,
+});
+const heroClip = 'video' in cfg.hero ? clip(cfg.hero.video) : null;
+const clips = (cfg.clips ?? []).map(clip);
+const bySlug = new Map(products.map((p) => [p.slug, p]));
+const mosaic = 'mosaic' in cfg.hero ? cfg.hero.mosaic.map((sl) => bySlug.get(sl)).filter((p): p is NonNullable<typeof p> => !!p) : [];
+const heroImage = 'image' in cfg.hero ? cfg.hero : null;
+
+const pagePath = url(`/${cfg.slug}/`);
+const pageUrl = `${siteConfig.url}${pagePath}`;
+const abs = (p: string) => `${siteConfig.url}${p}`;
+const ogImage = heroImage?.image ?? heroClip?.poster ?? shown[0]?.data.image ?? '/images/menu-studio-wide.webp';
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: T.home, item: `${siteConfig.url}${url('/')}` },
+      { '@type': 'ListItem', position: 2, name: T.parent, item: `${siteConfig.url}${url(cfg.parentPath)}` },
+      { '@type': 'ListItem', position: 3, name: T.h1, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: T.productsTitle,
+    itemListElement: shown.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${siteConfig.url}${url(`/product/${p.slug}/`)}`, name: p.data.name })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: T.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })),
+  },
+];
+if (heroClip) jsonLd.push({
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: T.heroAlt,
+  description: plain(T.intro),
+  thumbnailUrl: abs(heroClip.poster),
+  contentUrl: abs(heroClip.src),
+  uploadDate: '2026-12-13T12:35:00+01:00',
+});
+const h2 = 'text-2xl md:text-3xl font-medium tracking-tight text-cream';
+const card = 'rounded-2xl border border-white/[0.08] bg-panel p-6';
+const link = 'underline underline-offset-4 hover:text-cream transition-colors';
+const pill = 'absolute left-3 bottom-3 rounded-full text-xs font-medium px-3 py-1.5 shadow-sm';
+const pillStyle = 'background:#fff;color:#2a1147';
+---
+
+<BaseLayout title={`${T.title} | ${siteConfig.name}`} description={T.description} jsonLd={jsonLd} image={ogImage}>
+  <div class="crumbs-shell max-w-7xl mx-auto px-6 pt-6 md:pt-8 pb-16 md:pb-24">
+    <nav class="site-breadcrumb flex items-center gap-2 text-xs text-n-500 mb-6 font-light" aria-label="breadcrumb">
+      <a href={url('/')} class="hover:text-cream transition-colors">{T.home}</a>
+      <span>/</span>
+      <a href={url(cfg.parentPath)} class="hover:text-cream transition-colors">{T.parent}</a>
+      <span>/</span>
+      <span class="text-n-400">{T.h1}</span>
+    </nav>
+
+    <section class:list={['grid gap-8 md:gap-14 items-center mb-20', heroImage ? 'md:grid-cols-2' : 'md:grid-cols-[1.1fr_1fr]']}>
+      <div class="order-2 md:order-1">
+        <p class="text-[11px] uppercase tracking-[0.2em] text-n-500 mb-4">{T.eyebrow}</p>
+        <h1 class="text-4xl md:text-6xl font-medium tracking-tight text-cream leading-[1.05] mb-6">{T.h1}</h1>
+        <p class="text-base md:text-lg text-n-400 font-light leading-relaxed mb-8" set:html={md(T.intro)} />
+        <div class="flex flex-wrap gap-3">
+          <a href={url(cfg.primaryPath)} class="btn-primary inline-flex items-center gap-2">{T.ctaPrimary} →</a>
+          <a href={url(cfg.secondaryPath)} class="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm text-cream hover:border-white/40 transition-colors">{T.ctaSecondary}</a>
+        </div>
+        <p class="text-sm text-n-500 font-light mt-5">{T.price}</p>
+      </div>
+
+      {heroClip && (
+        <div class="order-1 md:order-2 relative mx-auto w-full max-w-[260px] md:max-w-[380px] aspect-[4/5] md:aspect-[9/16] rounded-[2rem] overflow-hidden border border-white/[0.08] bg-panel">
+          <video class="w-full h-full object-cover" poster={heroClip.poster} muted autoplay loop playsinline preload="metadata"
+            aria-label={T.heroAlt} width="1080" height="1920">
+            <source src={heroClip.src} type="video/mp4" />
+          </video>
+          <a href={heroClip.href} class={pill} style={pillStyle}>{heroClip.name} →</a>
+        </div>
+      )}
+      {heroImage && (
+        <img class="order-1 md:order-2 w-full rounded-3xl object-cover aspect-[5/2] md:aspect-[4/3]" src={heroImage.image}
+          alt={T.heroAlt} width={heroImage.width} height={heroImage.height} fetchpriority="high" decoding="async" />
+      )}
+      {mosaic.length > 0 && (
+        <div class="order-1 md:order-2 grid grid-cols-2 gap-3 md:gap-4 max-w-[420px] w-full mx-auto" data-no-swap>
+          {mosaic.map((p, i) => (
+            <a href={url(`/product/${p.slug}/`)} class:list={['block rounded-2xl overflow-hidden bg-panel border border-white/[0.05]', i % 2 ? 'mt-6' : '']}>
+              <img src={p.data.image} srcset={unsplashSrcset(p.data.image)} sizes="(max-width: 768px) 45vw, 210px"
+                alt={i === 0 ? T.heroAlt : (p.data.imageAlt ?? p.data.name)} width="800" height="1000"
+                fetchpriority={i < 2 ? 'high' : undefined} loading="eager" decoding="async"
+                class="w-full aspect-[4/5] object-cover" />
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
+
+    {showDeadline && (
+      <section class="mb-16 rounded-2xl px-6 py-5 md:px-8 md:py-6" style="background:#ffe14d;color:#2a1147">
+        <h2 class="text-lg font-medium mb-1">{T.deadlineTitle}</h2>
+        <p class="text-sm md:text-base leading-relaxed" set:html={esc(T.deadlineText ?? '').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')} />
+      </section>
+    )}
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-3`}>{T.productsTitle}</h2>
+      <p class="text-base text-n-400 font-light mb-8 max-w-2xl">{T.productsText}</p>
+      <ul class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+        {shown.map((p) => (
+          <li>
+            <a href={url(`/product/${p.slug}/`)} class="group block">
+              <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-panel border border-white/[0.05] mb-3">
+                <img src={p.data.image} srcset={unsplashSrcset(p.data.image)} sizes="(max-width: 768px) 50vw, 25vw"
+                  alt={p.data.imageAlt ?? p.data.name} width="800" height="1000" loading="lazy" decoding="async"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <span class="block text-sm font-medium text-cream">{p.data.name}</span>
+              <span class="block text-sm text-n-400 font-light mt-0.5">{money(listPrice(p.data))}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="text-sm text-n-400 font-light mt-6"><a href={url(cfg.allPath)} class={link}>{T.productsAll} →</a></p>
+    </section>
+
+    {clips.length > 0 && (
+      <section class="mb-20">
+        <h2 class={`${h2} mb-3`}>{T.videosTitle}</h2>
+        <p class="text-base text-n-400 font-light mb-8 max-w-2xl">{T.videosText}</p>
+        <div class="flex md:grid md:grid-cols-4 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-px-6 -mx-6 px-6 md:mx-0 md:px-0 pb-2">
+          {clips.map((c) => (
+            <a href={c.href} class="group relative block shrink-0 w-[62vw] max-w-[260px] md:w-auto md:max-w-none snap-start aspect-[9/16] rounded-2xl overflow-hidden border border-white/[0.08] bg-panel">
+              <video class="tl-lazy w-full h-full object-cover" poster={c.poster} muted loop playsinline preload="none"
+                aria-label={c.name} width="1080" height="1920">
+                <source data-src={c.src} type="video/mp4" />
+              </video>
+              <span class={pill} style={pillStyle}>{c.name} →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.ideasTitle}</h2>
+      <div class:list={['grid sm:grid-cols-2 gap-6', T.ideas.length % 3 === 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-4']}>
+        {T.ideas.map(([name, text]) => (
+          <div class={card}>
+            <h3 class="text-lg font-medium text-cream mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(text)} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class={`${card} md:p-10 mb-20`}>
+      <h2 class={`${h2} mb-3`}>{T.reliefTitle}</h2>
+      <p class="text-base text-n-400 font-light leading-relaxed max-w-3xl" set:html={md(T.reliefText)} />
+    </section>
+
+    <section class="max-w-3xl mb-16">
+      <h2 class={`${h2} mb-6`}>{T.faqTitle}</h2>
+      <div class="space-y-3">
+        {T.faq.map(([q, a]) => (
+          <details class="rounded-2xl border border-white/[0.08] bg-panel px-6 py-4">
+            <summary class="cursor-pointer font-medium text-cream"><h3 class="inline text-base font-medium">{q}</h3></summary>
+            <p class="mt-3 text-sm text-n-400 font-light leading-relaxed" set:html={md(a)} />
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <div class="text-center">
+      <a href={url(cfg.primaryPath)} class="btn-primary inline-flex items-center gap-2">{T.ctaPrimary} →</a>
+      <p class="text-sm text-n-500 font-light mt-4" set:html={md(T.more)} />
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // Vidéos de la bande : chargées et lancées à l'approche de l'écran.
+  const vids = document.querySelectorAll<HTMLVideoElement>('video.tl-lazy');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting) {
+        if (!v.dataset.loaded) {
+          v.querySelectorAll<HTMLSourceElement>('source[data-src]').forEach((s) => { s.src = s.dataset.src!; });
+          v.load();
+          v.dataset.loaded = '1';
+        }
+        v.play().catch(() => {});
+      } else if (v.dataset.loaded) v.pause();
+    }
+  }, { rootMargin: '200px 0px' });
+  vids.forEach((v) => io.observe(v));
+</script>

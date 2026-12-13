@@ -139,11 +139,13 @@ jobs:
       # Attend que Hostinger serve ce build (build-info.txt), puis signale les
       # pages modifiées. La clé est publique par conception : le fichier
       # /147ba6a7f8649a07168998da589b8a15.txt à la racine du site prouve qu'on en est propriétaire.
-      # N'échoue jamais le déploiement.
+      # N'échoue jamais le déploiement. Hostinger met parfois plus de 15 min à
+      # servir un gros build : on attend jusqu'à 25 min (requêtes bornées à
+      # 10 s pour ne jamais rester bloqué), puis on envoie quand même.
       - name: Signaler les pages modifiées (IndexNow)
         if: success()
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 30
         env:
           INDEXNOW_KEY: 147ba6a7f8649a07168998da589b8a15
           SITE: https://moroji.com
@@ -151,10 +153,12 @@ jobs:
           set -uo pipefail
           F="$GITHUB_WORKSPACE/indexnow-pages.txt"
           [ -s "$F" ] || { echo "Aucune page modifiée"; exit 0; }
-          for i in $(seq 1 40); do
-            curl -fsS "$SITE/build-info.txt" 2>/dev/null | grep -q "$GITHUB_SHA" && break
+          live=0
+          for i in $(seq 1 75); do
+            if curl -fsS --max-time 10 "$SITE/build-info.txt?t=$(date +%s)" 2>/dev/null | grep -q "$GITHUB_SHA"; then live=1; break; fi
             sleep 20
           done
+          [ "$live" = 1 ] || echo "::warning::build pas encore servi par Hostinger après 25 min, envoi IndexNow quand même"
           python3 - "$F" <<'PY'
           import json, os, sys, urllib.request
           site, key = os.environ["SITE"], os.environ["INDEXNOW_KEY"]
@@ -169,9 +173,14 @@ jobs:
               print("Aucune URL publique"); sys.exit(0)
           body = json.dumps({"host": "moroji.com", "key": key, "keyLocation": f"{site}/{key}.txt", "urlList": urls}).encode()
           req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"})
-          try:
-              with urllib.request.urlopen(req, timeout=30) as r:
-                  print(f"IndexNow : {len(urls)} URL envoyées, réponse {r.status}")
-          except Exception as e:
-              print(f"::warning::IndexNow a échoué : {e}")
+          import time
+          for attempt in range(1, 4):
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      print(f"IndexNow : {len(urls)} URL envoyées, réponse {r.status}")
+                      break
+              except Exception as e:
+                  print(f"::warning::IndexNow a échoué (essai {attempt}/3) : {e}")
+                  if attempt < 3:
+                      time.sleep(30 * attempt)
           PY

@@ -18,6 +18,9 @@ const catLabel = ({ fr: 'Coque photo chat', en: 'Custom cat phone case', de: 'Ha
 const coupleLabel = ({ fr: 'Coque couple', en: 'Couple case', de: 'Pärchenhülle' } as Record<string, string>)[lang] ?? 'Coque couple';
 const prenomLabel = ({ fr: 'Coque prénom', en: 'Name case', de: 'Hülle mit Namen' } as Record<string, string>)[lang] ?? 'Coque prénom';
 const reliefLabel = ({ fr: 'Coque en relief', en: 'Raised phone case', de: 'Handyhülle mit Relief' } as Record<string, string>)[lang] ?? 'Coque en relief';
+const japanLabel = ({ fr: 'Coque japonaise', en: 'Japanese phone case', de: 'Japanische Handyhülle' } as Record<string, string>)[lang] ?? 'Coque japonaise';
+const mumLabel = ({ fr: 'Coque fête des mères', en: "Mother's Day case", de: 'Muttertags-Hülle' } as Record<string, string>)[lang] ?? 'Coque fête des mères';
+const bffLabel = ({ fr: 'Coque meilleure amie', en: 'Best friend case', de: 'Hülle beste Freundin' } as Record<string, string>)[lang] ?? 'Coque meilleure amie';
 const polaroidLabel = ({ fr: 'Coque Polaroid', en: 'Polaroid case', de: 'Polaroid-Hülle' } as Record<string, string>)[lang] ?? 'Coque Polaroid';
 const peleMeleLabel = ({ fr: 'Coque pêle-mêle', en: 'Photo collage case', de: 'Fotocollage-Hülle' } as Record<string, string>)[lang] ?? 'Coque pêle-mêle';
 const valentinLabel = ({ fr: 'Coque Saint-Valentin', en: "Valentine's Day case", de: 'Valentinstag-Hülle' } as Record<string, string>)[lang] ?? 'Coque Saint-Valentin';
@@ -73,8 +76,11 @@ const BRAND_LABELS: Record<string, Record<string, string>> = {
         {siteConfig.shop?.enabled && <li><a href={url('/boutique')} class="hover:text-cream transition-colors">{t('nav.shop', lang)}</a></li>}
         <li><a href={url('/coque-personnalisee/')} class="hover:text-cream transition-colors">{customLabel}</a></li>
         <li><a href={url('/coque-en-relief/')} class="hover:text-cream transition-colors">{reliefLabel}</a></li>
+        <li><a href={url('/coque-japonaise/')} class="hover:text-cream transition-colors">{japanLabel}</a></li>
         <li><a href={url('/coque-cadeau-noel/')} class="hover:text-cream transition-colors">{noelLabel}</a></li>
         <li><a href={url('/coque-saint-valentin/')} class="hover:text-cream transition-colors">{valentinLabel}</a></li>
+        <li><a href={url('/coque-fete-des-meres/')} class="hover:text-cream transition-colors">{mumLabel}</a></li>
+        <li><a href={url('/coque-meilleure-amie/')} class="hover:text-cream transition-colors">{bffLabel}</a></li>
         <li><a href={url('/coque-couple/')} class="hover:text-cream transition-colors">{coupleLabel}</a></li>
         <li><a href={url('/coque-prenom/')} class="hover:text-cream transition-colors">{prenomLabel}</a></li>
         <li><a href={url('/coque-polaroid/')} class="hover:text-cream transition-colors">{polaroidLabel}</a></li>

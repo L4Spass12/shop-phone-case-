@@ -51,6 +51,7 @@ export const GET: APIRoute = async () => {
 ## Créer sa coque
 
 ${line('Coque personnalisée', '/coque-personnalisee/', 'studio en ligne, ajoutez vos photos et textes, aperçu en direct')}
+${line('Coque japonaise', '/coque-japonaise/', 'sakura, carpes koï, grues, vagues et estampes, à plat ou en relief')}
 ${line('Coque en relief', '/coque-en-relief/', 'impression en plusieurs couches : le motif ressort et se sent sous les doigts, tous les motifs et le studio')}
 ${line('Coque photo de chat', '/coque-photo-chat/', 'la photo de votre chat sur une coque')}
 ${line('Coque photo de chien', '/coque-photo-chien/', 'la photo de votre chien sur une coque')}
@@ -60,6 +61,8 @@ ${line('Coque prénom', '/coque-prenom/', 'prénom, initiales ou monogramme, 14 
 ${line('Coque Polaroid', '/coque-polaroid/', 'vos photos dans des cadres façon Polaroid, de 1 à 17 photos')}
 ${line('Coque pêle-mêle', '/coque-pele-mele/', 'collage de plusieurs photos sur une coque, même prix quel que soit le nombre de photos')}
 ${line('Coque Saint-Valentin', '/coque-saint-valentin/', 'cadeau du 14 février avec vos photos, prénoms ou une date')}
+${line('Coque fête des mères', '/coque-fete-des-meres/', 'photos des enfants, prénoms ou motifs fleuris, fête des mères le 30 mai 2027')}
+${line('Coque meilleure amie', '/coque-meilleure-amie/', 'cadeau d\'anniversaire avec vos photos à deux, coques assorties (livraison offerte dès 2 coques)')}
 ${line('Coque cadeau de Noël', '/coque-cadeau-noel/')}
 
 ## Catalogue
