@@ -51,6 +51,7 @@ export const GET: APIRoute = async () => {
 ## Créer sa coque
 
 ${line('Coque personnalisée', '/coque-personnalisee/', 'studio en ligne, ajoutez vos photos et textes, aperçu en direct')}
+${line('Coque en relief', '/coque-en-relief/', 'impression en plusieurs couches : le motif ressort et se sent sous les doigts, tous les motifs et le studio')}
 ${line('Coque photo de chat', '/coque-photo-chat/', 'la photo de votre chat sur une coque')}
 ${line('Coque photo de chien', '/coque-photo-chien/', 'la photo de votre chien sur une coque')}
 ${line('Coque foot personnalisée', '/coque-foot-personnalisee/', 'maillot, numéro et nom')}

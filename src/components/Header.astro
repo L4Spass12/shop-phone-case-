@@ -643,8 +643,10 @@ const S = ({
         im.classList.remove('is-model-photo');
       }
     }
+    // [data-no-swap] : photos à garder telles quelles (ex. gros plans en relief
+    // de la page coque en relief, que les photos à plat par modèle trahiraient).
     function cards() {
-      return Array.prototype.filter.call(document.querySelectorAll('a[href*="/product/"] img'), function (im) { return !im.closest('[data-gallery]'); });
+      return Array.prototype.filter.call(document.querySelectorAll('a[href*="/product/"] img'), function (im) { return !im.closest('[data-gallery],[data-no-swap]'); });
     }
     function swapCards(label) {
       // Modèle sans photos à lui (iPhone 18, modèles sur commande) : le plus

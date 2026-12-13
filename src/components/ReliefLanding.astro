@@ -1,0 +1,416 @@
+---
+// Page « coque en relief » (/coque-en-relief/, /en/…, /de/…) : recherches
+// « coque en relief », « coque relief », « coque 3D », « coque texturée ».
+// Le relief est ce qui distingue Moroji : la page le montre (vidéos, photos,
+// comparaison à plat / en relief) puis renvoie vers la boutique et le studio.
+// Même gabarit visuel que les autres pages d'atterrissage (PolaroidLanding).
+//
+// Textes : **mot** = mis en gras (<strong>), [libellé](/chemin/) = lien.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import siteConfig from '../../site.config.mjs';
+import { localePrefix, type Locale } from '../lib/i18n';
+import { localizedProducts } from '../lib/products';
+import { listPrice, reliefSurcharge } from '../lib/printModes';
+import { getSales, getPopularity } from '../lib/recommend';
+import { unsplashSrcset } from '../lib/image';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const lp = localePrefix(lang);
+const url = (p: string) => `${lp}${p}`;
+const intl = lang === 'en' ? 'en-IE' : lang === 'de' ? 'de-DE' : 'fr-FR';
+const money = (v: number) => new Intl.NumberFormat(intl, { style: 'currency', currency: siteConfig.shop.currency }).format(v);
+
+// Prix : motif du catalogue (prix le plus courant + supplément relief) et
+// coque personnalisée du studio.
+const products = await localizedProducts(lang);
+const priceCount = new Map<number, number>();
+for (const p of products) priceCount.set(p.data.price, (priceCount.get(p.data.price) ?? 0) + 1);
+const basePrice = [...priceCount].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 22.9;
+const flat = money(basePrice);
+const relief = money(basePrice + reliefSurcharge);
+const extra = money(reliefSurcharge);
+const customRelief = money((siteConfig.shop?.customCaseReliefPriceCents ?? 2790) / 100);
+
+// 8 coques les plus vendues (même classement que l'accueil).
+const [sales, scores] = await Promise.all([getSales(), getPopularity()]);
+const best = products
+  .map((p, i) => ({ p, i }))
+  .sort((a, b) =>
+    (sales[b.p.slug] ?? 0) - (sales[a.p.slug] ?? 0)
+    || (scores[b.p.slug] ?? 0) - (scores[a.p.slug] ?? 0)
+    || Number(!!b.p.data.featured) - Number(!!a.p.data.featured)
+    || (a.p.data.order ?? 0) - (b.p.data.order ?? 0)
+    || a.i - b.i)
+  .slice(0, 8)
+  .map(({ p }) => p);
+
+// Vidéos de l'atelier : coques en relief filmées en main, au ralenti.
+// Réparties dans la page (en-tête, gros plan, raisons), chacune liée à sa fiche.
+const nameOf = new Map(products.map((p) => [p.slug, p.data.name]));
+const clip = (id: string) => ({
+  name: nameOf.get(`coque-${id}`) ?? '',
+  href: url(`/product/coque-${id}/`),
+  src: `/videos/atelier-${id}.mp4`,
+  poster: `/images/ugc/atelier-${id}.webp`,
+});
+const heroClip = clip('koi');
+const closeClip = clip('paysage-sakura');
+const whyClips = ['japon-bleu', 'riviere-sakura', 'pics-bleus'].map(clip);
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong class="text-cream font-medium">$1</strong>');
+const mdl = (s: string) => md(s).replace(/\[(.+?)\]\((\/[^)]*)\)/g, (_, t, p) => `<a href="${url(p)}" class="underline underline-offset-4 hover:text-cream transition-colors">${t}</a>`);
+const plain = (s: string) => s.replace(/\*\*/g, '').replace(/\[(.+?)\]\([^)]*\)/g, '$1');
+
+const T = {
+  fr: {
+    title: 'Coque en relief (effet 3D) imprimée en France',
+    description: `Coque de téléphone en relief : le motif ressort et se sent sous les doigts. Plus de 200 motifs ou votre photo, iPhone, Samsung, Xiaomi, dès ${relief}.`,
+    eyebrow: 'Notre signature',
+    h1: 'Coque en relief',
+    intro: `Sur une **coque en relief**, le motif ne se contente pas d'être imprimé : il ressort de la coque. Notre encre est déposée couche après couche, jusqu'à former un vrai volume que l'on voit à la lumière et que l'on sent sous les doigts. Pétales, vagues, pelage, coups de pinceau : chaque détail prend de l'épaisseur.`,
+    ctaShop: 'Voir les motifs en relief',
+    ctaStudio: 'Créer ma coque en relief',
+    price: `${relief} en relief · ${flat} à plat · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    videoLabel: 'Coque Carpes Koï en relief, filmée en main à l’atelier',
+    compareTitle: 'À plat ou en relief : la différence',
+    compareText: 'La coque Paysage Sakura, imprimée des deux façons. À plat, la surface reste lisse et les couleurs sont franches. En relief, les nuages, les montagnes et les fleurs prennent du volume, et le dessin devient presque une petite sculpture.',
+    flatLabel: 'À plat',
+    flatText: `Surface lisse, couleurs fidèles. ${flat}.`,
+    reliefLabel: 'En relief',
+    reliefText: `Motif en volume, texture sous les doigts. ${relief}, soit ${extra} de plus.`,
+    flatAlt: 'Coque Paysage Sakura imprimée à plat : paysage d’estampe, surface lisse',
+    reliefAlt: 'La même coque Paysage Sakura imprimée en relief : nuages, montagnes et fleurs en volume',
+    closeTitle: 'Le relief de près',
+    closeText: 'La même coque Paysage Sakura, filmée en main à l’atelier et ralentie : à chaque mouvement, la lumière accroche les nuages, les montagnes et les fleurs en volume.',
+    closeLink: 'Voir la coque Paysage Sakura',
+    macroAlt: 'Macro d’une coque transparente en relief : poissons, étoiles et lune en volume sur un ciel bleu',
+    macroVideoLabel: 'Coque Paysage Sakura en relief, filmée en main au ralenti',
+    howTitle: 'Comment on imprime une coque en relief',
+    how: [
+      ['Une couche après l’autre', 'Notre imprimante dépose l’encre en plusieurs passages successifs, exactement aux endroits du motif. Chaque passage ajoute un peu d’épaisseur.'],
+      ['Durcie à la lumière', 'Chaque couche est durcie par une lumière UV au moment même de l’impression. L’encre fait corps avec la coque, **sans film ni autocollant**.'],
+      ['Imprimée à l’unité', 'Votre coque n’existe pas avant votre commande : elle est imprimée pour votre modèle exact dans notre atelier en France, contrôlée puis expédiée.'],
+    ],
+    whyTitle: 'D’autres coques en relief, filmées à l’atelier',
+    bestTitle: 'Nos coques les plus vendues, en relief',
+    bestText: 'Tous nos motifs existent en relief : choisissez simplement « En relief » sur la fiche.',
+    bestAll: 'Voir les 200+ motifs',
+    customTitle: 'Votre photo en relief',
+    customText: `Dans notre studio, ajoutez vos photos, un prénom ou un texte, puis choisissez l’impression en relief (${customRelief}). Vos photos et vos lettres se sentent sous le doigt, comme de vrais tirages. Idées : [coque prénom](/coque-prenom/), [coque couple](/coque-couple/), [coque Polaroid](/coque-polaroid/).`,
+    faqTitle: 'Questions fréquentes sur la coque en relief',
+    faq: [
+      ['Qu’est-ce qu’une coque en relief ?', 'C’est une coque dont le motif est imprimé en plusieurs couches d’encre superposées : il ressort de la surface et se sent sous les doigts. On parle aussi de coque 3D ou de coque à effet texturé.'],
+      ['Quelle différence avec une coque imprimée à plat ?', 'À plat, l’encre forme une seule couche fine et la surface reste lisse. En relief, l’encre est déposée en plusieurs passages pour donner du volume au motif. Les couleurs et le dessin sont les mêmes.'],
+      ['Combien coûte une coque en relief ?', `${relief} pour un motif de la boutique (${flat} à plat), ${customRelief} pour une coque personnalisée avec vos photos.`],
+      ['Tous les motifs existent-ils en relief ?', 'Oui : chacun de nos plus de 200 motifs peut être imprimé à plat ou en relief. Le choix se fait sur la fiche de la coque, juste avant l’ajout au panier.'],
+      ['Le relief tient-il dans le temps ?', 'L’encre est durcie par lumière UV dès l’impression et fait corps avec la coque, sans film ni autocollant qui pourrait se décoller. Elle supporte les frottements du quotidien, dans une poche ou un sac.'],
+      ['En combien de temps la reçoit-on ?', 'Chaque coque est imprimée à la commande puis expédiée sous 1 à 2 jours ouvrés, et livrée par La Poste en 3 jours ouvrés à domicile en France. En point relais, comptez 4 à 7 jours ouvrés au total.'],
+      ['Pour quels téléphones ?', 'iPhone, Samsung Galaxy, Xiaomi et Redmi, Google Pixel et Honor. Choisissez votre modèle exact sur la fiche ou dans le studio : la coque est fabriquée pour lui.'],
+    ],
+    home: 'Accueil',
+    parent: 'Boutique',
+  },
+  en: {
+    title: 'Raised 3D phone case, printed in France',
+    description: `Raised phone case: the design stands out and you can feel it under your fingers. 200+ designs or your own photo, iPhone, Samsung, Xiaomi, from ${relief}.`,
+    eyebrow: 'Our signature',
+    h1: 'Raised phone case',
+    intro: `On a **raised phone case**, the design is not just printed: it stands out from the case. Our ink is built up layer after layer until it forms real volume, one you can see in the light and feel under your fingers. Petals, waves, fur, brushstrokes: every detail gains depth.`,
+    ctaShop: 'See raised designs',
+    ctaStudio: 'Create my raised case',
+    price: `${relief} raised · ${flat} flat · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    videoLabel: 'Raised Koi Carp case, filmed in hand in our workshop',
+    compareTitle: 'Flat or raised: the difference',
+    compareText: 'The Sakura Landscape case, printed both ways. Flat, the surface stays smooth and the colours are bold. Raised, the clouds, mountains and flowers gain volume, and the design becomes almost a small sculpture.',
+    flatLabel: 'Flat',
+    flatText: `Smooth surface, true colours. ${flat}.`,
+    reliefLabel: 'Raised',
+    reliefText: `Design in volume, texture under your fingers. ${relief}, only ${extra} more.`,
+    flatAlt: 'Sakura Landscape case printed flat: print-style landscape, smooth surface',
+    reliefAlt: 'The same Sakura Landscape case printed raised: clouds, mountains and flowers in volume',
+    closeTitle: 'The texture up close',
+    closeText: 'The same Sakura Landscape case, filmed in hand in our workshop and slowed down: with every movement, light catches the clouds, mountains and flowers in relief.',
+    closeLink: 'See the Sakura Landscape case',
+    macroAlt: 'Macro of a clear raised case: fish, stars and a moon in volume on a blue sky',
+    macroVideoLabel: 'Raised Sakura Landscape case, filmed in hand in slow motion',
+    howTitle: 'How we print a raised case',
+    how: [
+      ['Layer after layer', 'Our printer lays down the ink in several successive passes, exactly where the design is. Each pass adds a little thickness.'],
+      ['Cured by light', 'Each layer is cured by UV light as it is printed. The ink becomes one with the case, **with no film or sticker**.'],
+      ['Printed one at a time', 'Your case does not exist before you order: it is printed for your exact model in our workshop in France, checked and shipped.'],
+    ],
+    whyTitle: 'More raised cases, filmed in our workshop',
+    bestTitle: 'Our best sellers, raised',
+    bestText: 'Every design is available raised: just pick “Raised” on the product page.',
+    bestAll: 'See all 200+ designs',
+    customTitle: 'Your photo, raised',
+    customText: `In our studio, add your photos, a name or some text, then choose raised printing (${customRelief}). You can feel your photos and letters under your fingers, like real prints. Ideas: [name case](/coque-prenom/), [couple case](/coque-couple/), [Polaroid case](/coque-polaroid/).`,
+    faqTitle: 'Raised phone case FAQ',
+    faq: [
+      ['What is a raised phone case?', 'It is a case whose design is printed in several stacked layers of ink: it stands out from the surface and you can feel it under your fingers. It is also called a 3D or textured case.'],
+      ['How is it different from a flat print?', 'Flat, the ink forms a single thin layer and the surface stays smooth. Raised, the ink is laid down in several passes to give the design volume. The colours and artwork are the same.'],
+      ['How much does a raised case cost?', `${relief} for a design from the shop (${flat} flat), ${customRelief} for a custom case with your photos.`],
+      ['Is every design available raised?', 'Yes: each of our 200+ designs can be printed flat or raised. You choose on the product page, just before adding to cart.'],
+      ['Does the raised finish last?', 'The ink is cured by UV light as it is printed and becomes one with the case, with no film or sticker that could peel off. It handles everyday rubbing in a pocket or a bag.'],
+      ['How fast will it arrive?', 'Each case is printed to order and shipped within 1 to 2 working days. Delivery times depend on your country.'],
+      ['Which phones?', 'iPhone, Samsung Galaxy, Xiaomi and Redmi, Google Pixel and Honor. Pick your exact model on the product page or in the studio: the case is made for it.'],
+    ],
+    home: 'Home',
+    parent: 'Shop',
+  },
+  de: {
+    title: 'Handyhülle mit Relief (3D-Effekt) aus Frankreich',
+    description: `Handyhülle mit Relief: Das Motiv tritt hervor und ist unter den Fingern fühlbar. Über 200 Motive oder dein Foto, iPhone, Samsung, Xiaomi, ab ${relief}.`,
+    eyebrow: 'Unser Markenzeichen',
+    h1: 'Handyhülle mit Relief',
+    intro: `Bei einer **Handyhülle mit Relief** wird das Motiv nicht nur gedruckt: Es tritt aus der Hülle hervor. Unsere Tinte wird Schicht für Schicht aufgetragen, bis ein echtes Volumen entsteht, das man im Licht sieht und unter den Fingern spürt. Blüten, Wellen, Fell, Pinselstriche: Jedes Detail bekommt Tiefe.`,
+    ctaShop: 'Motive mit Relief ansehen',
+    ctaStudio: 'Meine Reliefhülle gestalten',
+    price: `${relief} mit Relief · ${flat} flach · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    videoLabel: 'Hülle Koi-Karpfen mit Relief, im Atelier in der Hand gefilmt',
+    compareTitle: 'Flach oder mit Relief: der Unterschied',
+    compareText: 'Die Hülle Sakura-Landschaft, auf beide Arten gedruckt. Flach bleibt die Oberfläche glatt und die Farben kräftig. Mit Relief bekommen Wolken, Berge und Blüten Volumen, und das Motiv wird fast zu einer kleinen Skulptur.',
+    flatLabel: 'Flach',
+    flatText: `Glatte Oberfläche, farbgetreu. ${flat}.`,
+    reliefLabel: 'Mit Relief',
+    reliefText: `Motiv mit Volumen, fühlbare Struktur. ${relief}, nur ${extra} mehr.`,
+    flatAlt: 'Hülle Sakura-Landschaft, flach bedruckt: Landschaft im Holzschnitt-Stil, glatte Oberfläche',
+    reliefAlt: 'Dieselbe Hülle Sakura-Landschaft mit Relief: Wolken, Berge und Blüten treten plastisch hervor',
+    closeTitle: 'Das Relief aus der Nähe',
+    closeText: 'Dieselbe Hülle Sakura-Landschaft, in unserem Atelier in der Hand gefilmt und verlangsamt: Bei jeder Bewegung fängt sich das Licht in Wolken, Bergen und Blüten.',
+    closeLink: 'Hülle Sakura-Landschaft ansehen',
+    macroAlt: 'Makro einer transparenten Hülle mit Relief: Fische, Sterne und ein Mond plastisch auf blauem Himmel',
+    macroVideoLabel: 'Hülle Sakura-Landschaft mit Relief, in Zeitlupe in der Hand gefilmt',
+    howTitle: 'So drucken wir eine Hülle mit Relief',
+    how: [
+      ['Schicht für Schicht', 'Unser Drucker trägt die Tinte in mehreren Durchgängen auf, genau dort, wo das Motiv ist. Jeder Durchgang fügt etwas Dicke hinzu.'],
+      ['Mit Licht gehärtet', 'Jede Schicht wird beim Drucken mit UV-Licht gehärtet. Die Tinte verbindet sich mit der Hülle, **ohne Folie oder Aufkleber**.'],
+      ['Einzeln gedruckt', 'Deine Hülle existiert erst nach deiner Bestellung: Sie wird für dein genaues Modell in unserem Atelier in Frankreich gedruckt, geprüft und verschickt.'],
+    ],
+    whyTitle: 'Weitere Hüllen mit Relief, im Atelier gefilmt',
+    bestTitle: 'Unsere Bestseller, mit Relief',
+    bestText: 'Jedes Motiv gibt es mit Relief: Wähle auf der Produktseite einfach „Mit Relief“.',
+    bestAll: 'Alle 200+ Motive ansehen',
+    customTitle: 'Dein Foto mit Relief',
+    customText: `In unserem Studio fügst du Fotos, einen Namen oder einen Text hinzu und wählst dann den Reliefdruck (${customRelief}). Fotos und Buchstaben sind fühlbar wie echte Abzüge. Ideen: [Namenshülle](/coque-prenom/), [Pärchenhülle](/coque-couple/), [Polaroid-Hülle](/coque-polaroid/).`,
+    faqTitle: 'Häufige Fragen zur Handyhülle mit Relief',
+    faq: [
+      ['Was ist eine Handyhülle mit Relief?', 'Eine Hülle, deren Motiv in mehreren übereinanderliegenden Tintenschichten gedruckt wird: Es tritt aus der Oberfläche hervor und ist unter den Fingern fühlbar. Man spricht auch von einer 3D-Hülle oder einer Hülle mit Struktur.'],
+      ['Was ist der Unterschied zum flachen Druck?', 'Flach bildet die Tinte eine einzige dünne Schicht, die Oberfläche bleibt glatt. Mit Relief wird die Tinte in mehreren Durchgängen aufgetragen, damit das Motiv Volumen bekommt. Farben und Motiv sind gleich.'],
+      ['Was kostet eine Hülle mit Relief?', `${relief} für ein Motiv aus dem Shop (${flat} flach), ${customRelief} für eine personalisierte Hülle mit deinen Fotos.`],
+      ['Gibt es jedes Motiv mit Relief?', 'Ja: Jedes unserer über 200 Motive kann flach oder mit Relief gedruckt werden. Du wählst auf der Produktseite, kurz vor dem Warenkorb.'],
+      ['Hält das Relief auf Dauer?', 'Die Tinte wird beim Drucken mit UV-Licht gehärtet und verbindet sich mit der Hülle, ohne Folie oder Aufkleber, der sich lösen könnte. Sie verträgt die alltägliche Reibung in Hosentasche oder Tasche.'],
+      ['Wie schnell kommt sie an?', 'Jede Hülle wird auf Bestellung bedruckt und innerhalb von 1 bis 2 Werktagen verschickt. Die Lieferzeit hängt von deinem Land ab.'],
+      ['Für welche Handys?', 'iPhone, Samsung Galaxy, Xiaomi und Redmi, Google Pixel und Honor. Wähle dein genaues Modell auf der Produktseite oder im Studio: Die Hülle wird dafür gefertigt.'],
+    ],
+    home: 'Startseite',
+    parent: 'Shop',
+  },
+}[lang];
+
+const pageUrl = `${siteConfig.url}${url('/coque-en-relief/')}`;
+const abs = (p: string) => `${siteConfig.url}${p}`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: T.home, item: `${siteConfig.url}${url('/')}` },
+      { '@type': 'ListItem', position: 2, name: T.parent, item: `${siteConfig.url}${url('/boutique/')}` },
+      { '@type': 'ListItem', position: 3, name: T.h1, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: T.videoLabel,
+    description: plain(T.intro),
+    thumbnailUrl: abs(heroClip.poster),
+    contentUrl: abs(heroClip.src),
+    uploadDate: '2026-12-13T12:35:00+01:00',
+    duration: 'PT9S',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: T.macroVideoLabel,
+    description: T.closeText,
+    thumbnailUrl: abs(closeClip.poster),
+    contentUrl: abs(closeClip.src),
+    uploadDate: '2026-12-13T12:35:00+01:00',
+    duration: 'PT12S',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: T.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })),
+  },
+];
+const h2 = 'text-2xl md:text-3xl font-medium tracking-tight text-cream';
+const card = 'rounded-2xl border border-white/[0.08] bg-panel p-6';
+const link = 'underline underline-offset-4 hover:text-cream transition-colors';
+---
+
+<BaseLayout title={`${T.title} | ${siteConfig.name}`} description={T.description} jsonLd={jsonLd} image="/images/products/coque-paysage-sakura-relief-v2.webp">
+  <div class="crumbs-shell max-w-7xl mx-auto px-6 pt-6 md:pt-8 pb-16 md:pb-24">
+    <nav class="site-breadcrumb flex items-center gap-2 text-xs text-n-500 mb-6 font-light" aria-label="breadcrumb">
+      <a href={url('/')} class="hover:text-cream transition-colors">{T.home}</a>
+      <span>/</span>
+      <a href={url('/boutique/')} class="hover:text-cream transition-colors">{T.parent}</a>
+      <span>/</span>
+      <span class="text-n-400">{T.h1}</span>
+    </nav>
+
+    <!-- Hero : texte + vidéo verticale du relief en main -->
+    <section class="grid md:grid-cols-[1.1fr_1fr] gap-8 md:gap-14 items-center mb-20">
+      <div class="order-2 md:order-1">
+        <p class="text-[11px] uppercase tracking-[0.2em] text-n-500 mb-4">{T.eyebrow}</p>
+        <h1 class="text-4xl md:text-6xl font-medium tracking-tight text-cream leading-[1.05] mb-6">{T.h1}</h1>
+        <p class="text-base md:text-lg text-n-400 font-light leading-relaxed mb-8" set:html={md(T.intro)} />
+        <div class="flex flex-wrap gap-3">
+          <a href={url('/boutique/')} class="btn-primary inline-flex items-center gap-2">{T.ctaShop} →</a>
+          <a href={url('/personnaliser/')} class="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm text-cream hover:border-white/40 transition-colors">{T.ctaStudio}</a>
+        </div>
+        <p class="text-sm text-n-500 font-light mt-5">{T.price}</p>
+      </div>
+      <div class="order-1 md:order-2 relative mx-auto w-full max-w-[260px] md:max-w-[380px] aspect-[4/5] md:aspect-[9/16] rounded-[2rem] overflow-hidden border border-white/[0.08] bg-panel">
+        <video class="w-full h-full object-cover" poster={heroClip.poster} muted autoplay loop playsinline preload="metadata"
+          aria-label={T.videoLabel} width="1080" height="1920">
+          <source src={heroClip.src} type="video/mp4" />
+        </video>
+        <a href={heroClip.href} class="absolute left-3 bottom-3 rounded-full text-xs font-medium px-3 py-1.5 shadow-sm" style="background:#fff;color:#2a1147">{heroClip.name} →</a>
+      </div>
+    </section>
+
+    <!-- Comparaison à plat / en relief -->
+    <section class="mb-20">
+      <h2 class={`${h2} mb-3`}>{T.compareTitle}</h2>
+      <p class="text-base text-n-400 font-light leading-relaxed mb-8 max-w-3xl">{T.compareText}</p>
+      <div class="grid grid-cols-2 gap-4 md:gap-8 max-w-4xl">
+        {[
+          ['/images/products/coque-paysage-sakura-plat.webp', T.flatLabel, T.flatText, T.flatAlt],
+          ['/images/products/coque-paysage-sakura-relief-v2.webp', T.reliefLabel, T.reliefText, T.reliefAlt],
+        ].map(([src, label, text, alt], i) => (
+          <figure>
+            <div class="relative rounded-3xl overflow-hidden border border-white/[0.08] bg-panel">
+              <img src={src} srcset={unsplashSrcset(src)} sizes="(max-width: 768px) 50vw, 450px" alt={alt} width="1200" height="1500" loading="lazy" decoding="async" class="w-full aspect-[4/5] object-cover" />
+              <span class="absolute top-3 left-3 text-[11px] font-medium uppercase tracking-wider px-2.5 py-1 rounded-full"
+                style={i ? 'background:#ffe14d;color:#2a1147' : 'background:#fff;color:#2a1147;box-shadow:0 0 0 1px rgba(0,0,0,.12)'}>{label}</span>
+            </div>
+            <figcaption class="mt-3 text-sm text-n-400 font-light leading-relaxed">{text}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <!-- Le relief de près : la même coque Paysage Sakura, filmée en main -->
+    <section class="grid md:grid-cols-[minmax(0,360px)_1fr] gap-8 md:gap-14 items-center mb-20">
+      <div class="relative mx-auto w-full max-w-[300px] md:max-w-none aspect-[9/16] rounded-[2rem] overflow-hidden border border-white/[0.08] bg-panel">
+        <video class="rl-lazy w-full h-full object-cover" poster={closeClip.poster} muted loop playsinline preload="none"
+          aria-label={T.macroVideoLabel} width="1080" height="1920">
+          <source data-src={closeClip.src} type="video/mp4" />
+        </video>
+      </div>
+      <div>
+        <h2 class={`${h2} mb-4`}>{T.closeTitle}</h2>
+        <p class="text-base md:text-lg text-n-400 font-light leading-relaxed mb-6 max-w-xl">{T.closeText}</p>
+        <a href={closeClip.href} class="btn-primary inline-flex items-center gap-2">{T.closeLink} →</a>
+      </div>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.howTitle}</h2>
+      <ol class="grid md:grid-cols-3 gap-6">
+        {T.how.map(([name, text], i) => (
+          <li class={card}>
+            <span class="text-xs font-medium text-n-500 tracking-widest">0{i + 1}</span>
+            <h3 class="text-lg font-medium text-cream mt-2 mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(text)} />
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.whyTitle}</h2>
+      <div class="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-px-6 -mx-6 px-6 md:mx-0 md:px-0 pb-2">
+        {whyClips.map((c) => (
+          <a href={c.href} class="group relative block shrink-0 w-[62vw] max-w-[260px] md:w-auto md:max-w-none snap-start aspect-[9/16] rounded-2xl overflow-hidden border border-white/[0.08] bg-panel">
+            <video class="rl-lazy w-full h-full object-cover" poster={c.poster} muted loop playsinline preload="none"
+              aria-label={c.name} width="1080" height="1920">
+              <source data-src={c.src} type="video/mp4" />
+            </video>
+            <span class="absolute left-3 bottom-3 rounded-full text-xs font-medium px-3 py-1.5 shadow-sm" style="background:#fff;color:#2a1147">{c.name} →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-3`}>{T.bestTitle}</h2>
+      <p class="text-base text-n-400 font-light mb-8 max-w-2xl">{T.bestText}</p>
+      <ul class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6" data-no-swap>
+        {best.map((p) => (
+          <li>
+            <a href={url(`/product/${p.slug}/`)} class="group block">
+              <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-panel border border-white/[0.05] mb-3">
+                <img src={p.data.image} srcset={unsplashSrcset(p.data.image)} sizes="(max-width: 768px) 50vw, 25vw"
+                  alt={p.data.imageAlt ?? p.data.name} width="800" height="1000" loading="lazy" decoding="async"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <span class="block text-sm font-medium text-cream">{p.data.name}</span>
+              <span class="block text-sm text-n-400 font-light mt-0.5">{money(listPrice(p.data) + reliefSurcharge)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="text-sm text-n-400 font-light mt-6"><a href={url('/boutique/')} class={link}>{T.bestAll} →</a></p>
+    </section>
+
+    <section class={`${card} md:p-10 mb-20 grid md:grid-cols-[1fr_auto] gap-6 items-center`}>
+      <div>
+        <h2 class={`${h2} mb-3`}>{T.customTitle}</h2>
+        <p class="text-base text-n-400 font-light leading-relaxed max-w-2xl" set:html={mdl(T.customText)} />
+      </div>
+      <a href={url('/personnaliser/')} class="btn-primary inline-flex items-center gap-2 justify-self-start">{T.ctaStudio} →</a>
+    </section>
+
+    <section class="max-w-3xl mb-16">
+      <h2 class={`${h2} mb-6`}>{T.faqTitle}</h2>
+      <div class="space-y-3">
+        {T.faq.map(([q, a]) => (
+          <details class="rounded-2xl border border-white/[0.08] bg-panel px-6 py-4">
+            <summary class="cursor-pointer font-medium text-cream"><h3 class="inline text-base font-medium">{q}</h3></summary>
+            <p class="mt-3 text-sm text-n-400 font-light leading-relaxed" set:html={md(a)} />
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <div class="text-center">
+      <a href={url('/boutique/')} class="btn-primary inline-flex items-center gap-2">{T.ctaShop} →</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // Vidéo macro : chargée et lancée seulement quand elle approche de l'écran,
+  // mise en pause quand elle en sort.
+  const vids = document.querySelectorAll<HTMLVideoElement>('video.rl-lazy');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting) {
+        if (!v.dataset.loaded) {
+          v.querySelectorAll<HTMLSourceElement>('source[data-src]').forEach((s) => { s.src = s.dataset.src!; });
+          v.load();
+          v.dataset.loaded = '1';
+        }
+        v.play().catch(() => {});
+      } else if (v.dataset.loaded) v.pause();
+    }
+  }, { rootMargin: '200px 0px' });
+  vids.forEach((v) => io.observe(v));
+</script>

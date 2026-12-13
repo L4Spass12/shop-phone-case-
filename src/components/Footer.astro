@@ -17,6 +17,7 @@ const customLabel = ({ fr: 'Coque personnalisée', en: 'Custom phone case', de: 
 const catLabel = ({ fr: 'Coque photo chat', en: 'Custom cat phone case', de: 'Handyhülle mit Katzenfoto' } as Record<string, string>)[lang] ?? 'Coque photo chat';
 const coupleLabel = ({ fr: 'Coque couple', en: 'Couple case', de: 'Pärchenhülle' } as Record<string, string>)[lang] ?? 'Coque couple';
 const prenomLabel = ({ fr: 'Coque prénom', en: 'Name case', de: 'Hülle mit Namen' } as Record<string, string>)[lang] ?? 'Coque prénom';
+const reliefLabel = ({ fr: 'Coque en relief', en: 'Raised phone case', de: 'Handyhülle mit Relief' } as Record<string, string>)[lang] ?? 'Coque en relief';
 const polaroidLabel = ({ fr: 'Coque Polaroid', en: 'Polaroid case', de: 'Polaroid-Hülle' } as Record<string, string>)[lang] ?? 'Coque Polaroid';
 const peleMeleLabel = ({ fr: 'Coque pêle-mêle', en: 'Photo collage case', de: 'Fotocollage-Hülle' } as Record<string, string>)[lang] ?? 'Coque pêle-mêle';
 const valentinLabel = ({ fr: 'Coque Saint-Valentin', en: "Valentine's Day case", de: 'Valentinstag-Hülle' } as Record<string, string>)[lang] ?? 'Coque Saint-Valentin';
@@ -71,6 +72,7 @@ const BRAND_LABELS: Record<string, Record<string, string>> = {
         <li><a href={url('/')} class="hover:text-cream transition-colors">{t('nav.home', lang)}</a></li>
         {siteConfig.shop?.enabled && <li><a href={url('/boutique')} class="hover:text-cream transition-colors">{t('nav.shop', lang)}</a></li>}
         <li><a href={url('/coque-personnalisee/')} class="hover:text-cream transition-colors">{customLabel}</a></li>
+        <li><a href={url('/coque-en-relief/')} class="hover:text-cream transition-colors">{reliefLabel}</a></li>
         <li><a href={url('/coque-cadeau-noel/')} class="hover:text-cream transition-colors">{noelLabel}</a></li>
         <li><a href={url('/coque-saint-valentin/')} class="hover:text-cream transition-colors">{valentinLabel}</a></li>
         <li><a href={url('/coque-couple/')} class="hover:text-cream transition-colors">{coupleLabel}</a></li>
