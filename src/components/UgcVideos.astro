@@ -20,15 +20,17 @@ import { localizedProducts } from '../lib/products';
 interface Props {
   /** Slug de la fiche affichée : sa vidéo passe en premier. */
   current?: string;
+  /** Page d'accueil : titre au style des sections de l'accueil, avec surtitre. */
+  home?: boolean;
 }
-const { current } = Astro.props;
+const { current, home = false } = Astro.props;
 
 const lang = localeFromPath(Astro.url.pathname);
 const L = {
-  fr: { section: 'Nos coques en vidéo', title: 'Nos coques en vrai', open: 'Voir en plein écran', viewer: 'Vidéos des coques', close: 'Fermer', prev: 'Vidéo précédente', next: 'Vidéo suivante', cta: 'Voir cette coque', hint: 'Glissez pour voir les autres' },
-  en: { section: 'Our cases on video', title: 'Our cases for real', open: 'Watch full screen', viewer: 'Case videos', close: 'Close', prev: 'Previous video', next: 'Next video', cta: 'See this case', hint: 'Swipe to see more' },
-  de: { section: 'Unsere Hüllen im Video', title: 'Unsere Hüllen in echt', open: 'Im Vollbild ansehen', viewer: 'Videos der Hüllen', close: 'Schließen', prev: 'Vorheriges Video', next: 'Nächstes Video', cta: 'Diese Hülle ansehen', hint: 'Wischen für mehr' },
-}[lang] ?? { section: 'Nos coques en vidéo', title: 'Nos coques en vrai', open: 'Voir en plein écran', viewer: 'Vidéos des coques', close: 'Fermer', prev: 'Vidéo précédente', next: 'Vidéo suivante', cta: 'Voir cette coque', hint: 'Glissez pour voir les autres' };
+  fr: { eyebrow: 'En vidéo', section: 'Nos coques en vidéo', title: 'Nos coques en vrai', open: 'Voir en plein écran', viewer: 'Vidéos des coques', close: 'Fermer', prev: 'Vidéo précédente', next: 'Vidéo suivante', cta: 'Voir cette coque', hint: 'Glissez pour voir les autres' },
+  en: { eyebrow: 'On video', section: 'Our cases on video', title: 'Our cases for real', open: 'Watch full screen', viewer: 'Case videos', close: 'Close', prev: 'Previous video', next: 'Next video', cta: 'See this case', hint: 'Swipe to see more' },
+  de: { eyebrow: 'Im Video', section: 'Unsere Hüllen im Video', title: 'Unsere Hüllen in echt', open: 'Im Vollbild ansehen', viewer: 'Videos der Hüllen', close: 'Schließen', prev: 'Vorheriges Video', next: 'Nächstes Video', cta: 'Diese Hülle ansehen', hint: 'Wischen für mehr' },
+}[lang] ?? { eyebrow: 'En vidéo', section: 'Nos coques en vidéo', title: 'Nos coques en vrai', open: 'Voir en plein écran', viewer: 'Vidéos des coques', close: 'Fermer', prev: 'Vidéo précédente', next: 'Vidéo suivante', cta: 'Voir cette coque', hint: 'Glissez pour voir les autres' };
 
 // Coques filmées à l'atelier (vidéo du 13/12/2026, une coque par clip).
 const CLIPS = ['coque-riviere-sakura', 'coque-koi', 'coque-japon-bleu', 'coque-paysage-sakura', 'coque-pics-bleus'];
@@ -52,8 +54,15 @@ const expandIcon = '<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7
 ---
 
 {clips.length > 0 && (
-<section class="ugc" aria-label={L.section}>
-  <h2 class="ugc-title">{L.title}</h2>
+<section class:list={['ugc', home && 'ugc--home']} aria-label={L.section}>
+  {home
+    ? (
+      <div class="mb-10">
+        <span class="text-[10px] text-n-500 font-medium uppercase tracking-widest mb-2 block">{L.eyebrow}</span>
+        <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-cream">{L.title}</h2>
+      </div>
+    )
+    : <h2 class="ugc-title">{L.title}</h2>}
   <div class="ugc-track">
     {clips.map((c, i) => (
       <figure class="ugc-item">
@@ -126,6 +135,7 @@ const expandIcon = '<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7
 
 <style>
   .ugc { margin-top: 2.5rem; }
+  .ugc--home { margin-top: 0; }
   .ugc-title {
     font-size: 1.25rem; line-height: 1.3; font-weight: 500; letter-spacing: -0.01em;
     color: rgb(var(--c-cream)); margin-bottom: 1rem;

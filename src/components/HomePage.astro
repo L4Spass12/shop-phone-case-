@@ -205,6 +205,7 @@ const faqSchema = {
   })),
 };
 import ReviewShowcase from './ReviewShowcase.astro';
+import UgcVideos from './UgcVideos.astro';
 import HeroVideo from './HeroVideo.astro';
 import { getReviews } from '../lib/reviews';
 const homeReviews = await getReviews();
@@ -321,6 +322,15 @@ import CardStars from './CardStars.astro';
       </div>
     </section>
   )}
+
+  <!-- ═══════════════════════════ VIDÉOS DES COQUES ═══════════════════════════ -->
+  {/* Coques de l'atelier filmées en main, juste après les meilleures ventes :
+      on voit le vrai rendu (relief, reflets). Plein écran au tap. */}
+  <section class="py-20 md:py-24 px-6 border-t border-white/[0.04]">
+    <div class="max-w-7xl mx-auto">
+      <UgcVideos home />
+    </div>
+  </section>
 
   <!-- ═══════════════════════════ AVIS CLIENTS ═══════════════════════════ -->
   {/* Juste après les produits : la preuve sociale au moment où l'on hésite.
