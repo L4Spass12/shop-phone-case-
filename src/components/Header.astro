@@ -1,4 +1,5 @@
 ---
+import GiftCardPromo from './GiftCardPromo.astro';
 import { getCollection } from 'astro:content';
 import { existsSync } from 'node:fs';
 import siteConfig from '../../site.config.mjs';
@@ -169,6 +170,7 @@ const S = ({
               </a>
             </div>
           )}
+          {siteConfig.shop?.enabled && <GiftCardPromo lang={lang} variant="menu" />}
 
           {/* Catégories, juste sous les deux grandes tuiles : une rangée de
               vignettes (défilement horizontal en mobile, les 8 d'un coup sur

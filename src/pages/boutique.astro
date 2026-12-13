@@ -1,5 +1,6 @@
 ---
 import CategoryChips from '../components/CategoryChips.astro';
+import GiftCardPromo from '../components/GiftCardPromo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import InfiniteReveal from '../components/InfiniteReveal.astro';
@@ -81,6 +82,7 @@ import CardStars from '../components/CardStars.astro';
       </div>
     ) : (
       <>
+        <GiftCardPromo lang="fr" />
         <CategoryChips lang={'fr'} />
 
         <!-- Grille produits : cartes uniformes, responsive (2 col mobile → 4 desktop) -->

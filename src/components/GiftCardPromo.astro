@@ -1,0 +1,67 @@
+---
+/**
+ * Encart « Carte cadeau » : menu (sous Boutique / Créer) et haut de la page
+ * Boutique. L'image est celle de l'e-mail de la carte (version Noël jusqu'à
+ * fin décembre). En menu, l'image n'est chargée qu'à l'ouverture (data-src,
+ * cf. Header.astro).
+ */
+import siteConfig from '../../site.config.mjs';
+import { localePrefix } from '../lib/i18n';
+
+interface Props { lang?: string; variant?: 'menu' | 'page' }
+const { lang = 'fr', variant = 'page' } = Astro.props;
+const cents = (siteConfig.shop as { giftCardPriceCents?: number })?.giftCardPriceCents ?? 2990;
+const intl = lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'fr-FR';
+const price = new Intl.NumberFormat(intl, { style: 'currency', currency: 'EUR' }).format(cents / 100);
+const T = ({
+  fr: { title: 'Carte cadeau', sub: `Offrez une coque en relief : la personne choisit son design et son modèle. ${price}, livraison incluse.`, cta: 'Offrir' },
+  en: { title: 'Gift card', sub: `Give a raised-print case: they pick the design and their phone model. ${price}, shipping included.`, cta: 'Give it' },
+  de: { title: 'Geschenkkarte', sub: `Verschenken Sie eine Relief-Hülle: Design und Handymodell werden selbst gewählt. ${price}, inklusive Versand.`, cta: 'Verschenken' },
+} as Record<string, { title: string; sub: string; cta: string }>)[lang] ?? null;
+const href = `${localePrefix(lang)}/carte-cadeau/`;
+const img = '/images/carte-cadeau/email.jpg';
+---
+{T && (
+  <a href={href} class={`gcp gcp-${variant}`}>
+    <span class="gcp-img">
+      {variant === 'menu'
+        ? <img data-src={img} alt="" width="900" height="581" decoding="async" />
+        : <img src={img} alt="" width="900" height="581" loading="lazy" decoding="async" />}
+    </span>
+    <span class="gcp-txt">
+      <strong>{T.title}</strong>
+      <small>{T.sub}</small>
+    </span>
+    <span class="gcp-go">{T.cta} <span aria-hidden="true">→</span></span>
+  </a>
+)}
+
+<style>
+  .gcp {
+    display: flex; align-items: center; gap: .9rem;
+    padding: .55rem; padding-right: 1rem;
+    border-radius: 6px;
+    background: linear-gradient(120deg, #2a1147 0%, #3d1c66 100%);
+    border: 1px solid rgb(255 214 107 / .35);
+    color: #fff; text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .gcp:hover { transform: translateY(-1px); box-shadow: 0 10px 28px -12px rgb(42 17 71 / .7); }
+  .gcp-img { flex: none; width: 118px; aspect-ratio: 900 / 581; border-radius: 3px; overflow: hidden; background: #1d0b33; }
+  .gcp-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gcp-txt { display: flex; flex-direction: column; gap: .2rem; min-width: 0; flex: 1; }
+  .gcp-txt strong { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; line-height: 1.1; color: #ffd66b; }
+  .gcp-txt small { font-size: .76rem; line-height: 1.35; color: #ddd2ee; }
+  .gcp-go {
+    flex: none; display: none;
+    padding: .5rem .9rem; border-radius: 4px;
+    background: #ffe14d; color: #2a1147; font-weight: 700; font-size: .82rem;
+  }
+  .gcp-menu { grid-column: 1 / -1; }
+  .gcp-page { margin: -1.5rem 0 2rem; }
+  @media (min-width: 640px) {
+    .gcp-img { width: 150px; }
+    .gcp-go { display: inline-block; }
+    .gcp-txt small { font-size: .82rem; }
+  }
+</style>
