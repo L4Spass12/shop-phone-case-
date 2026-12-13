@@ -5,7 +5,7 @@ import Icon from '../../../components/Icon.astro';
 import siteConfig from '../../../../site.config.mjs';
 import { unsplashSrcset, unsplashAt } from '../../../lib/image';
 import InfiniteReveal from '../../../components/InfiniteReveal.astro';
-import { parseEntrySlug, t, localePrefix, ACTIVE_LOCALES, localeMeta } from '../../../lib/i18n';
+import { parseEntrySlug, t, localePrefix, ACTIVE_LOCALES, localeMeta, blogCategoryLabel } from '../../../lib/i18n';
 
 // getStaticPaths s'exécute dans un contexte isolé → on déclare catToSlug à
 // l'intérieur. On le ré-utilise aussi côté template via une const ci-dessous.
@@ -39,8 +39,9 @@ export async function getStaticPaths() {
 const { lang } = Astro.params as { lang: 'fr' | 'en' | 'de' };
 const { cat, posts } = Astro.props;
 const lp = localePrefix(lang);
+const catName = blogCategoryLabel(cat, lang);
 const url = (path: string) => `${lp}${path}`;
-const articleHref = (slug: string) => url('/' + parseEntrySlug(slug).slug);
+const articleHref = (slug: string) => url('/' + parseEntrySlug(slug).slug + '/');
 
 // Helper local pour le template (catToSlug est dans getStaticPaths)
 function catToSlug(c: string): string {
@@ -58,8 +59,8 @@ const catSlug = catToSlug(cat);
 const collectionSchema = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: `${cat} - ${siteConfig.name}`,
-  description: `${cat} - ${posts.length}`,
+  name: `${catName} - ${siteConfig.name}`,
+  description: `${catName} - ${posts.length}`,
   url: `${SITE_URL}${lp}/category/${catSlug}`,
   inLanguage: localeMeta(lang).htmlLang,
   isPartOf: { '@type': 'WebSite', name: siteConfig.name, url: SITE_URL },
@@ -80,8 +81,8 @@ const blogCategories = siteConfig.categories as string[];
 
 <BaseLayout
   noindex={posts.length === 0}
-  title={`${cat} - ${siteConfig.name}`}
-  description={`${cat}`}
+  title={`${catName} - ${siteConfig.name}`}
+  description={`${catName}`}
   jsonLd={[collectionSchema, breadcrumbSchema]}
 >
   <div class="crumbs-shell max-w-7xl mx-auto px-6 pt-6 md:pt-8 pb-16 md:pb-24">
@@ -90,12 +91,12 @@ const blogCategories = siteConfig.categories as string[];
       <span>/</span>
       <a href={url('/blog')} class="hover:text-cream transition-colors">{t('nav.blog', lang)}</a>
       <span>/</span>
-      <span class="text-n-400">{cat}</span>
+      <span class="text-n-400">{catName}</span>
     </nav>
 
     <header class="mb-12">
       <h1 class="text-3xl md:text-4xl lg:text-5xl font-medium tracking-tight text-cream leading-[1.1] mb-3">
-        {cat}
+        {catName}
       </h1>
       <p class="text-sm text-n-500 font-light">{posts.length}</p>
     </header>
@@ -145,7 +146,7 @@ const blogCategories = siteConfig.categories as string[];
                 }
               </div>
               <div>
-                <span class="text-[10px] text-n-500 font-medium uppercase tracking-widest mb-2 block">{post.data.category}</span>
+                <span class="text-[10px] text-n-500 font-medium uppercase tracking-widest mb-2 block">{blogCategoryLabel(post.data.category, lang)}</span>
                 <h2 class="text-base font-medium text-cream mb-1 tracking-tight leading-snug group-hover:underline underline-offset-4">
                   {post.data.title}
                 </h2>

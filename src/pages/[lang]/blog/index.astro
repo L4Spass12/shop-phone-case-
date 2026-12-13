@@ -5,7 +5,7 @@ import { getCollection } from 'astro:content';
 import siteConfig from '../../../../site.config.mjs';
 import { unsplashSrcset, unsplashAt } from '../../../lib/image';
 import InfiniteReveal from '../../../components/InfiniteReveal.astro';
-import { parseEntrySlug, t, localePrefix, ACTIVE_LOCALES, localeMeta } from '../../../lib/i18n';
+import { parseEntrySlug, t, localePrefix, ACTIVE_LOCALES, localeMeta, blogCategoryLabel } from '../../../lib/i18n';
 
 export async function getStaticPaths() {
   return ACTIVE_LOCALES
@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 const { lang } = Astro.params as { lang: 'fr' | 'en' | 'de' };
 const lp = localePrefix(lang);
 const url = (path: string) => `${lp}${path}`;
-const articleHref = (slug: string) => url('/' + parseEntrySlug(slug).slug);
+const articleHref = (slug: string) => url('/' + parseEntrySlug(slug).slug + '/');
 
 // Slugifier (même règle que ailleurs : NFD + supprime diacritiques + kebab-case)
 function catToSlug(cat: string): string {
@@ -97,7 +97,7 @@ const breadcrumbSchema = {
             }
           </div>
           <div class="md:col-span-2 flex flex-col justify-center">
-            <span class="text-[10px] text-n-500 font-medium uppercase tracking-widest mb-3">{featured.data.category}</span>
+            <span class="text-[10px] text-n-500 font-medium uppercase tracking-widest mb-3">{blogCategoryLabel(featured.data.category, lang)}</span>
             <h2 class="text-2xl md:text-3xl text-cream font-medium tracking-tight leading-tight mb-4 group-hover:underline underline-offset-4">
               {featured.data.title}
             </h2>
@@ -124,7 +124,7 @@ const breadcrumbSchema = {
           href={url(`/category/${catToSlug(cat)}`)}
           class="text-xs font-medium px-4 py-2 rounded-full border border-white/[0.08] bg-white/[0.02] text-n-400 hover:text-cream hover:border-white/20 transition-colors"
         >
-          {cat}
+          {blogCategoryLabel(cat, lang)}
         </a>
       ))}
     </div>
@@ -151,7 +151,7 @@ const breadcrumbSchema = {
               }
             </div>
             <div>
-              <span class="text-[10px] text-n-500 font-medium uppercase tracking-widest mb-2 block">{post.data.category}</span>
+              <span class="text-[10px] text-n-500 font-medium uppercase tracking-widest mb-2 block">{blogCategoryLabel(post.data.category, lang)}</span>
               <h2 class="text-base font-medium text-cream mb-1 tracking-tight leading-snug group-hover:underline underline-offset-4">
                 {post.data.title}
               </h2>

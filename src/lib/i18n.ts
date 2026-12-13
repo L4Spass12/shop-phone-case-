@@ -146,3 +146,13 @@ export function formatPrice(value: number, lang: Locale = DEFAULT_LOCALE): strin
     currency: meta.currency || 'EUR',
   }).format(value);
 }
+
+/** Nom affiché d'une catégorie de blog (les articles portent le nom FR). */
+const BLOG_CATEGORY_LABELS: Record<string, Partial<Record<Locale, string>>> = {
+  Guides: { en: 'Guides', de: 'Ratgeber' },
+  Conseils: { en: 'Tips', de: 'Tipps' },
+  'Actualités': { en: 'News', de: 'Neuigkeiten' },
+};
+export function blogCategoryLabel(cat: string, lang: Locale): string {
+  return BLOG_CATEGORY_LABELS[cat]?.[lang] ?? cat;
+}
