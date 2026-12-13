@@ -26,6 +26,7 @@ import { smallerVariant } from '../lib/image-variants';
 import { parseEntrySlug, t, localePrefix, type Locale } from '../lib/i18n';
 import variantsData from '../data/variants.json';
 import ReviewShowcase from './ReviewShowcase.astro';
+import UgcVideos from './UgcVideos.astro';
 import { getReviews, summary } from '../lib/reviews';
 import { getPopularity, recommend } from '../lib/recommend';
 
@@ -1095,9 +1096,8 @@ const pickModelLabel = t('model.placeholder', lang);
       </div>
     </div>
 
-    <!-- Réassurance : mur de vidéos clients (UGC), pleine largeur du conteneur -->
-    {/* Vidéos masquées le temps d'en tourner de meilleures : remettre
-        <UgcVideos /> ici (liste des clips dans UgcVideos.astro). */}
+    <!-- Réassurance : coques de l'atelier filmées en main, pleine largeur du conteneur -->
+    <UgcVideos current={slug} />
 
   </div>
 

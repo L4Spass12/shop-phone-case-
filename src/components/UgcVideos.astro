@@ -1,76 +1,138 @@
 ---
 /**
- * Mur de vidéos UGC (réassurance) — « des clients se filment avec la coque ».
- * Format vertical 9:16 façon Reels/TikTok. Lecture muette en autoplay quand la
- * carte entre à l'écran (IntersectionObserver), son au tap. Carrousel swipe.
+ * Bloc vidéo de la fiche produit : de vraies coques de l'atelier filmées en
+ * main (une coque par vidéo), format vertical 9:16.
  *
- * Les clips ci-dessous sont des DÉMOS générés depuis les visuels produit :
- * à remplacer par de vrais clients (déposez vos .mp4 dans /public/videos et
- * les posters dans /public/images/ugc, puis éditez le tableau `clips`).
+ * - Carrousel : lecture muette en autoplay quand la carte entre à l'écran,
+ *   swipe horizontal sur mobile. Le nom de la coque, sous la vidéo, mène à sa
+ *   fiche.
+ * - Plein écran : un tap sur la carte (ou l'icône agrandir) ouvre une
+ *   visionneuse façon Reels. On passe d'une vidéo à l'autre en glissant vers
+ *   le haut (ou flèches / molette sur ordinateur), un bouton mène à la coque.
+ *   Le bouton retour du téléphone ferme la visionneuse.
+ *
+ * Clips : public/videos/atelier-<nom>.mp4 (1080x1920, H.264 CRF 21, sans son),
+ * affiches public/images/ugc/atelier-<nom>.webp.
  */
-import { localeFromPath } from '../lib/i18n';
+import { localeFromPath, localePrefix } from '../lib/i18n';
+import { localizedProducts } from '../lib/products';
 
-// Libellés d'accessibilité, dans la langue de la page.
+interface Props {
+  /** Slug de la fiche affichée : sa vidéo passe en premier. */
+  current?: string;
+}
+const { current } = Astro.props;
+
 const lang = localeFromPath(Astro.url.pathname);
 const L = {
-  fr: { section: 'Nos coques en vidéo', soundOn: 'Activer le son', soundOff: 'Couper le son' },
-  en: { section: 'Our cases on video', soundOn: 'Turn sound on', soundOff: 'Mute' },
-  de: { section: 'Unsere Hüllen im Video', soundOn: 'Ton einschalten', soundOff: 'Ton ausschalten' },
-}[lang] ?? { section: 'Nos coques en vidéo', soundOn: 'Activer le son', soundOff: 'Couper le son' };
+  fr: { section: 'Nos coques en vidéo', title: 'Nos coques en vrai', open: 'Voir en plein écran', viewer: 'Vidéos des coques', close: 'Fermer', prev: 'Vidéo précédente', next: 'Vidéo suivante', cta: 'Voir cette coque', hint: 'Glissez pour voir les autres' },
+  en: { section: 'Our cases on video', title: 'Our cases for real', open: 'Watch full screen', viewer: 'Case videos', close: 'Close', prev: 'Previous video', next: 'Next video', cta: 'See this case', hint: 'Swipe to see more' },
+  de: { section: 'Unsere Hüllen im Video', title: 'Unsere Hüllen in echt', open: 'Im Vollbild ansehen', viewer: 'Videos der Hüllen', close: 'Schließen', prev: 'Vorheriges Video', next: 'Nächstes Video', cta: 'Diese Hülle ansehen', hint: 'Wischen für mehr' },
+}[lang] ?? { section: 'Nos coques en vidéo', title: 'Nos coques en vrai', open: 'Voir en plein écran', viewer: 'Vidéos des coques', close: 'Fermer', prev: 'Vidéo précédente', next: 'Vidéo suivante', cta: 'Voir cette coque', hint: 'Glissez pour voir les autres' };
 
-// Clips clients. Vidéos de démonstration : à remplacer par de vrais .mp4
-// (déposez-les dans /public/videos et un poster dans /public/images/ugc).
-const clips = [
-  // Vraies vidéos, publiées sur TikTok (@bymoroji).
-  { src: '/videos/ugc-tt-paysage.mp4', poster: '/images/ugc/ugc-tt-paysage.webp' },
-  { src: '/videos/ugc-tt-mosaique.mp4', poster: '/images/ugc/ugc-tt-mosaique.webp' },
-  // ugc-1 et ugc-2 (démo du modèle, coque fleurs de cerisier hors catalogue)
-  // retirées : elles montraient un produit qui n'est pas en vente.
-];
+// Coques filmées à l'atelier (vidéo du 13/12/2026, une coque par clip).
+const CLIPS = ['coque-riviere-sakura', 'coque-koi', 'coque-japon-bleu', 'coque-paysage-sakura', 'coque-pics-bleus'];
+const names = new Map((await localizedProducts(lang)).map((p) => [p.slug, p.data.name]));
+const lp = localePrefix(lang);
+const clips = CLIPS
+  .filter((slug) => names.has(slug))
+  .sort((a, b) => Number(b === current) - Number(a === current))
+  .map((slug) => {
+    const file = slug.replace(/^coque-/, '');
+    return {
+      slug,
+      name: names.get(slug)!,
+      href: `${lp}/product/${slug}/`,
+      src: `/videos/atelier-${file}.mp4`,
+      poster: `/images/ugc/atelier-${file}.webp`,
+    };
+  });
+
+const expandIcon = '<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/>';
 ---
 
-<section class="ugc" aria-label={L.section} data-sound-on={L.soundOn} data-sound-off={L.soundOff}>
-  <div class="ugc-track" data-ugc-track>
-    {clips.map((c) => (
-      <article class="ugc-card">
-        {/* L'affiche est une vraie <img loading="lazy"> et non l'attribut
-            `poster` : le navigateur diffère alors son téléchargement tout
-            seul. En attribut, les quatre affiches partaient au chargement de
-            la page, soit 200 Ko qui disputaient la bande passante au visuel du
-            produit, pour un mur de vidéos situé tout en bas. */}
-        <img class="ugc-poster" src={c.poster} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-
-        {/* `preload="none"` et pas de `src` : la vidéo n'existe pour le
-            réseau qu'au moment où la carte approche de l'écran (voir plus
-            bas). Sans ça, quatre vidéos réclamaient leurs métadonnées dès
-            l'ouverture de la fiche. */}
-        <video
-          class="ugc-video"
-          data-src={c.src}
-          muted
-          loop
-          playsinline
-          preload="none"
-          data-ugc-video
-        ></video>
-
-        <button type="button" class="ugc-sound" data-ugc-sound aria-label={L.soundOn}>
-          <svg class="ugc-ic-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M11 5 6 9H2v6h4l5 4z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
-          </svg>
-          <svg class="ugc-ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>
-          </svg>
-        </button>
-      </article>
+{clips.length > 0 && (
+<section class="ugc" aria-label={L.section}>
+  <h2 class="ugc-title">{L.title}</h2>
+  <div class="ugc-track">
+    {clips.map((c, i) => (
+      <figure class="ugc-item">
+        <div class="ugc-card">
+          {/* Affiche en vraie <img loading="lazy"> (pas l'attribut `poster`) :
+              son téléchargement est différé, la vidéo ne gêne pas le visuel
+              produit. */}
+          <img class="ugc-poster" src={c.poster} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          {/* `preload="none"` et pas de `src` : la vidéo n'existe pour le
+              réseau qu'au moment où la carte approche de l'écran. */}
+          <video class="ugc-video" data-src={c.src} muted loop playsinline preload="none" aria-hidden="true"></video>
+          {/* Toute la carte ouvre le plein écran ; l'icône le signale. */}
+          <button type="button" class="ugc-open" data-ugc-open={i} aria-label={`${L.open} : ${c.name}`}>
+            <span class="ugc-expand" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" set:html={expandIcon} />
+            </span>
+          </button>
+        </div>
+        <figcaption class="ugc-caption"><a href={c.href}>{c.name}</a></figcaption>
+      </figure>
     ))}
   </div>
+
+  {/* Visionneuse plein écran : une vidéo par écran, défilement vertical. */}
+  <dialog class="ugc-lb" data-ugc-lb aria-label={L.viewer}>
+    <div class="ugc-lb-track" data-lb-track>
+      {clips.map((c, i) => (
+        <section class="ugc-lb-slide" data-lb-slide={i} aria-label={c.name}>
+          <div class="ugc-lb-frame">
+            <img class="ugc-lb-poster" src={c.poster} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+            <video class="ugc-lb-video" data-src={c.src} muted loop playsinline preload="none"></video>
+            <div class="ugc-lb-info">
+              <p class="ugc-lb-name">{c.name}</p>
+              <a class="ugc-lb-cta" href={c.href}>
+                {L.cta}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+              </a>
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <div class="ugc-lb-top">
+      <span class="ugc-lb-count" aria-live="polite"><span data-lb-current>1</span> / {clips.length}</span>
+      <button type="button" class="ugc-lb-btn" data-lb-close aria-label={L.close}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    {clips.length > 1 && (
+      <>
+        <div class="ugc-lb-nav">
+          <button type="button" class="ugc-lb-btn" data-lb-step="-1" aria-label={L.prev}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+          </button>
+          <button type="button" class="ugc-lb-btn" data-lb-step="1" aria-label={L.next}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+        <p class="ugc-lb-hint" data-lb-hint aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
+          {L.hint}
+        </p>
+      </>
+    )}
+  </dialog>
 </section>
+)}
 
 <style>
   .ugc { margin-top: 2.5rem; }
+  .ugc-title {
+    font-size: 1.25rem; line-height: 1.3; font-weight: 500; letter-spacing: -0.01em;
+    color: rgb(var(--c-cream)); margin-bottom: 1rem;
+  }
+  @media (min-width: 768px) { .ugc-title { font-size: 1.5rem; } }
 
-  /* Carrousel horizontal, swipe natif, scrollbar masquée */
+  /* ── Carrousel ─────────────────────────────────────────────── */
   .ugc-track {
     display: flex; gap: 0.7rem;
     overflow-x: auto; scroll-snap-type: x mandatory;
@@ -79,145 +141,346 @@ const clips = [
   }
   .ugc-track::-webkit-scrollbar { display: none; }
 
-  .ugc-card {
-    position: relative; flex: 0 0 auto;
-    /* 2 vidéos pleines visibles dès le départ, + un petit aperçu de la 3e. */
+  /* 2 vidéos pleines visibles sur mobile + un aperçu de la 3e ; toutes côte
+     à côte sur ordinateur. */
+  .ugc-item {
+    flex: 0 0 auto; margin: 0;
     width: calc((100% - 1.6rem) / 2.15);
+    scroll-snap-align: start;
+  }
+  @media (min-width: 1024px) { .ugc-item { width: auto; flex: 1 1 0; min-width: 0; } }
+
+  .ugc-card {
+    position: relative;
     aspect-ratio: 9 / 16;
     border-radius: 16px; overflow: hidden;
-    scroll-snap-align: start;
     background: rgb(var(--c-panel));
     box-shadow: 0 10px 30px -18px rgba(0,0,0,.55);
   }
-  @media (min-width: 1024px) { .ugc-card { width: auto; flex: 1 1 0; } }
-
-  .ugc-video {
+  .ugc-video, .ugc-poster {
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: cover; display: block;
   }
-
-  /* L'affiche occupe la carte tant que la vidéo n'a pas démarré. Elle
-     disparaît ensuite : garder une image peinte sous chaque vidéo coûte une
-     couche de composition par carte à chaque défilement. */
-  .ugc-poster {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; display: block;
-    transition: opacity .3s ease;
-  }
+  /* L'affiche disparaît dès que la vidéo a une image à montrer. */
+  .ugc-poster { transition: opacity .3s ease; }
   .ugc-card[data-playing] .ugc-poster { opacity: 0; }
 
-  /* Bouton son */
-  .ugc-sound {
-    position: absolute; top: 0.6rem; right: 0.6rem; z-index: 3;
-    width: 34px; height: 34px; border-radius: 999px;
-    display: grid; place-items: center; cursor: pointer;
-    color: #fff; background: rgba(0,0,0,.4);
-    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-    border: 1px solid rgba(255,255,255,.25);
-    transition: background .15s;
+  /* Toute la carte est le bouton d'ouverture ; l'icône est en haut à droite. */
+  .ugc-open {
+    position: absolute; inset: 0; z-index: 2;
+    display: block; width: 100%; height: 100%;
+    background: transparent; border: 0; padding: 0; cursor: zoom-in;
+    border-radius: inherit;
   }
-  .ugc-sound:hover { background: rgba(0,0,0,.6); }
-  .ugc-sound svg { width: 17px; height: 17px; }
-  .ugc-ic-on { display: none; }
-  .ugc-card[data-sound="on"] .ugc-ic-muted { display: none; }
-  .ugc-card[data-sound="on"] .ugc-ic-on { display: block; }
+  .ugc-open:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  .ugc-expand {
+    position: absolute; top: 0.55rem; right: 0.55rem;
+    width: 32px; height: 32px; border-radius: 999px;
+    display: grid; place-items: center;
+    color: #fff; background: rgba(0,0,0,.38);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.28);
+    transition: transform .2s ease, background .2s ease;
+  }
+  .ugc-expand svg { width: 15px; height: 15px; }
+  .ugc-open:hover .ugc-expand { background: rgba(0,0,0,.6); transform: scale(1.08); }
+
+  .ugc-caption {
+    margin-top: 0.55rem; font-size: 0.8rem; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ugc-caption a { color: rgb(var(--c-cream)); text-decoration: none; }
+  .ugc-caption a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ── Visionneuse plein écran ───────────────────────────────── */
+  .ugc-lb {
+    position: fixed; inset: 0;
+    width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0;
+    background: #0b0b0c; color: #fff;
+    overflow: hidden;
+  }
+  .ugc-lb::backdrop { background: #0b0b0c; }
+  .ugc-lb[open] { animation: ugc-lb-in .22s ease-out; }
+  @keyframes ugc-lb-in { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+
+  .ugc-lb-track {
+    height: 100%; overflow-y: auto; overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+  .ugc-lb-track::-webkit-scrollbar { display: none; }
+  .ugc-lb-slide {
+    height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always;
+    display: grid; place-items: center;
+  }
+
+  /* Mobile : la vidéo occupe tout l'écran. Ordinateur : colonne 9:16
+     centrée, aux coins arrondis. */
+  .ugc-lb-frame {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: #000;
+  }
+  @media (min-width: 768px) {
+    .ugc-lb-frame {
+      height: calc(100dvh - 3rem); width: auto; aspect-ratio: 9 / 16;
+      border-radius: 18px;
+    }
+  }
+  .ugc-lb-video, .ugc-lb-poster {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block;
+  }
+  .ugc-lb-poster { transition: opacity .3s ease; }
+  .ugc-lb-slide[data-playing] .ugc-lb-poster { opacity: 0; }
+
+  /* Nom + bouton vers la coque, sur un dégradé en bas de la vidéo. */
+  .ugc-lb-info {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    padding: 4rem 1.1rem calc(1.25rem + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,.35) 55%, transparent);
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  }
+  .ugc-lb-name {
+    margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.25;
+    text-shadow: 0 1px 8px rgba(0,0,0,.4);
+    min-width: 0; overflow: hidden;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  }
+  .ugc-lb-cta {
+    flex: none; display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.7rem 1.05rem; border-radius: 999px;
+    background: #fff; color: #111; text-decoration: none;
+    font-size: 0.875rem; font-weight: 600; line-height: 1;
+    box-shadow: 0 6px 20px -8px rgba(0,0,0,.6);
+    transition: transform .15s ease;
+  }
+  .ugc-lb-cta svg { width: 16px; height: 16px; }
+  .ugc-lb-cta:hover { transform: translateY(-1px); }
+  .ugc-lb-cta:active { transform: scale(.97); }
+
+  /* Haut : compteur + fermer. */
+  .ugc-lb-top {
+    position: absolute; z-index: 3; left: 0; right: 0;
+    top: calc(0.8rem + env(safe-area-inset-top));
+    padding: 0 0.9rem;
+    display: flex; align-items: center; justify-content: space-between;
+    pointer-events: none;
+  }
+  .ugc-lb-top > * { pointer-events: auto; }
+  .ugc-lb-count {
+    font-size: 0.8rem; font-weight: 500; letter-spacing: .02em;
+    padding: 0.35rem 0.7rem; border-radius: 999px;
+    background: rgba(0,0,0,.38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .ugc-lb-btn {
+    width: 44px; height: 44px; border-radius: 999px;
+    display: grid; place-items: center; cursor: pointer;
+    color: #fff; background: rgba(0,0,0,.38);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.22);
+    transition: background .15s ease, opacity .15s ease;
+  }
+  .ugc-lb-btn:hover { background: rgba(255,255,255,.16); }
+  .ugc-lb-btn:disabled { opacity: .3; cursor: default; }
+  .ugc-lb-btn svg { width: 20px; height: 20px; }
+
+  /* Flèches haut / bas : ordinateur seulement (sur mobile on glisse). */
+  .ugc-lb-nav {
+    position: absolute; z-index: 3; right: 1.5rem; top: 50%; transform: translateY(-50%);
+    display: none; flex-direction: column; gap: 0.6rem;
+  }
+  @media (min-width: 768px) and (hover: hover) { .ugc-lb-nav { display: flex; } }
+
+  /* Indice « glissez » : mobile, à la première ouverture, puis s'efface. */
+  .ugc-lb-hint {
+    position: absolute; z-index: 3; left: 50%; bottom: calc(6.2rem + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    margin: 0; display: inline-flex; align-items: center; gap: 0.35rem;
+    font-size: 0.8rem; font-weight: 500; white-space: nowrap;
+    padding: 0.45rem 0.8rem; border-radius: 999px;
+    background: rgba(0,0,0,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  }
+  .ugc-lb-hint svg { width: 15px; height: 15px; animation: ugc-nudge 1.2s ease-in-out infinite; }
+  .ugc-lb-hint[data-show] { opacity: 1; }
+  @media (min-width: 768px) and (hover: hover) { .ugc-lb-hint { display: none; } }
+  @keyframes ugc-nudge { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ugc-lb[open], .ugc-lb-hint svg { animation: none; }
+  }
 </style>
 
 <script>
   (function () {
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('.ugc-card'));
-    if (!cards.length) return;
+    const section = document.querySelector<HTMLElement>('.ugc');
+    if (!section) return;
+    const cards = Array.from(section.querySelectorAll<HTMLElement>('.ugc-card'));
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Branche la source au dernier moment, en DEUX temps.
-    //
-    // 1. à l'approche de l'écran : `preload="metadata"`, soit quelques kilo-
-    //    octets d'en-tête. La vidéo est prête à démarrer, rien de plus ;
-    // 2. à l'entrée réelle dans l'écran : `play()`, qui déclenche le
-    //    téléchargement des images.
-    //
-    // En une seule étape avec `preload="auto"`, le mur de vidéos (situé
-    // juste sous la ligne de flottaison sur la fiche produit) engloutissait
-    // 600 Ko avant même que le visiteur ait touché à la molette.
-    const monter = (card: HTMLElement) => {
-      const v = card.querySelector('video') as HTMLVideoElement | null;
+    // Branche la source d'une vidéo au dernier moment (preload métadonnées).
+    const monter = (v: HTMLVideoElement | null) => {
       if (!v || v.getAttribute('src')) return v;
       const src = v.dataset.src;
       if (src) { v.preload = 'metadata'; v.setAttribute('src', src); }
       return v;
     };
+    const videoOf = (el: Element) => el.querySelector('video') as HTMLVideoElement | null;
 
+    // ── Carrousel ────────────────────────────────────────────────
     if ('IntersectionObserver' in window) {
       const prechargement = new IntersectionObserver((entries, obs) => {
         entries.forEach((e) => {
           if (!e.isIntersecting) return;
-          monter(e.target as HTMLElement);
+          monter(videoOf(e.target));
           obs.unobserve(e.target);
         });
       }, { rootMargin: '300px 0px' });
       cards.forEach((c) => prechargement.observe(c));
     } else {
-      cards.forEach(monter);
+      cards.forEach((c) => monter(videoOf(c)));
     }
 
-    // Autoplay muet quand la carte est visible ; pause sinon (économe).
+    // Autoplay muet des cartes visibles, lancé quand le défilement s'arrête
+    // (démarrer pendant le geste provoquait un à-coup sur Safari iOS).
+    const visibles = new Set<HTMLElement>();
+    let lbOpen = false;
+    let calme: number | undefined;
+    const lancer = () => {
+      if (lbOpen || reduce) return;
+      visibles.forEach((card) => { monter(videoOf(card))?.play().catch(() => {}); });
+    };
+    const auCalme = () => { clearTimeout(calme); calme = window.setTimeout(lancer, 150); };
     if (!reduce && 'IntersectionObserver' in window) {
-      // Lecture lancée seulement quand le défilement S'ARRÊTE : démarrer
-      // plusieurs vidéos pendant que le doigt fait défiler provoquait un
-      // à-coup (mesuré sur Safari iOS). Les cartes visibles attendent dans
-      // `visibles` et partent 150 ms après le dernier mouvement.
-      const visibles = new Set<HTMLElement>();
-      let calme: number | undefined;
-      const lancer = () => {
-        visibles.forEach((card) => { monter(card)?.play().catch(() => {}); });
-      };
-      const auCalme = () => { clearTimeout(calme); calme = window.setTimeout(lancer, 150); };
       window.addEventListener('scroll', auCalme, { passive: true });
       const io = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
           const card = e.target as HTMLElement;
-          if (e.isIntersecting) {
-            visibles.add(card);
-            auCalme();
-          } else {
-            visibles.delete(card);
-            const v = card.querySelector('video') as HTMLVideoElement | null;
-            v?.pause();
-          }
+          if (e.isIntersecting) { visibles.add(card); auCalme(); }
+          else { visibles.delete(card); videoOf(card)?.pause(); }
         });
       }, { threshold: 0.35 });
       cards.forEach((c) => io.observe(c));
     }
-
-    // L'affiche s'efface dès que la vidéo a vraiment une image à montrer.
     cards.forEach((card) => {
-      const v = card.querySelector('video') as HTMLVideoElement | null;
-      if (!v) return;
-      v.addEventListener('playing', () => card.setAttribute('data-playing', ''), { once: true });
+      videoOf(card)?.addEventListener('playing', () => card.setAttribute('data-playing', ''), { once: true });
     });
 
-    // Tap = son. Un seul clip sonore à la fois.
-    cards.forEach((card) => {
-      const v = card.querySelector('video') as HTMLVideoElement | null;
-      const btn = card.querySelector<HTMLButtonElement>('[data-ugc-sound]');
-      if (!v || !btn) return;
-      btn.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        const turnOn = v.muted;
-        if (turnOn) {
-          monter(card);
-          cards.forEach((other) => {
-            if (other === card) return;
-            const ov = other.querySelector('video') as HTMLVideoElement | null;
-            if (ov) { ov.muted = true; other.removeAttribute('data-sound'); }
-          });
-          v.muted = false; v.play().catch(() => {});
-          card.setAttribute('data-sound', 'on');
-          btn.setAttribute('aria-label', (btn.closest('.ugc') as HTMLElement | null)?.dataset.soundOff || 'Couper le son');
+    // ── Visionneuse plein écran ──────────────────────────────────
+    const lb = section.querySelector<HTMLDialogElement>('[data-ugc-lb]');
+    if (!lb || typeof lb.showModal !== 'function') {
+      // Navigateur trop ancien : pas de plein écran, l'icône n'a pas lieu d'être.
+      section.querySelectorAll<HTMLElement>('[data-ugc-open]').forEach((b) => (b.hidden = true));
+      return;
+    }
+    const track = lb.querySelector<HTMLElement>('[data-lb-track]')!;
+    const slides = Array.from(lb.querySelectorAll<HTMLElement>('[data-lb-slide]'));
+    const counter = lb.querySelector<HTMLElement>('[data-lb-current]');
+    const hint = lb.querySelector<HTMLElement>('[data-lb-hint]');
+    const prevBtn = lb.querySelector<HTMLButtonElement>('[data-lb-step="-1"]');
+    const nextBtn = lb.querySelector<HTMLButtonElement>('[data-lb-step="1"]');
+    let index = 0;
+    let openedAt = 0;
+    let hintShown = false;
+
+    slides.forEach((s) => {
+      videoOf(s)?.addEventListener('playing', () => s.setAttribute('data-playing', ''));
+    });
+
+    const setActive = (i: number) => {
+      index = i;
+      if (counter) counter.textContent = String(i + 1);
+      if (prevBtn) prevBtn.disabled = i === 0;
+      if (nextBtn) nextBtn.disabled = i === slides.length - 1;
+      slides.forEach((s, j) => {
+        const v = videoOf(s);
+        if (!v) return;
+        if (j === i) {
+          monter(v);
+          v.currentTime = 0;
+          v.play().catch(() => {});
         } else {
-          v.muted = true; card.removeAttribute('data-sound');
-          btn.setAttribute('aria-label', (btn.closest('.ugc') as HTMLElement | null)?.dataset.soundOn || 'Activer le son');
+          v.pause();
+          if (Math.abs(j - i) === 1) monter(v); // la suivante est prête
         }
+      });
+    };
+
+    // Vidéo active = celle qui occupe l'écran après le swipe.
+    const lbIo = new IntersectionObserver((entries) => {
+      if (!lbOpen) return;
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          const i = Number((e.target as HTMLElement).dataset.lbSlide);
+          if (i !== index) setActive(i);
+          if (i !== openedAt && hint) hint.removeAttribute('data-show');
+        }
+      });
+    }, { root: track, threshold: 0.6 });
+    slides.forEach((s) => lbIo.observe(s));
+
+    const goTo = (i: number, smooth = true) => {
+      const j = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ top: j * track.clientHeight, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+    };
+
+    const html = document.documentElement;
+    const open = (i: number) => {
+      lbOpen = true;
+      openedAt = i;
+      cards.forEach((c) => videoOf(c)?.pause());
+      html.style.overflow = 'hidden';
+      lb.showModal();
+      goTo(i, false);
+      setActive(i);
+      // Le bouton retour du téléphone ferme la visionneuse.
+      history.pushState({ ugcLb: true }, '');
+      if (!hintShown && hint && slides.length > 1) {
+        hintShown = true;
+        hint.setAttribute('data-show', '');
+        window.setTimeout(() => hint.removeAttribute('data-show'), 2600);
+      }
+    };
+    const fermer = () => {
+      if (!lbOpen) return;
+      lbOpen = false;
+      slides.forEach((s) => videoOf(s)?.pause());
+      lb.close();
+      html.style.overflow = '';
+      lancer();
+    };
+    // Fermeture voulue (bouton, Échap) : on retire l'entrée d'historique,
+    // le `popstate` qui suit ferme la visionneuse.
+    const demanderFermeture = () => {
+      if (history.state && history.state.ugcLb) history.back();
+      else fermer();
+    };
+    window.addEventListener('popstate', fermer);
+
+    section.querySelectorAll<HTMLButtonElement>('[data-ugc-open]').forEach((b) => {
+      b.addEventListener('click', () => open(Number(b.dataset.ugcOpen)));
+    });
+    lb.querySelector('[data-lb-close]')?.addEventListener('click', demanderFermeture);
+    lb.addEventListener('cancel', (e) => { e.preventDefault(); demanderFermeture(); });
+    prevBtn?.addEventListener('click', () => goTo(index - 1));
+    nextBtn?.addEventListener('click', () => goTo(index + 1));
+    lb.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goTo(index + 1); }
+      if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goTo(index - 1); }
+    });
+    // Le lien vers la coque quitte la page : on ne revient pas sur l'entrée
+    // d'historique ajoutée à l'ouverture.
+    lb.querySelectorAll('.ugc-lb-cta').forEach((a) => a.addEventListener('click', () => {
+      if (history.state && history.state.ugcLb) history.replaceState(null, '');
+    }));
+    // Tap sur la vidéo : pause / lecture.
+    slides.forEach((s) => {
+      s.querySelector('.ugc-lb-frame')?.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('a, button')) return;
+        const v = videoOf(s);
+        if (!v) return;
+        if (v.paused) v.play().catch(() => {}); else v.pause();
       });
     });
   })();
