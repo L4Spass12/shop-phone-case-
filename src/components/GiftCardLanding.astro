@@ -10,6 +10,7 @@
 //
 // Textes : **mot** = mis en gras (<strong>), [libellé](/chemin/) = lien.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import UgcVideos from './UgcVideos.astro';
 import siteConfig from '../../site.config.mjs';
 import { localePrefix, type Locale } from '../lib/i18n';
 
@@ -35,6 +36,7 @@ const T = {
     intro: `Vous ne connaissez pas son modèle de téléphone, ni ses goûts exacts ? Offrez-lui le choix. La **carte cadeau Moroji** vaut une coque en relief, à choisir parmi plus de 200 designs ou à créer avec ses propres photos, **livraison offerte**.`,
     delivery: 'Reçue par e-mail quelques minutes après le paiement : un joli PDF à imprimer, et un lien à envoyer par message. Même la veille de Noël.',
     priceLine: `${price} · livraison comprise · valable 1 an`,
+    trust: ['Reçue tout de suite par e-mail, en PDF à imprimer ou à envoyer', 'Livraison comprise : rien à payer en plus', 'Valable 1 an', 'La personne choisit son design et son modèle de téléphone', 'Paiement sécurisé'],
     formTitle: 'Personnalisez la carte',
     to: 'Pour',
     toPh: 'Son prénom',
@@ -80,6 +82,7 @@ const T = {
     intro: `Not sure which phone they have, or exactly what they like? Let them choose. The **Moroji gift card** is worth one raised phone case, from 200+ designs or made with their own photos, **shipping included**.`,
     delivery: 'Sent by email a few minutes after payment: a printable PDF and a link to share by message. Even on Christmas Eve.',
     priceLine: `${price} · shipping included · valid 1 year`,
+    trust: ['Sent instantly by email, as a PDF to print or forward', 'Shipping included: nothing more to pay', 'Valid for 1 year', 'They choose the design and their phone model', 'Secure payment'],
     formTitle: 'Personalise the card',
     to: 'For',
     toPh: 'Their first name',
@@ -125,6 +128,7 @@ const T = {
     intro: `Du kennst das Handymodell nicht, oder nicht genau den Geschmack? Lass die Person selbst wählen. Die **Moroji-Geschenkkarte** ist eine Handyhülle mit Relief wert, aus über 200 Motiven oder mit eigenen Fotos, **Versand inklusive**.`,
     delivery: 'Per E-Mail wenige Minuten nach der Zahlung: ein PDF zum Ausdrucken und ein Link zum Teilen per Nachricht. Sogar an Heiligabend.',
     priceLine: `${price} · Versand inklusive · 1 Jahr gültig`,
+    trust: ['Sofort per E-Mail, als PDF zum Ausdrucken oder Weiterleiten', 'Versand inklusive: nichts mehr zu zahlen', '1 Jahr gültig', 'Design und Handymodell werden selbst gewählt', 'Sichere Zahlung'],
     formTitle: 'Karte gestalten',
     to: 'Für',
     toPh: 'Vorname',
@@ -165,7 +169,7 @@ const T = {
 }[lang === 'en' || lang === 'de' ? lang : 'fr'];
 
 const site = siteConfig.url.replace(/\/+$/, '');
-const preview = '/images/carte-cadeau/carte-apercu.webp?v=noel';
+const preview = '/images/carte-cadeau/carte-apercu.webp?v=noel2';
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -215,7 +219,7 @@ const field = 'gc-input w-full rounded-xl border px-4 py-3 text-[15px]';
 
     <section class="grid md:grid-cols-[1fr_1.05fr] gap-8 md:gap-14 items-start mb-20">
       <div class="md:sticky md:top-28">
-        <img src={preview} srcset="/images/carte-cadeau/carte-apercu-400w.webp?v=noel 400w, /images/carte-cadeau/carte-apercu-600w.webp?v=noel 600w, /images/carte-cadeau/carte-apercu.webp?v=noel 900w"
+        <img src={preview} srcset="/images/carte-cadeau/carte-apercu-400w.webp?v=noel2 400w, /images/carte-cadeau/carte-apercu-600w.webp?v=noel2 600w, /images/carte-cadeau/carte-apercu.webp?v=noel2 900w"
           sizes="(max-width: 768px) 92vw, 560px" alt={T.previewAlt} width="900" height="1100" loading="eager" fetchpriority="high" decoding="async"
           class="w-full max-w-[560px] mx-auto rounded-3xl" />
       </div>
@@ -245,11 +249,20 @@ const field = 'gc-input w-full rounded-xl border px-4 py-3 text-[15px]';
           </label>
           <p class="flex justify-between text-xs text-n-500 font-light mb-6"><span>{T.formNote}</span><span data-count>0/200</span></p>
           <button type="submit" class="btn-atc w-full">{T.add} · {price}</button>
-          <p class="text-sm text-n-500 font-light mt-4 text-center">{T.priceLine}</p>
+          <ul class="gc-trust">
+            {T.trust.map((x) => (
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{x}</li>
+            ))}
+          </ul>
           <p class="gc-ok text-sm font-medium text-center mt-3" data-ok hidden></p>
         </form>
       </div>
     </section>
+
+    {/* Les vraies coques en relief filmées à l'atelier, comme sur les fiches produit. */}
+    <div class="mb-20">
+      <UgcVideos />
+    </div>
 
     <section class="mb-20">
       <h2 class={`${h2} mb-8`}>{T.howTitle}</h2>
@@ -310,6 +323,9 @@ const field = 'gc-input w-full rounded-xl border px-4 py-3 text-[15px]';
     background: #ffe14d; color: #2a1147; font-weight: 700;
   }
   .gc-ok { color: #15803d; }
+  .gc-trust { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: .5rem; }
+  .gc-trust li { display: flex; align-items: flex-start; gap: .55rem; font-size: .875rem; line-height: 1.35; color: rgb(var(--c-cream) / .85); }
+  .gc-trust svg { flex: none; width: 18px; height: 18px; margin-top: 1px; padding: 2px; border-radius: 999px; background: #dcfce7; color: #15803d; }
 </style>
 
 <script>
@@ -337,7 +353,7 @@ const field = 'gc-input w-full rounded-xl border px-4 py-3 text-[15px]';
           id,
           name: form.dataset.name + (to ? ` · ${form.dataset.for} ${to}` : ''),
           price: Number(form.dataset.price),
-          image: new URL('/images/carte-cadeau/carte-apercu-400w.webp?v=noel', location.origin).href,
+          image: new URL('/images/carte-cadeau/carte-apercu-400w.webp?v=noel2', location.origin).href,
           meta: { gift_to: to || undefined, gift_from: from || undefined, gift_message: message || undefined },
         },
         quantity: 1,
