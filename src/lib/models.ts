@@ -141,6 +141,12 @@ export function modelPhoto(productSlug: string, modelId: string): string | null 
 
 /** Textes des pages modèle, par langue. Volontairement sans parler de
  *  personnalisation : ces pages répondent à « coque <modèle> ». */
+/** Première formule qui tient dans la limite (titre : avant « | Moroji »,
+ *  coupé par Google vers 60 caractères ; description : ~160). */
+const fit = (max: number, ...c: string[]) => c.find((x) => x.length <= max) ?? c[c.length - 1];
+const T_MAX = 52;
+const D_MAX = 158;
+
 export const MODEL_TEXT: Record<Locale, {
   title: (m: PhoneModel) => string;
   h1: (m: PhoneModel) => string;
@@ -157,7 +163,7 @@ export const MODEL_TEXT: Record<Locale, {
   footer: string;
 }> = {
   fr: {
-    title: (m) => `Coques ${m.fullName} imprimées en France`,
+    title: (m) => fit(T_MAX, `Coques ${m.fullName} imprimées en France`, `Coques ${m.fullName} personnalisées`, `Coque ${m.fullName}`),
     h1: (m) => `Coques ${m.fullName}`,
     description: (m, n) => `${n} coques pour ${m.fullName} : animaux, fleurs, citations, motifs… Imprimées à l'unité en France, à plat ou en relief. Livraison suivie.`,
     intro: (m, n) => `Toutes nos coques pour ${m.fullName}, soit ${n} designs, ${m.sameAs ? `présentées sur ${leFr(m.sameAs)}, au gabarit identique` : `photographiées sur ${leFr(m.label)} lui-même`}. Chaque coque transparente est moulée pour ce modèle et imprimée à l'unité dans notre atelier en France, à plat ou en relief.`,
@@ -175,7 +181,7 @@ export const MODEL_TEXT: Record<Locale, {
     footer: 'Coques par modèle',
   },
   en: {
-    title: (m) => `${m.fullName} cases printed in France`,
+    title: (m) => fit(T_MAX, `${m.fullName} cases printed in France`, `Personalised ${m.fullName} cases`, `${m.fullName} cases`),
     h1: (m) => `${m.fullName} cases`,
     description: (m, n) => `${n} cases for the ${m.fullName}: animals, flowers, quotes, patterns… Printed one at a time in France, flat or raised. Tracked shipping.`,
     intro: (m, n) => `All our cases for the ${m.fullName}, ${n} designs in all, ${m.sameAs ? `shown on the ${m.sameAs}, which has the same dimensions` : `photographed on the ${m.label} itself`}. Each clear case is moulded for this model and printed one at a time in our workshop in France, flat or raised.`,
@@ -193,7 +199,7 @@ export const MODEL_TEXT: Record<Locale, {
     footer: 'Cases by model',
   },
   de: {
-    title: (m) => `${m.fullName} Hüllen, in Frankreich bedruckt`,
+    title: (m) => fit(T_MAX, `${m.fullName} Hüllen, in Frankreich bedruckt`, `${m.fullName} Hüllen personalisiert`, `${m.fullName} Hüllen`),
     h1: (m) => `${m.fullName} Hüllen`,
     description: (m, n) => `${n} Hüllen für das ${m.fullName}: Tiere, Blumen, Sprüche, Muster… Einzeln in Frankreich bedruckt, flach oder mit Relief.`,
     intro: (m, n) => `Alle unsere Hüllen für das ${m.fullName}, insgesamt ${n} Designs, ${m.sameAs ? `gezeigt am ${m.sameAs} mit identischen Maßen` : `fotografiert am ${m.label} selbst`}. Jede transparente Hülle ist für dieses Modell geformt und wird einzeln in unserem Atelier in Frankreich bedruckt, flach oder mit Relief.`,
@@ -214,7 +220,6 @@ export const MODEL_TEXT: Record<Locale, {
 
 /** Textes des pages des modèles sur commande (Honor) : pas de photos sur le
  *  téléphone, donc on le dit, on annonce le délai et on pousse le studio. */
-const OD_DAYS = siteConfig.phoneModels?.onDemand?.delayDays ?? 2;
 export const ON_DEMAND_TEXT: Record<Locale, {
   title: (m: PhoneModel) => string;
   description: (m: PhoneModel, n: number) => string;
@@ -226,51 +231,45 @@ export const ON_DEMAND_TEXT: Record<Locale, {
   brandPage: (brand: string) => string;
 }> = {
   fr: {
-    title: (m) => `Coque ${m.fullName} : motifs exclusifs ou personnalisée`,
-    description: (m, n) => `${n} coques pour ${m.fullName} : fleurs, animaux, estampes japonaises, citations… ou votre photo. Imprimées à l'unité en France, livraison suivie.`,
+    title: (m) => fit(T_MAX, `Coque ${m.fullName} : motifs exclusifs ou personnalisée`, `Coque ${m.fullName} à motifs ou personnalisée`, `Coque ${m.fullName} personnalisée`, `Coque ${m.fullName}`),
+    description: (m, n) => fit(D_MAX, `${n} coques pour ${m.fullName} : fleurs, animaux, estampes japonaises, citations… ou votre photo. Imprimées à l'unité en France, livraison suivie.`, `${n} coques pour ${m.fullName} : fleurs, animaux, estampes, citations… ou votre photo. Imprimées à l'unité en France.`),
     intro: (m, n) => `Tous nos motifs existent pour le ${m.fullName}, soit ${n} designs, et vous pouvez aussi créer la vôtre avec vos photos. Chaque coque transparente est moulée pour le ${m.fullName}, avec la découpe de son module photo, puis imprimée à l'unité dans notre atelier en France.`,
     cta: (m) => `Créer ma coque ${m.fullName} avec mes photos`,
     lookalike: (m, o) => `Attention à ne pas confondre le ${m.fullName} et le ${o} : ils n'ont pas le même format ni le même module photo, une coque de l'un ne va pas sur l'autre.`,
     imageNote: (m) => `Les visuels montrent le motif. Votre coque est fabriquée au format du ${m.fullName}.`,
     faq: (m) => [
       { q: `Ces coques sont-elles bien compatibles avec mon ${m.fullName} ?`, a: `Oui : choisissez « ${m.label} » sur la fiche produit, la coque est moulée pour ce modèle et uniquement lui. Le nom exact de votre téléphone se trouve dans ${m.brand === 'apple' ? 'Réglages, Général, Informations' : 'Paramètres, puis « À propos du téléphone »'}.` },
-      { q: `Quel est le délai pour une coque ${m.fullName} ?`, a: m.onDemand
-        ? `Le ${m.fullName} est fabriqué sur commande : comptez ${OD_DAYS} jours de plus qu'un modèle en stock, au même prix. La coque est ensuite expédiée en suivi, livrée en 3 jours ouvrés à domicile en France.`
-        : `Chaque coque est imprimée à la commande puis expédiée sous 1 à 2 jours ouvrés, et livrée par La Poste en 3 jours ouvrés à domicile en France. En point relais, comptez 4 à 7 jours ouvrés au total.` },
+      { q: `Quel est le délai pour une coque ${m.fullName} ?`, a: `Chaque coque est imprimée à la commande puis expédiée sous 1 à 2 jours ouvrés, et livrée par La Poste en 3 jours ouvrés à domicile en France. En point relais, comptez 4 à 7 jours ouvrés au total.` },
       { q: `Puis-je mettre ma propre photo sur une coque ${m.fullName} ?`, a: `Oui : le studio de personnalisation fonctionne pour le ${m.fullName}. Photos, prénom, collage ou texte, avec un aperçu avant de commander.` },
       { q: 'Comment la coque est-elle imprimée ?', a: 'Le motif est imprimé à l’unité au dos d’une coque transparente, dans notre atelier en France. Les boutons, le port de charge et le module photo restent accessibles.' },
     ],
     brandPage: (b) => `Toutes les coques ${b}`,
   },
   en: {
-    title: (m) => `${m.fullName} case: exclusive designs or personalised`,
-    description: (m, n) => `${n} cases for the ${m.fullName}: flowers, animals, Japanese prints, quotes… or your own photo. Printed one at a time in France, tracked shipping.`,
+    title: (m) => fit(T_MAX, `${m.fullName} case: exclusive designs or personalised`, `${m.fullName} case: designs or personalised`, `Personalised ${m.fullName} case`, `${m.fullName} case`),
+    description: (m, n) => fit(D_MAX, `${n} cases for the ${m.fullName}: flowers, animals, Japanese prints, quotes… or your own photo. Printed one at a time in France, tracked shipping.`, `${n} cases for the ${m.fullName}: flowers, animals, Japanese prints, quotes… or your own photo. Printed one at a time in France.`),
     intro: (m, n) => `Every design we make is available for the ${m.fullName}, ${n} in all, and you can also create your own with your photos. Each clear case is moulded for the ${m.fullName}, with the cut-out for its camera module, then printed one at a time in our workshop in France.`,
     cta: (m) => `Create my ${m.fullName} case with my photos`,
     lookalike: (m, o) => `Don't mix up the ${m.fullName} and the ${o}: they don't share the same size or camera module, so a case for one won't fit the other.`,
     imageNote: (m) => `The pictures show the design. Your case is made to the ${m.fullName}'s exact size.`,
     faq: (m) => [
       { q: `Will these cases fit my ${m.fullName}?`, a: `Yes: pick "${m.label}" on the product page and the case is moulded for that model only. You can find your phone's exact name in ${m.brand === 'apple' ? 'Settings, General, About' : 'Settings, then About phone'}.` },
-      { q: `How long does a ${m.fullName} case take?`, a: m.onDemand
-        ? `The ${m.fullName} is made to order: allow ${OD_DAYS} more days than an in-stock model, at the same price. The case is then shipped with tracking; delivery times depend on your country.`
-        : 'Each case is printed to order and shipped within 1 to 2 working days. Delivery times depend on your country.' },
+      { q: `How long does a ${m.fullName} case take?`, a: 'Each case is printed to order and shipped within 1 to 2 working days. Delivery times depend on your country.' },
       { q: `Can I put my own photo on a ${m.fullName} case?`, a: `Yes: the design studio works for the ${m.fullName}. Photos, a name, a collage or text, with a preview before you order.` },
       { q: 'How is the case printed?', a: 'The design is printed one at a time on the back of a clear case, in our workshop in France. Buttons, charging port and camera module stay accessible.' },
     ],
     brandPage: (b) => `All ${b} cases`,
   },
   de: {
-    title: (m) => `${m.fullName} Hülle: exklusive Motive oder personalisiert`,
-    description: (m, n) => `${n} Hüllen für das ${m.fullName}: Blumen, Tiere, japanische Drucke, Sprüche… oder dein eigenes Foto. Einzeln in Frankreich bedruckt, Versand mit Sendungsverfolgung.`,
+    title: (m) => fit(T_MAX, `${m.fullName} Hülle: exklusive Motive oder personalisiert`, `${m.fullName} Hülle: Motive oder personalisiert`, `${m.fullName} Hülle personalisiert`, `${m.fullName} Hülle`),
+    description: (m, n) => fit(D_MAX, `${n} Hüllen für das ${m.fullName}: Blumen, Tiere, japanische Drucke, Sprüche… oder dein eigenes Foto. Einzeln in Frankreich bedruckt, Versand mit Sendungsverfolgung.`, `${n} Hüllen für das ${m.fullName}: Blumen, Tiere, japanische Drucke, Sprüche… oder dein eigenes Foto. Einzeln in Frankreich bedruckt.`, `${n} Hüllen für das ${m.fullName}: Blumen, Tiere, Sprüche… oder dein eigenes Foto. Einzeln in Frankreich bedruckt.`),
     intro: (m, n) => `Jedes unserer Motive gibt es für das ${m.fullName}, insgesamt ${n} Designs, und du kannst auch deine eigene Hülle mit deinen Fotos gestalten. Jede transparente Hülle ist für das ${m.fullName} geformt, mit Aussparung für das Kameramodul, und wird einzeln in unserem Atelier in Frankreich bedruckt.`,
     cta: (m) => `Meine ${m.fullName} Hülle mit meinen Fotos gestalten`,
     lookalike: (m, o) => `Verwechsle das ${m.fullName} nicht mit dem ${o}: Größe und Kameramodul sind unterschiedlich, eine Hülle für das eine passt nicht auf das andere.`,
     imageNote: (m) => `Die Bilder zeigen das Motiv. Deine Hülle wird im Format des ${m.fullName} gefertigt.`,
     faq: (m) => [
       { q: `Passen diese Hüllen auf mein ${m.fullName}?`, a: `Ja: Wähle „${m.label}“ auf der Produktseite, die Hülle wird nur für dieses Modell geformt. Den genauen Namen deines Handys findest du unter ${m.brand === 'apple' ? 'Einstellungen, Allgemein, Info' : 'Einstellungen, Telefoninfo'}.` },
-      { q: `Wie lange dauert eine ${m.fullName} Hülle?`, a: m.onDemand
-        ? `Das ${m.fullName} wird auf Bestellung gefertigt: rechne mit ${OD_DAYS} Tagen mehr als bei einem Modell auf Lager, zum gleichen Preis. Danach wird die Hülle mit Sendungsverfolgung verschickt; die Lieferzeit hängt von deinem Land ab.`
-        : 'Jede Hülle wird auf Bestellung bedruckt und innerhalb von 1 bis 2 Werktagen verschickt. Die Lieferzeit hängt von deinem Land ab.' },
+      { q: `Wie lange dauert eine ${m.fullName} Hülle?`, a: 'Jede Hülle wird auf Bestellung bedruckt und innerhalb von 1 bis 2 Werktagen verschickt. Die Lieferzeit hängt von deinem Land ab.' },
       { q: `Kann ich mein eigenes Foto auf eine ${m.fullName} Hülle drucken?`, a: `Ja: Das Gestaltungsstudio funktioniert für das ${m.fullName}. Fotos, ein Name, eine Collage oder Text, mit Vorschau vor der Bestellung.` },
       { q: 'Wie wird die Hülle bedruckt?', a: 'Das Motiv wird einzeln auf die Rückseite einer transparenten Hülle gedruckt, in unserem Atelier in Frankreich. Tasten, Ladeanschluss und Kameramodul bleiben frei.' },
     ],
