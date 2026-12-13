@@ -1,0 +1,130 @@
+---
+// Carte cadeau reçue : /carte-cadeau/ma-carte/#c=<code>. Lien envoyé à
+// l'acheteur (e-mail gift_card) pour le transmettre par message. Le code reste
+// dans le fragment (#), jamais envoyé au serveur de la boutique ; la page
+// demande la dédicace et l'état de la carte au serveur de paiement.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import siteConfig from '../../../site.config.mjs';
+
+const atelier = siteConfig.shop?.atelier ?? {};
+const workerUrl = (() => { try { return new URL(atelier.widgetUrl ?? '').origin; } catch { return ''; } })();
+---
+
+<BaseLayout title={`Votre carte cadeau | ${siteConfig.name}`} description="Votre carte cadeau Moroji : une coque en relief à choisir, livraison offerte." noindex>
+  <div class="max-w-xl mx-auto px-5 pt-6 md:pt-10 pb-20">
+    <div id="mc-root" data-worker={workerUrl} data-shop={atelier.shopId}>
+      <article class="mc-card">
+        <div class="mc-top">
+          <img src="/images/carte-cadeau/email.jpg" alt="" width="900" height="581" />
+        </div>
+        <div class="mc-body">
+
+          <div class="mc-dedi" data-dedi hidden>
+            <div class="mc-names">
+              <div><span class="mc-lbl">Pour</span><strong data-to></strong></div>
+              <div><span class="mc-lbl">De la part de</span><strong data-from></strong></div>
+            </div>
+            <p class="mc-msg" data-msg hidden></p>
+          </div>
+
+          <div class="mc-code">
+            <span class="mc-lbl mc-lbl-y">Votre code cadeau</span>
+            <div class="mc-code-box"><span data-code>MOROJI-····-····</span></div>
+            <button type="button" class="mc-copy" data-copy>Copier le code</button>
+            <p class="mc-exp" data-exp></p>
+          </div>
+
+          <p class="mc-state" data-state>Chargement de la carte…</p>
+
+          <div class="mc-actions" data-actions hidden>
+            <a href="/boutique/" class="btn-atc w-full text-center">Choisir ma coque en relief</a>
+            <button type="button" class="mc-share" data-share hidden>Envoyer la carte</button>
+          </div>
+
+          <ol class="mc-steps">
+            <li><span>1</span><p>Choisissez votre design et votre modèle, avec la finition <a href="/coque-en-relief/">en relief</a>.</p></li>
+            <li><span>2</span><p>Au paiement, collez le code dans « Code promo ».</p></li>
+            <li><span>3</span><p>La coque et la livraison passent à 0 €.</p></li>
+          </ol>
+        </div>
+      </article>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .mc-card { border-radius: 28px; overflow: hidden; background: #fff; box-shadow: 0 20px 60px -20px rgba(42, 17, 71, .35); border: 1px solid rgba(17, 17, 19, .06); }
+  .mc-top img { display: block; width: 100%; height: auto; }
+  .mc-body { padding: 14px 22px 26px; }
+  .mc-lbl { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5b5566; margin-bottom: 4px; }
+  .mc-lbl-y { color: #ffe14d; text-align: center; }
+  .mc-dedi { background: #fff8d6; border: 3px solid #ffe14d; border-radius: 20px; padding: 16px 18px; margin-bottom: 16px; }
+  .mc-names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mc-names strong { color: #2a1147; font-size: 20px; font-weight: 700; word-break: break-word; }
+  .mc-msg { margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0e2a0; color: #5b5566; font-style: italic; line-height: 1.5; }
+  .mc-code { background: #2a1147; border-radius: 20px; padding: 16px 16px 14px; text-align: center; }
+  .mc-code-box { margin: 8px auto 12px; border: 2px solid #ffe14d; border-radius: 14px; padding: 10px 8px; color: #fff; font-weight: 800; letter-spacing: .1em; font-size: clamp(18px, 5.4vw, 26px); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .mc-copy { background: #ffe14d; color: #2a1147; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 9px 20px; }
+  .mc-exp { color: #d9cfe8; font-size: 12px; margin-top: 10px; }
+  .mc-state { text-align: center; margin: 18px 0 0; font-size: 14px; color: #5b5566; }
+  .mc-state.is-bad { color: #b91c1c; font-weight: 600; }
+  .mc-actions { display: grid; gap: 10px; margin-top: 18px; }
+  .mc-share { border: 1px solid rgba(17, 17, 19, .15); border-radius: 999px; padding: 12px; font-size: 14px; color: #111113; background: #fff; }
+  .mc-steps { margin-top: 22px; display: grid; gap: 10px; font-size: 14px; color: #52525b; }
+  .mc-steps li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+  .mc-steps span { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: #ffe14d; color: #2a1147; font-weight: 700; font-size: 13px; }
+  .mc-steps a { text-decoration: underline; text-underline-offset: 3px; }
+</style>
+
+<script>
+  const root = document.getElementById('mc-root') as HTMLElement | null;
+  if (root) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T;
+    const state = $('[data-state]');
+    const code = decodeURIComponent((location.hash.match(/[#&]c=([^&]+)/) || [])[1] || '').trim().toUpperCase();
+    const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    const dateFr = (iso: string) => { const d = new Date(iso); return `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`; };
+    const bad = (t: string) => { state.textContent = t; state.classList.add('is-bad'); };
+
+    $('[data-copy]').addEventListener('click', async () => {
+      const txt = $('[data-code]').textContent || '';
+      try { await navigator.clipboard.writeText(txt); $('[data-copy]').textContent = 'Code copié ✓'; } catch { /* sélection manuelle */ }
+    });
+
+    if (!/^MOROJI-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+      bad('Lien de carte incomplet : vérifiez le lien reçu, ou saisissez directement le code au paiement.');
+    } else {
+      $('[data-code]').textContent = code;
+      fetch(`${root.dataset.worker}/api/public/gift-card`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ shop_id: root.dataset.shop, code }),
+      })
+        .then((r) => r.json())
+        .then((res) => {
+          if (!res?.ok) return bad('Carte introuvable : vérifiez le code.');
+          const c = res.card as { status: string; to: string | null; from: string | null; message: string | null; expires_at: string | null };
+          if (c.to || c.from || c.message) {
+            $('[data-dedi]').hidden = false;
+            $('[data-to]').textContent = c.to || '';
+            $('[data-from]').textContent = c.from || '';
+            if (c.message) { $('[data-msg]').hidden = false; $('[data-msg]').textContent = `« ${c.message} »`; }
+          }
+          if (c.expires_at) $('[data-exp]').textContent = `Valable jusqu'au ${dateFr(c.expires_at)}, en une seule commande`;
+          if (c.status === 'used') return bad('Cette carte a déjà été utilisée.');
+          if (c.status === 'expired') return bad('Cette carte a expiré.');
+          if (c.status !== 'active') return bad('Cette carte n’est plus active.');
+          state.hidden = true;
+          $('[data-actions]').hidden = false;
+          if (navigator.share) {
+            const share = $('[data-share]');
+            share.hidden = false;
+            share.addEventListener('click', () => {
+              navigator.share({ title: 'Une carte cadeau Moroji pour toi', text: 'Une coque en relief à choisir, rien que pour toi 🎁', url: location.href }).catch(() => {});
+            });
+          }
+        })
+        .catch(() => bad('Impossible de charger la carte pour le moment. Le code reste utilisable au paiement.'));
+    }
+  }
+</script>

@@ -50,6 +50,9 @@ const T = {
     intro: `Un cadeau de Noël qu'on ne range pas dans un tiroir : une **coque personnalisée** avec vos photos, un prénom ou vos souvenirs ensemble. On la garde sur soi tous les jours. Créée en quelques minutes dans notre studio, elle est imprimée à l'unité dans notre atelier en France.`,
     cta: 'Créer ma coque cadeau',
     price: `À partir de ${flat}, ${relief} en relief · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    giftTitle: 'Trop tard pour la livraison ? Offrez la carte cadeau',
+    giftText: 'La **carte cadeau** vaut une coque en relief au choix, livraison comprise. Elle arrive par e-mail en quelques minutes, en PDF à imprimer ou en lien à envoyer : parfaite à glisser sous le sapin, même le 24 décembre.',
+    giftCta: 'Offrir la carte cadeau',
     deadlineTitle: 'Date limite pour Noël',
     deadlineText: `Pour une livraison **avant Noël en France**, commandez au plus tard le **${deadline}**. Chaque coque est fabriquée à la commande : plus vous commandez tôt, plus vous êtes tranquille.`,
     whoTitle: 'Une idée de coque pour chacun',
@@ -103,6 +106,9 @@ const T = {
     intro: `A Christmas gift that never ends up in a drawer: a **custom phone case** with your photos, a name or your memories together. They carry it every day. Created in a few minutes in our studio, it is printed one at a time in our workshop in France.`,
     cta: 'Create my gift case',
     price: `From ${flat}, ${relief} raised · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    giftTitle: 'Too late for delivery? Give the gift card',
+    giftText: 'The **gift card** is worth one raised case of their choice, shipping included. It arrives by email within minutes, as a printable PDF or a link to send: perfect under the tree, even on 24 December.',
+    giftCta: 'Give the gift card',
     deadlineTitle: 'Christmas order deadline',
     deadlineText: `For delivery **before Christmas in France**, order by **${deadline}**. Outside France, please order a few days earlier. Every case is made to order: the earlier you order, the more relaxed you can be.`,
     whoTitle: 'A case idea for everyone',
@@ -156,6 +162,9 @@ const T = {
     intro: `Ein Weihnachtsgeschenk, das nicht in der Schublade landet: eine **Handyhülle mit Foto**, einem Namen oder euren gemeinsamen Erinnerungen. Man trägt sie jeden Tag bei sich. In wenigen Minuten im Studio gestaltet, wird sie einzeln in unserem Atelier in Frankreich bedruckt.`,
     cta: 'Meine Geschenkhülle gestalten',
     price: `Ab ${flat}, ${relief} mit Relief · iPhone, Samsung, Xiaomi, Pixel, Honor`,
+    giftTitle: 'Zu spät für den Versand? Verschenke die Geschenkkarte',
+    giftText: 'Die **Geschenkkarte** ist eine Hülle mit Relief nach Wahl wert, Versand inklusive. Sie kommt in wenigen Minuten per E-Mail, als PDF zum Ausdrucken oder als Link: perfekt für unter den Baum, sogar am 24. Dezember.',
+    giftCta: 'Geschenkkarte verschenken',
     deadlineTitle: 'Bestellschluss für Weihnachten',
     deadlineText: `Für eine Lieferung **vor Weihnachten in Frankreich** bestelle bis spätestens **${deadline}**. Außerhalb Frankreichs bestelle bitte einige Tage früher. Jede Hülle wird auf Bestellung gefertigt: Je früher, desto entspannter.`,
     whoTitle: 'Eine Hüllen-Idee für jeden',
@@ -258,6 +267,14 @@ const card = 'rounded-2xl border border-white/[0.08] bg-panel p-6';
     <section class={`${card} mb-20 max-w-3xl`} aria-label={T.deadlineTitle}>
       <h2 class="text-lg font-medium text-cream mb-2">🎄 {T.deadlineTitle}</h2>
       <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(T.deadlineText)} />
+    </section>
+
+    <section class={`${card} mb-20 max-w-3xl grid sm:grid-cols-[1fr_auto] gap-5 items-center`} style="background:#fff8d6;border-color:#ffe14d">
+      <div>
+        <h2 class="text-lg font-medium text-cream mb-2">🎁 {T.giftTitle}</h2>
+        <p class="text-sm text-n-400 font-light leading-relaxed" set:html={md(T.giftText)} />
+      </div>
+      <a href={url('/carte-cadeau/')} class="btn-primary inline-flex items-center gap-2 justify-self-start whitespace-nowrap">{T.giftCta} →</a>
     </section>
 
     <section class="mb-20">

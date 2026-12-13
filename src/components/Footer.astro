@@ -23,6 +23,7 @@ const mumLabel = ({ fr: 'Coque fête des mères', en: "Mother's Day case", de: '
 const bffLabel = ({ fr: 'Coque meilleure amie', en: 'Best friend case', de: 'Hülle beste Freundin' } as Record<string, string>)[lang] ?? 'Coque meilleure amie';
 const polaroidLabel = ({ fr: 'Coque Polaroid', en: 'Polaroid case', de: 'Polaroid-Hülle' } as Record<string, string>)[lang] ?? 'Coque Polaroid';
 const peleMeleLabel = ({ fr: 'Coque pêle-mêle', en: 'Photo collage case', de: 'Fotocollage-Hülle' } as Record<string, string>)[lang] ?? 'Coque pêle-mêle';
+const giftLabel = ({ fr: 'Carte cadeau', en: 'Gift card', de: 'Geschenkkarte' } as Record<string, string>)[lang] ?? 'Carte cadeau';
 const valentinLabel = ({ fr: 'Coque Saint-Valentin', en: "Valentine's Day case", de: 'Valentinstag-Hülle' } as Record<string, string>)[lang] ?? 'Coque Saint-Valentin';
 const noelLabel = ({ fr: 'Coque cadeau de Noël', en: 'Christmas gift case', de: 'Weihnachtsgeschenk-Hülle' } as Record<string, string>)[lang] ?? 'Coque cadeau de Noël';
 const dogLabel = ({ fr: 'Coque photo chien', en: 'Custom dog phone case', de: 'Handyhülle mit Hundefoto' } as Record<string, string>)[lang] ?? 'Coque photo chien';
@@ -78,6 +79,7 @@ const BRAND_LABELS: Record<string, Record<string, string>> = {
         <li><a href={url('/coque-en-relief/')} class="hover:text-cream transition-colors">{reliefLabel}</a></li>
         <li><a href={url('/coque-japonaise/')} class="hover:text-cream transition-colors">{japanLabel}</a></li>
         <li><a href={url('/coque-cadeau-noel/')} class="hover:text-cream transition-colors">{noelLabel}</a></li>
+        <li><a href={url('/carte-cadeau/')} class="hover:text-cream transition-colors">{giftLabel}</a></li>
         <li><a href={url('/coque-saint-valentin/')} class="hover:text-cream transition-colors">{valentinLabel}</a></li>
         <li><a href={url('/coque-fete-des-meres/')} class="hover:text-cream transition-colors">{mumLabel}</a></li>
         <li><a href={url('/coque-meilleure-amie/')} class="hover:text-cream transition-colors">{bffLabel}</a></li>

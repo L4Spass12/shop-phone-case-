@@ -130,6 +130,16 @@ export const GET: APIRoute = async () => {
   // Deux clés distinctes plutôt qu'un supplément déclaré côté client : c'est
   // la clé qui porte le prix faisant foi. Avec une seule entrée, un panier
   // réécrit en « relief » à 29,90 passerait sans obstacle.
+  // Carte cadeau : la ligne du panier vaut « carte-cadeau::<n> », le serveur
+  // coupe au « :: » comme pour les créations du studio.
+  if (siteConfig.shop?.giftCardPriceCents) {
+    items.push({
+      key: 'carte-cadeau',
+      label: 'Carte cadeau - coque en relief',
+      price: siteConfig.shop.giftCardPriceCents,
+      image: '/images/carte-cadeau/carte-apercu-400w.webp',
+    });
+  }
   if (siteConfig.shop?.customCaseReliefPriceCents) {
     items.push({
       key: 'custom-relief',

@@ -56,7 +56,7 @@ export default defineConfig({
       // Exclut les produits internes/test qui ne doivent pas être indexés
       // (slug commençant par `produit-test-` ou `test-`).
       // Exclut aussi /typo, l'atelier d'essai des polices : page de travail.
-      filter: (page) => !/\/product\/(produit-)?test[-/]/.test(page) && !/\/typo\/?$/.test(page) && !/\/checkout\/?$/.test(page) && !(BLOG_VIDE && /\/(blog|category)\//.test(page)),
+      filter: (page) => !/\/product\/(produit-)?test[-/]/.test(page) && !/\/typo\/?$/.test(page) && !/\/checkout\/?$/.test(page) && !/\/carte-cadeau\/ma-carte\/?$/.test(page) && !(BLOG_VIDE && /\/(blog|category)\//.test(page)),
       // Priorité différenciée par type de page (signal de hiérarchie pour les
       // crawlers). On retire d'abord le préfixe de locale (/en, /de) pour que
       // les versions traduites héritent de la même priorité que la FR.

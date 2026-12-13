@@ -360,6 +360,9 @@ const config = {
     // fait choisir entre les deux avant l'ajout au panier, et envoie la clé
     // « custom-relief » quand c'est ce mode qui est retenu.
     customCaseReliefPriceCents: 2790,
+    // Carte cadeau : une coque en relief + la livraison, reçue par e-mail
+    // (code + PDF). Clé du catalogue « carte-cadeau » (seamless-items.json).
+    giftCardPriceCents: 2990,
     // Supplément RELIEF sur les coques du CATALOGUE (le studio, lui, a ses
     // deux prix complets ci-dessus). Ajouté au prix du produit quand l'acheteur
     // choisit le relief sur la fiche.

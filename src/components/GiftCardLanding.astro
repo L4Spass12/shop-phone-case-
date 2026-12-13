@@ -1,0 +1,350 @@
+---
+// Carte cadeau (/carte-cadeau/, /en/…, /de/…) : une coque en relief à offrir,
+// livraison comprise. L'acheteur personnalise la dédicace (pour, de la part
+// de, message), paie, et reçoit par e-mail le code, un PDF à imprimer et un
+// lien vers la carte (/carte-cadeau/ma-carte/). Le destinataire choisit son
+// design et son modèle, puis saisit le code au paiement.
+//
+// Côté paiement (seamless-cart-stripe) : clé « carte-cadeau », article
+// numérique (ni livraison ni remise), codes créés au paiement (gift-cards.server).
+//
+// Textes : **mot** = mis en gras (<strong>), [libellé](/chemin/) = lien.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import siteConfig from '../../site.config.mjs';
+import { localePrefix, type Locale } from '../lib/i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const lp = localePrefix(lang);
+const url = (p: string) => `${lp}${p}`;
+const intl = lang === 'en' ? 'en-IE' : lang === 'de' ? 'de-DE' : 'fr-FR';
+const cents = siteConfig.shop?.giftCardPriceCents ?? 2990;
+const price = new Intl.NumberFormat(intl, { style: 'currency', currency: siteConfig.shop.currency }).format(cents / 100);
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const md = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong class="text-cream font-medium">$1</strong>');
+const mdl = (s: string) => md(s).replace(/\[(.+?)\]\((\/[^)]*)\)/g, (_, t, p) => `<a href="${url(p)}" class="underline underline-offset-4 hover:text-cream transition-colors">${t}</a>`);
+const plain = (s: string) => s.replace(/\*\*/g, '').replace(/\[(.+?)\]\([^)]*\)/g, '$1');
+
+const T = {
+  fr: {
+    title: 'Carte cadeau coque en relief, reçue par e-mail',
+    description: `Carte cadeau Moroji : une coque en relief au choix parmi 200+ designs ou avec ses photos, livraison offerte. ${price}, reçue par e-mail en PDF, valable 1 an.`,
+    eyebrow: 'L’idée cadeau qui tombe toujours juste',
+    h1: 'Carte cadeau coque en relief',
+    intro: `Vous ne connaissez pas son modèle de téléphone, ni ses goûts exacts ? Offrez-lui le choix. La **carte cadeau Moroji** vaut une coque en relief, à choisir parmi plus de 200 designs ou à créer avec ses propres photos, **livraison offerte**.`,
+    delivery: 'Reçue par e-mail quelques minutes après le paiement : un joli PDF à imprimer, et un lien à envoyer par message. Même la veille de Noël.',
+    priceLine: `${price} · livraison comprise · valable 1 an`,
+    formTitle: 'Personnalisez la carte',
+    to: 'Pour',
+    toPh: 'Son prénom',
+    from: 'De la part de',
+    fromPh: 'Votre prénom',
+    message: 'Petit message (facultatif)',
+    messagePh: 'Joyeux Noël ! Choisis celle qui te ressemble.',
+    formNote: 'Le prénom et le message sont imprimés sur la carte.',
+    add: 'Ajouter au panier',
+    added: 'Carte ajoutée au panier',
+    itemName: 'Carte cadeau · coque en relief',
+    itemFor: 'pour',
+    previewAlt: 'Carte cadeau Moroji : une coque en relief à choisir, avec le prénom, le message et le code cadeau',
+    howTitle: 'Comment ça marche ?',
+    how: [
+      ['Vous l’achetez', 'Ajoutez un prénom et un message, puis payez. La carte arrive par e-mail en quelques minutes.'],
+      ['Vous l’offrez', 'Imprimez le PDF pour le glisser dans une enveloppe, ou envoyez le lien de la carte par message.'],
+      ['La personne choisit', 'Son design et son modèle de téléphone, puis le code au paiement : la coque et la livraison sont offertes.'],
+    ],
+    incTitle: 'Ce que la carte offre',
+    inc: [
+      ['Une coque en relief au choix', 'N’importe quel design de la [boutique](/boutique/), imprimé [en relief](/coque-en-relief/) : le motif ressort et se sent sous les doigts.'],
+      ['Ou une création avec ses photos', 'Dans le [studio](/personnaliser/) : photos, prénom, texte, en relief. Idées : [coque couple](/coque-couple/), [coque Polaroid](/coque-polaroid/).'],
+      ['La livraison comprise', 'À domicile ou en point relais. Si elle commande plusieurs coques, la carte en paie une et elle règle seulement les autres.'],
+    ],
+    faqTitle: 'Questions fréquentes sur la carte cadeau',
+    faq: [
+      ['Quand est-ce que je reçois la carte ?', 'Quelques minutes après le paiement, par e-mail : le code, la carte en PDF prête à imprimer, et un lien vers la carte à envoyer par SMS, WhatsApp ou Messenger. Rien n’est expédié par la poste.'],
+      ['Comment l’utiliser ?', 'La personne choisit sa coque sur moroji.com, ajoute son modèle de téléphone, puis saisit le code dans le champ « Code promo » au moment du paiement. La coque en relief et la livraison passent à 0 €.'],
+      ['Combien de temps est-elle valable ?', 'Un an à partir de l’achat. Elle s’utilise en une seule commande.'],
+      ['Pour quels téléphones ?', 'iPhone, Samsung Galaxy, Xiaomi et Redmi, Google Pixel et Honor. C’est tout l’intérêt de la carte : la personne choisit elle-même son modèle exact.'],
+      ['Et si elle veut deux coques ?', 'La carte paie une coque en relief et la livraison. Elle règle seulement la ou les coques en plus, au même prix que d’habitude.'],
+      ['Puis-je acheter plusieurs cartes ?', 'Oui : personnalisez une carte, ajoutez-la au panier, puis recommencez pour la suivante. Chaque carte a son propre code et son propre PDF.'],
+    ],
+    home: 'Accueil',
+    parent: 'Boutique',
+  },
+  en: {
+    title: 'Raised phone case gift card, delivered by email',
+    description: `Moroji gift card: one raised phone case from 200+ designs or with their own photos, shipping included. ${price}, sent by email as a PDF, valid 1 year.`,
+    eyebrow: 'The gift that always fits',
+    h1: 'Raised phone case gift card',
+    intro: `Not sure which phone they have, or exactly what they like? Let them choose. The **Moroji gift card** is worth one raised phone case, from 200+ designs or made with their own photos, **shipping included**.`,
+    delivery: 'Sent by email a few minutes after payment: a printable PDF and a link to share by message. Even on Christmas Eve.',
+    priceLine: `${price} · shipping included · valid 1 year`,
+    formTitle: 'Personalise the card',
+    to: 'For',
+    toPh: 'Their first name',
+    from: 'From',
+    fromPh: 'Your first name',
+    message: 'Short message (optional)',
+    messagePh: 'Merry Christmas! Pick the one that feels like you.',
+    formNote: 'The name and message are printed on the card. The card itself is in French.',
+    add: 'Add to cart',
+    added: 'Gift card added to cart',
+    itemName: 'Gift card · raised case',
+    itemFor: 'for',
+    previewAlt: 'Moroji gift card: one raised phone case to choose, with the name, message and gift code',
+    howTitle: 'How does it work?',
+    how: [
+      ['You buy it', 'Add a name and a message, then pay. The card arrives by email within minutes.'],
+      ['You give it', 'Print the PDF and slip it into an envelope, or send the card link by message.'],
+      ['They choose', 'Their design and phone model, then they enter the code at checkout: the case and shipping are free.'],
+    ],
+    incTitle: 'What the card covers',
+    inc: [
+      ['Any raised case', 'Any design from the [shop](/boutique/), printed [raised](/coque-en-relief/): the design stands out and you can feel it.'],
+      ['Or a creation with their photos', 'In the [studio](/personnaliser/): photos, a name, some text, raised. Ideas: [couple case](/coque-couple/), [Polaroid case](/coque-polaroid/).'],
+      ['Shipping included', 'Home delivery or pickup point. If they order several cases, the card pays for one and they only pay for the others.'],
+    ],
+    faqTitle: 'Gift card FAQ',
+    faq: [
+      ['When do I receive the card?', 'A few minutes after payment, by email: the code, a printable PDF card, and a link to the card to send by text, WhatsApp or Messenger. Nothing is sent by post.'],
+      ['How is it used?', 'They pick a case on moroji.com, choose their phone model, then enter the code in the “Promo code” field at checkout. The raised case and shipping drop to 0.'],
+      ['How long is it valid?', 'One year from purchase, for a single order.'],
+      ['Which phones?', 'iPhone, Samsung Galaxy, Xiaomi and Redmi, Google Pixel and Honor. That is the whole point: they pick their exact model themselves.'],
+      ['What if they want two cases?', 'The card pays for one raised case and shipping. They only pay for the extra cases, at the usual price.'],
+      ['Can I buy several cards?', 'Yes: personalise a card, add it to your cart, then start again for the next one. Each card has its own code and PDF.'],
+    ],
+    home: 'Home',
+    parent: 'Shop',
+  },
+  de: {
+    title: 'Geschenkkarte für eine Handyhülle mit Relief',
+    description: `Moroji-Geschenkkarte: eine Handyhülle mit Relief aus über 200 Motiven oder mit eigenen Fotos, Versand inklusive. ${price}, als PDF per E-Mail, 1 Jahr gültig.`,
+    eyebrow: 'Das Geschenk, das immer passt',
+    h1: 'Geschenkkarte Handyhülle mit Relief',
+    intro: `Du kennst das Handymodell nicht, oder nicht genau den Geschmack? Lass die Person selbst wählen. Die **Moroji-Geschenkkarte** ist eine Handyhülle mit Relief wert, aus über 200 Motiven oder mit eigenen Fotos, **Versand inklusive**.`,
+    delivery: 'Per E-Mail wenige Minuten nach der Zahlung: ein PDF zum Ausdrucken und ein Link zum Teilen per Nachricht. Sogar an Heiligabend.',
+    priceLine: `${price} · Versand inklusive · 1 Jahr gültig`,
+    formTitle: 'Karte gestalten',
+    to: 'Für',
+    toPh: 'Vorname',
+    from: 'Von',
+    fromPh: 'Dein Vorname',
+    message: 'Kurze Nachricht (optional)',
+    messagePh: 'Frohe Weihnachten! Such dir deine aus.',
+    formNote: 'Name und Nachricht werden auf die Karte gedruckt. Die Karte selbst ist auf Französisch.',
+    add: 'In den Warenkorb',
+    added: 'Geschenkkarte im Warenkorb',
+    itemName: 'Geschenkkarte · Hülle mit Relief',
+    itemFor: 'für',
+    previewAlt: 'Moroji-Geschenkkarte: eine Handyhülle mit Relief zur Wahl, mit Name, Nachricht und Geschenkcode',
+    howTitle: 'So funktioniert es',
+    how: [
+      ['Du kaufst sie', 'Name und Nachricht eintragen, dann bezahlen. Die Karte kommt in wenigen Minuten per E-Mail.'],
+      ['Du verschenkst sie', 'PDF ausdrucken und in einen Umschlag stecken, oder den Link zur Karte per Nachricht senden.'],
+      ['Sie wird eingelöst', 'Motiv und Handymodell wählen, dann den Code an der Kasse eingeben: Hülle und Versand sind gratis.'],
+    ],
+    incTitle: 'Was die Karte abdeckt',
+    inc: [
+      ['Eine Hülle mit Relief nach Wahl', 'Jedes Motiv aus dem [Shop](/boutique/), [mit Relief](/coque-en-relief/) gedruckt: Das Motiv tritt hervor und ist fühlbar.'],
+      ['Oder eine Kreation mit eigenen Fotos', 'Im [Studio](/personnaliser/): Fotos, Name, Text, mit Relief. Ideen: [Pärchenhülle](/coque-couple/), [Polaroid-Hülle](/coque-polaroid/).'],
+      ['Versand inklusive', 'Nach Hause oder an eine Abholstelle. Bei mehreren Hüllen zahlt die Karte eine, der Rest wird normal bezahlt.'],
+    ],
+    faqTitle: 'Häufige Fragen zur Geschenkkarte',
+    faq: [
+      ['Wann bekomme ich die Karte?', 'Wenige Minuten nach der Zahlung per E-Mail: der Code, die Karte als PDF zum Ausdrucken und ein Link zur Karte zum Teilen per SMS, WhatsApp oder Messenger. Nichts wird per Post verschickt.'],
+      ['Wie wird sie eingelöst?', 'Hülle auf moroji.com aussuchen, Handymodell wählen und den Code an der Kasse ins Feld „Gutscheincode“ eingeben. Hülle mit Relief und Versand kosten dann 0.'],
+      ['Wie lange ist sie gültig?', 'Ein Jahr ab Kauf, für eine einzige Bestellung.'],
+      ['Für welche Handys?', 'iPhone, Samsung Galaxy, Xiaomi und Redmi, Google Pixel und Honor. Genau darum geht es: Das genaue Modell wird selbst gewählt.'],
+      ['Und bei zwei Hüllen?', 'Die Karte zahlt eine Hülle mit Relief und den Versand. Weitere Hüllen werden zum normalen Preis bezahlt.'],
+      ['Kann ich mehrere Karten kaufen?', 'Ja: Karte gestalten, in den Warenkorb legen und für die nächste wiederholen. Jede Karte hat ihren eigenen Code und ihr eigenes PDF.'],
+    ],
+    home: 'Startseite',
+    parent: 'Shop',
+  },
+}[lang === 'en' || lang === 'de' ? lang : 'fr'];
+
+const site = siteConfig.url.replace(/\/+$/, '');
+const preview = '/images/carte-cadeau/carte-apercu.webp';
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: T.home, item: `${site}${url('/')}` },
+      { '@type': 'ListItem', position: 2, name: T.parent, item: `${site}${url('/boutique/')}` },
+      { '@type': 'ListItem', position: 3, name: T.h1, item: `${site}${url('/carte-cadeau/')}` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: T.h1,
+    description: plain(T.intro),
+    image: `${site}${preview}`,
+    brand: { '@type': 'Brand', name: siteConfig.name },
+    sku: 'carte-cadeau',
+    offers: {
+      '@type': 'Offer',
+      price: (cents / 100).toFixed(2),
+      priceCurrency: siteConfig.shop.currency,
+      availability: 'https://schema.org/InStock',
+      url: `${site}${url('/carte-cadeau/')}`,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: T.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })),
+  },
+];
+const h2 = 'text-2xl md:text-3xl font-medium tracking-tight text-cream';
+const card = 'rounded-2xl border border-white/[0.08] bg-panel p-6';
+const field = 'gc-input w-full rounded-xl border px-4 py-3 text-[15px]';
+---
+
+<BaseLayout title={`${T.title} | ${siteConfig.name}`} description={T.description} jsonLd={jsonLd} image={preview}>
+  <div class="crumbs-shell max-w-7xl mx-auto px-6 pt-6 md:pt-8 pb-16 md:pb-24">
+    <nav class="site-breadcrumb flex items-center gap-2 text-xs text-n-500 mb-6 font-light" aria-label="breadcrumb">
+      <a href={url('/')} class="hover:text-cream transition-colors">{T.home}</a>
+      <span>/</span>
+      <a href={url('/boutique/')} class="hover:text-cream transition-colors">{T.parent}</a>
+      <span>/</span>
+      <span class="text-n-400">{T.h1}</span>
+    </nav>
+
+    <section class="grid md:grid-cols-[1fr_1.05fr] gap-8 md:gap-14 items-start mb-20">
+      <div class="md:sticky md:top-28">
+        <img src={preview} srcset="/images/carte-cadeau/carte-apercu-400w.webp 400w, /images/carte-cadeau/carte-apercu-600w.webp 600w, /images/carte-cadeau/carte-apercu.webp 900w"
+          sizes="(max-width: 768px) 92vw, 560px" alt={T.previewAlt} width="900" height="1100" loading="eager" fetchpriority="high" decoding="async"
+          class="w-full max-w-[560px] mx-auto rounded-3xl" />
+      </div>
+
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-n-500 mb-4">{T.eyebrow}</p>
+        <h1 class="text-4xl md:text-5xl font-medium tracking-tight text-cream leading-[1.05] mb-5">{T.h1}</h1>
+        <p class="text-2xl font-medium text-cream mb-5">{price}</p>
+        <p class="text-base md:text-lg text-n-400 font-light leading-relaxed mb-4" set:html={md(T.intro)} />
+        <p class="text-sm text-n-400 font-light leading-relaxed mb-8">{T.delivery}</p>
+
+        <form id="gc-form" class={`${card} md:p-7`} data-name={T.itemName} data-for={T.itemFor} data-price={cents} data-added={T.added} novalidate>
+          <h2 class="text-lg font-medium text-cream mb-5">{T.formTitle}</h2>
+          <div class="grid sm:grid-cols-2 gap-4 mb-4">
+            <label class="block">
+              <span class="block text-xs font-medium uppercase tracking-wider text-n-500 mb-1.5">{T.to}</span>
+              <input name="to" maxlength="40" autocomplete="off" placeholder={T.toPh} class={field} />
+            </label>
+            <label class="block">
+              <span class="block text-xs font-medium uppercase tracking-wider text-n-500 mb-1.5">{T.from}</span>
+              <input name="from" maxlength="40" autocomplete="given-name" placeholder={T.fromPh} class={field} />
+            </label>
+          </div>
+          <label class="block mb-2">
+            <span class="block text-xs font-medium uppercase tracking-wider text-n-500 mb-1.5">{T.message}</span>
+            <textarea name="message" maxlength="200" rows="3" placeholder={T.messagePh} class={`${field} resize-none`}></textarea>
+          </label>
+          <p class="flex justify-between text-xs text-n-500 font-light mb-6"><span>{T.formNote}</span><span data-count>0/200</span></p>
+          <button type="submit" class="btn-atc w-full">{T.add} · {price}</button>
+          <p class="text-sm text-n-500 font-light mt-4 text-center">{T.priceLine}</p>
+          <p class="gc-ok text-sm font-medium text-center mt-3" data-ok hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.howTitle}</h2>
+      <ol class="grid md:grid-cols-3 gap-6">
+        {T.how.map(([name, text], i) => (
+          <li class={card}>
+            <span class="gc-num">{i + 1}</span>
+            <h3 class="text-lg font-medium text-cream mt-3 mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="mb-20">
+      <h2 class={`${h2} mb-8`}>{T.incTitle}</h2>
+      <ul class="grid md:grid-cols-3 gap-6">
+        {T.inc.map(([name, text]) => (
+          <li class={card}>
+            <h3 class="text-lg font-medium text-cream mb-2">{name}</h3>
+            <p class="text-sm text-n-400 font-light leading-relaxed" set:html={mdl(text)} />
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="max-w-3xl mb-16">
+      <h2 class={`${h2} mb-6`}>{T.faqTitle}</h2>
+      <div class="space-y-3">
+        {T.faq.map(([q, a]) => (
+          <details class="rounded-2xl border border-white/[0.08] bg-panel px-6 py-4">
+            <summary class="cursor-pointer font-medium text-cream"><h3 class="inline text-base font-medium">{q}</h3></summary>
+            <p class="mt-3 text-sm text-n-400 font-light leading-relaxed" set:html={md(a)} />
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <div class="text-center">
+      <a href="#gc-form" class="btn-primary inline-flex items-center gap-2">{T.formTitle} →</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .gc-input {
+    background: #fff;
+    border-color: rgba(17, 17, 19, 0.14);
+    color: rgb(var(--c-cream));
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .gc-input::placeholder { color: rgb(var(--c-n500)); opacity: .8; }
+  .gc-input:focus { border-color: #2a1147; box-shadow: 0 0 0 3px rgba(255, 225, 77, .55); }
+  .gc-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.1rem; height: 2.1rem; border-radius: 999px;
+    background: #ffe14d; color: #2a1147; font-weight: 700;
+  }
+  .gc-ok { color: #15803d; }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#gc-form');
+  if (form) {
+    const msg = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
+    const count = form.querySelector<HTMLElement>('[data-count]')!;
+    const ok = form.querySelector<HTMLElement>('[data-ok]')!;
+    const sync = () => { count.textContent = `${msg.value.length}/200`; };
+    msg.addEventListener('input', sync);
+    sync();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const w = window as any;
+      if (!w.AtelierCheckout?.add) return;
+      const val = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement).value || '').replace(/\s+/g, ' ').trim();
+      const to = val('to').slice(0, 40);
+      const from = val('from').slice(0, 40);
+      const message = val('message').slice(0, 200);
+      // Une ligne par carte : deux dédicaces différentes ne fusionnent pas.
+      const id = 'carte-cadeau::' + Math.random().toString(36).slice(2, 10);
+      w.AtelierCheckout.add({
+        product: {
+          id,
+          name: form.dataset.name + (to ? ` · ${form.dataset.for} ${to}` : ''),
+          price: Number(form.dataset.price),
+          image: new URL('/images/carte-cadeau/carte-apercu-400w.webp', location.origin).href,
+          meta: { gift_to: to || undefined, gift_from: from || undefined, gift_message: message || undefined },
+        },
+        quantity: 1,
+      });
+      ok.textContent = `✓ ${form.dataset.added}`;
+      ok.hidden = false;
+      w.AtelierCheckout.open?.();
+    });
+  }
+</script>
