@@ -4,7 +4,7 @@ import siteConfig from '../../site.config.mjs';
 const FORM_API = (() => { try { return new URL(siteConfig.shop?.atelier?.widgetUrl ?? '').origin + '/api/public/contact'; } catch { return ''; } })();
 import { t, localeFromPath, localePrefix } from '../lib/i18n';
 import { getCollection } from 'astro:content';
-import { PAGE_MODELS, MODEL_TEXT } from '../lib/models';
+import { FOOTER_MODELS, MODEL_TEXT } from '../lib/models';
 
 const lang = localeFromPath(Astro.url.pathname);
 const lp = localePrefix(lang);
@@ -129,12 +129,13 @@ const BRAND_LABELS: Record<string, Record<string, string>> = {
     </div>
   </div>
 
-  {/* Pages « coques <modèle> » : liées d'ici pour que Google les trouve et
-      leur donne du poids (pas de page qui les regroupe : c'est la boutique). */}
+  {/* Pages « coques <modèle> » les plus recherchées (FOOTER_MODELS). Les
+      autres sont liées depuis les pages marque (« Modèles compatibles ») et
+      les pages modèle de la même marque. */}
   <nav class="max-w-7xl mx-auto mb-10 text-[11px] text-n-500 font-light leading-relaxed" aria-label={MODEL_TEXT[lang].footer}>
     <span class="text-n-400 mr-2">{MODEL_TEXT[lang].footer} :</span>
-    {PAGE_MODELS.map((m, i) => (
-      <><a href={url(`/coques/${m.id}/`)} class="hover:text-cream transition-colors">{m.label}</a>{i < PAGE_MODELS.length - 1 && <span class="mx-1.5">·</span>}</>
+    {FOOTER_MODELS.map((m, i) => (
+      <><a href={url(`/coques/${m.id}/`)} class="hover:text-cream transition-colors">{m.label}</a>{i < FOOTER_MODELS.length - 1 && <span class="mx-1.5">·</span>}</>
     ))}
   </nav>
 

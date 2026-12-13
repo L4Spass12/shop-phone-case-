@@ -77,6 +77,18 @@ export const ON_DEMAND_PAGE_MODELS: PhoneModel[] = [
 /** Toutes les pages /coques/<id>/ : modèles en stock puis sur commande. */
 export const PAGE_MODELS: PhoneModel[] = [...PHONE_MODELS, ...ON_DEMAND_PAGE_MODELS];
 
+/** Modèles liés dans le pied de page de tout le site : les plus recherchés
+ *  seulement (les autres sont liés depuis les pages marque et les pages
+ *  modèle de la même marque). Ordre d'affichage. */
+const FOOTER_MODEL_IDS = [
+  'iphone-17', 'iphone-17-pro', 'iphone-17-pro-max', 'iphone-16', 'iphone-16-pro', 'iphone-15', 'iphone-14', 'iphone-13', 'iphone-11',
+  'galaxy-s25', 'galaxy-s25-ultra', 'galaxy-s24', 'galaxy-a16-5g', 'galaxy-a15', 'galaxy-a25-5g', 'galaxy-a55',
+  'redmi-note-14-5g', 'redmi-note-15-5g', 'google-pixel-9', 'honor-400',
+];
+export const FOOTER_MODELS = FOOTER_MODEL_IDS
+  .map((id) => PAGE_MODELS.find((m) => m.id === id))
+  .filter((m): m is (typeof PAGE_MODELS)[number] => !!m);
+
 /** Modèle facile à confondre (format et module photo différents) : par
  *  défaut un modèle de la même famille (Xiaomi 17 / 17 Pro, Pixel 9 / 9a),
  *  sinon la paire donnée ici. */

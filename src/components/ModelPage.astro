@@ -30,7 +30,10 @@ const n = products.length;
 const money = (v: number) => new Intl.NumberFormat(lang === 'en' ? 'en-IE' : lang === 'de' ? 'de-DE' : 'fr-FR', { style: 'currency', currency: siteConfig.shop.currency }).format(v);
 const pageUrl = `${SITE}${url(`/coques/${model.id}/`)}`;
 const faq = OD ? OD.faq(model) : T.faq(model);
-const others = PAGE_MODELS.filter((m) => m.id !== model.id);
+// Autres modèles : seulement ceux de la même marque (liens utiles au
+// visiteur et à Google, sans répéter toute la liste sur chaque page).
+const others = PAGE_MODELS.filter((m) => m.id !== model.id && m.brand === model.brand);
+const brandName = ON_DEMAND_BRAND_INFO[model.brand]?.name[lang] ?? '';
 const title = OD ? OD.title(model) : T.title(model);
 const description = OD ? OD.description(model, n) : T.description(model, n);
 const intro = OD ? OD.intro(model, n) : T.intro(model, n);
@@ -164,7 +167,7 @@ import CategoryChips from './CategoryChips.astro';
     </section>
 
     <nav class="mt-16" aria-label={T.otherModels}>
-      <h2 class="text-sm font-medium uppercase tracking-widest text-n-500 mb-4">{T.otherModels}</h2>
+      <h2 class="text-sm font-medium uppercase tracking-widest text-n-500 mb-4">{T.otherModels} {brandName}</h2>
       <ul class="flex flex-wrap gap-2">
         {others.map((m) => (
           <li><a href={url(`/coques/${m.id}/`)} class="inline-block rounded-full border border-white/[0.1] px-3 py-1.5 text-xs text-n-400 hover:text-cream hover:border-white/30">{m.label}</a></li>
