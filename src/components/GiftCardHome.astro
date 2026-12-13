@@ -1,0 +1,50 @@
+---
+/**
+ * Section « Carte cadeau » de l'accueil : l'aperçu de la carte (version Noël,
+ * fond bordeaux) et un appel vers /carte-cadeau/. Même texte court et mêmes
+ * points rassurants que la page de la carte.
+ */
+import siteConfig from '../../site.config.mjs';
+import { localePrefix, type Locale } from '../lib/i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const cents = (siteConfig.shop as { giftCardPriceCents?: number })?.giftCardPriceCents ?? 2990;
+const intl = lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'fr-FR';
+const price = new Intl.NumberFormat(intl, { style: 'currency', currency: 'EUR' }).format(cents / 100);
+const T = ({
+  fr: { eyebrow: 'Carte cadeau', title: 'Offrez une coque, la personne choisit', text: 'Vous ne connaissez pas son modèle de téléphone ? La carte cadeau vaut une coque en relief : son design, son modèle, on s\'occupe du reste.', points: ['Reçue tout de suite par e-mail, en PDF à imprimer', 'Livraison comprise : rien à payer en plus', 'Valable 1 an'], cta: `Offrir la carte cadeau · ${price}`, alt: 'Carte cadeau Moroji de Noël avec trois coques en relief, le prénom, le message et le code cadeau' },
+  en: { eyebrow: 'Gift card', title: 'Give a case, they choose', text: 'Not sure which phone they have? The gift card is worth one raised-print case: their design, their model, we handle the rest.', points: ['Sent instantly by email, as a PDF to print', 'Shipping included: nothing more to pay', 'Valid for 1 year'], cta: `Give the gift card · ${price}`, alt: 'Moroji Christmas gift card with three raised cases, the name, the message and the gift code' },
+  de: { eyebrow: 'Geschenkkarte', title: 'Eine Hülle schenken, selbst aussuchen lassen', text: 'Sie kennen das Handymodell nicht? Die Geschenkkarte gilt für eine Relief-Hülle: eigenes Design, eigenes Modell, um den Rest kümmern wir uns.', points: ['Sofort per E-Mail, als PDF zum Ausdrucken', 'Versand inklusive: nichts mehr zu zahlen', '1 Jahr gültig'], cta: `Geschenkkarte verschenken · ${price}`, alt: 'Moroji-Weihnachtsgeschenkkarte mit drei Relief-Hüllen, Name, Nachricht und Geschenkcode' },
+} as Record<string, { eyebrow: string; title: string; text: string; points: string[]; cta: string; alt: string }>)[lang] ?? null;
+const href = `${localePrefix(lang)}/carte-cadeau/`;
+---
+{T && (
+  <section class="py-20 md:py-24 px-6 border-t border-white/[0.04] below-fold-defer">
+    <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 md:gap-16 items-center">
+      <a href={href} class="block" tabindex="-1" aria-hidden="true">
+        <img src="/images/carte-cadeau/carte-apercu-600w.webp?v=noel2"
+          srcset="/images/carte-cadeau/carte-apercu-400w.webp?v=noel2 400w, /images/carte-cadeau/carte-apercu-600w.webp?v=noel2 600w, /images/carte-cadeau/carte-apercu.webp?v=noel2 900w"
+          sizes="(max-width: 768px) 92vw, 520px" alt={T.alt} width="900" height="1100" loading="lazy" decoding="async"
+          class="w-full max-w-[520px] mx-auto rounded-md" />
+      </a>
+      <div>
+        <span class="text-[10px] text-n-500 font-medium uppercase tracking-widest mb-2 block">{T.eyebrow}</span>
+        <h2 class="text-2xl md:text-4xl font-medium tracking-tight text-cream leading-[1.1] mb-4">{T.title}</h2>
+        <p class="text-base text-n-400 font-light leading-relaxed mb-6">{T.text}</p>
+        <ul class="gch-points">
+          {T.points.map((x) => (
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{x}</li>
+          ))}
+        </ul>
+        <a href={href} class="btn-primary inline-flex items-center gap-2 mt-7">{T.cta}</a>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .gch-points { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .gch-points li { display: flex; align-items: flex-start; gap: .6rem; font-size: .95rem; line-height: 1.35; color: rgb(var(--c-cream) / .85); }
+  .gch-points svg { flex: none; width: 20px; height: 20px; margin-top: 1px; padding: 2px; border-radius: 999px; background: #dcfce7; color: #15803d; }
+</style>

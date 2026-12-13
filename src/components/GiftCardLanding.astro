@@ -33,8 +33,7 @@ const T = {
     description: `Carte cadeau Moroji : une coque en relief au choix parmi 200+ designs ou avec ses photos, livraison offerte. ${price}, reçue par e-mail en PDF, valable 1 an.`,
     eyebrow: 'L’idée cadeau qui tombe toujours juste',
     h1: 'Carte cadeau coque en relief',
-    intro: `Vous ne connaissez pas son modèle de téléphone, ni ses goûts exacts ? Offrez-lui le choix. La **carte cadeau Moroji** vaut une coque en relief, à choisir parmi plus de 200 designs ou à créer avec ses propres photos, **livraison offerte**.`,
-    delivery: 'Reçue par e-mail quelques minutes après le paiement : un joli PDF à imprimer, et un lien à envoyer par message. Même la veille de Noël.',
+    intro: `Vous ne connaissez pas son modèle de téléphone ? La **carte cadeau Moroji** vaut une coque en relief au choix, **livraison offerte**.`,
     priceLine: `${price} · livraison comprise · valable 1 an`,
     trust: ['Reçue tout de suite par e-mail, en PDF à imprimer ou à envoyer', 'Livraison comprise : rien à payer en plus', 'Valable 1 an', 'La personne choisit son design et son modèle de téléphone', 'Paiement sécurisé'],
     formTitle: 'Personnalisez la carte',
@@ -79,8 +78,7 @@ const T = {
     description: `Moroji gift card: one raised phone case from 200+ designs or with their own photos, shipping included. ${price}, sent by email as a PDF, valid 1 year.`,
     eyebrow: 'The gift that always fits',
     h1: 'Raised phone case gift card',
-    intro: `Not sure which phone they have, or exactly what they like? Let them choose. The **Moroji gift card** is worth one raised phone case, from 200+ designs or made with their own photos, **shipping included**.`,
-    delivery: 'Sent by email a few minutes after payment: a printable PDF and a link to share by message. Even on Christmas Eve.',
+    intro: `Not sure which phone they have? The **Moroji gift card** is worth one raised case of their choice, **shipping included**.`,
     priceLine: `${price} · shipping included · valid 1 year`,
     trust: ['Sent instantly by email, as a PDF to print or forward', 'Shipping included: nothing more to pay', 'Valid for 1 year', 'They choose the design and their phone model', 'Secure payment'],
     formTitle: 'Personalise the card',
@@ -125,8 +123,7 @@ const T = {
     description: `Moroji-Geschenkkarte: eine Handyhülle mit Relief aus über 200 Motiven oder mit eigenen Fotos, Versand inklusive. ${price}, als PDF per E-Mail, 1 Jahr gültig.`,
     eyebrow: 'Das Geschenk, das immer passt',
     h1: 'Geschenkkarte Handyhülle mit Relief',
-    intro: `Du kennst das Handymodell nicht, oder nicht genau den Geschmack? Lass die Person selbst wählen. Die **Moroji-Geschenkkarte** ist eine Handyhülle mit Relief wert, aus über 200 Motiven oder mit eigenen Fotos, **Versand inklusive**.`,
-    delivery: 'Per E-Mail wenige Minuten nach der Zahlung: ein PDF zum Ausdrucken und ein Link zum Teilen per Nachricht. Sogar an Heiligabend.',
+    intro: `Du kennst das Handymodell nicht? Die **Moroji-Geschenkkarte** ist eine Handyhülle mit Relief nach Wahl wert, **Versand inklusive**.`,
     priceLine: `${price} · Versand inklusive · 1 Jahr gültig`,
     trust: ['Sofort per E-Mail, als PDF zum Ausdrucken oder Weiterleiten', 'Versand inklusive: nichts mehr zu zahlen', '1 Jahr gültig', 'Design und Handymodell werden selbst gewählt', 'Sichere Zahlung'],
     formTitle: 'Karte gestalten',
@@ -228,8 +225,7 @@ const field = 'gc-input w-full rounded-xl border px-4 py-3 text-[15px]';
         <p class="text-[11px] uppercase tracking-[0.2em] text-n-500 mb-4">{T.eyebrow}</p>
         <h1 class="text-4xl md:text-5xl font-medium tracking-tight text-cream leading-[1.05] mb-5">{T.h1}</h1>
         <p class="text-2xl font-medium text-cream mb-5">{price}</p>
-        <p class="text-base md:text-lg text-n-400 font-light leading-relaxed mb-4" set:html={md(T.intro)} />
-        <p class="text-sm text-n-400 font-light leading-relaxed mb-8">{T.delivery}</p>
+        <p class="text-base md:text-lg text-n-400 font-light leading-relaxed mb-8" set:html={md(T.intro)} />
 
         <form id="gc-form" class={`${card} md:p-7`} data-name={T.itemName} data-for={T.itemFor} data-price={cents} data-added={T.added} novalidate>
           <h2 class="text-lg font-medium text-cream mb-5">{T.formTitle}</h2>

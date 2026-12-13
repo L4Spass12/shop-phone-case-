@@ -206,6 +206,7 @@ const faqSchema = {
 };
 import ReviewShowcase from './ReviewShowcase.astro';
 import UgcVideos from './UgcVideos.astro';
+import GiftCardHome from './GiftCardHome.astro';
 import HeroVideo from './HeroVideo.astro';
 import { getReviews } from '../lib/reviews';
 const homeReviews = await getReviews();
@@ -336,6 +337,9 @@ import CardStars from './CardStars.astro';
   {/* Juste après les produits : la preuve sociale au moment où l'on hésite.
       Masquée tant qu'aucun avis n'est publié. */}
   <ReviewShowcase reviews={homeReviews} lang={lang} title={reviewsTitle} />
+
+  <!-- ═══════════════════════════ CARTE CADEAU ═══════════════════════════ -->
+  {siteConfig.shop?.enabled && <GiftCardHome lang={lang} />}
 
   <!-- ═══════════════════════════ PERSONNALISATION ═══════════════════════════ -->
   {/* Le texte est posé SUR l'image : celle-ci offre un grand plan de travail
