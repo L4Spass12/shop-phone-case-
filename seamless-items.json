@@ -7279,6 +7279,12 @@
       "image": null
     },
     {
+      "key": "carte-cadeau",
+      "label": "Carte cadeau - coque en relief",
+      "price": 2990,
+      "image": "/images/carte-cadeau/carte-apercu-400w.webp"
+    },
+    {
       "key": "custom-relief",
       "label": "Coque personnalisée - en relief",
       "price": 2790,
