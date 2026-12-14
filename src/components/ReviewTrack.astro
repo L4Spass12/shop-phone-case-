@@ -23,10 +23,10 @@ const T = {
 const day = (iso: string) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 const initial = (name: string) => (name.trim()[0] ?? '?').toUpperCase();
 const LONG = 180;
-// Avis sans photo et sans texte (étoiles + nom) : seuls, ils laissaient une
+// Avis sans photo (avec ou sans texte) : seuls, ils laissaient une
 // grande carte presque vide à côté des cartes avec photo. On les range par
 // deux, l'un au-dessus de l'autre, à la place du premier des deux.
-const compact = (r: Review) => !r.photo && !(r.body ?? '').trim();
+const compact = (r: Review) => !r.photo;
 const slots: Review[][] = [];
 let open: Review[] | null = null;
 for (const r of reviews) {

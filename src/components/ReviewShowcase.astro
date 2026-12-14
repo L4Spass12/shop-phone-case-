@@ -11,7 +11,7 @@ import ReviewTrack from './ReviewTrack.astro';
 // id : ancre de la section (fiche produit : #avis). showAll : bouton « Voir tous
 // les avis » (masqué sur les fiches produit).
 interface Props { reviews: Review[]; lang: Locale; title: string; limit?: number; id?: string; showAll?: boolean }
-const { reviews, lang, title, limit = 10, id, showAll = true } = Astro.props;
+const { reviews, lang, title, limit = Infinity, id, showAll = true } = Astro.props;
 const lp = localePrefix(lang);
 const s = summary(reviews);
 const shown = reviews.slice(0, limit);
