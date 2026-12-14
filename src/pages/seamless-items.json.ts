@@ -137,7 +137,7 @@ export const GET: APIRoute = async () => {
       key: 'carte-cadeau',
       label: 'Carte cadeau - coque en relief',
       price: siteConfig.shop.giftCardPriceCents,
-      image: '/images/carte-cadeau/carte-apercu-400w.webp?v=noel2',
+      image: '/images/carte-cadeau/carte-apercu-400w.webp?v=noel3',
     });
   }
   if (siteConfig.shop?.customCaseReliefPriceCents) {
