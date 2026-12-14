@@ -27,10 +27,10 @@ const { current, home = false } = Astro.props;
 
 const lang = localeFromPath(Astro.url.pathname);
 const L = {
-  fr: { eyebrow: 'En vidéo', section: 'Nos coques en vidéo', title: 'Nos coques en vrai', open: 'Voir en plein écran', viewer: 'Vidéos des coques', close: 'Fermer', prev: 'Vidéo précédente', next: 'Vidéo suivante', cta: 'Voir cette coque', hint: 'Glissez pour voir les autres' },
-  en: { eyebrow: 'On video', section: 'Our cases on video', title: 'Our cases for real', open: 'Watch full screen', viewer: 'Case videos', close: 'Close', prev: 'Previous video', next: 'Next video', cta: 'See this case', hint: 'Swipe to see more' },
-  de: { eyebrow: 'Im Video', section: 'Unsere Hüllen im Video', title: 'Unsere Hüllen in echt', open: 'Im Vollbild ansehen', viewer: 'Videos der Hüllen', close: 'Schließen', prev: 'Vorheriges Video', next: 'Nächstes Video', cta: 'Diese Hülle ansehen', hint: 'Wischen für mehr' },
-}[lang] ?? { eyebrow: 'En vidéo', section: 'Nos coques en vidéo', title: 'Nos coques en vrai', open: 'Voir en plein écran', viewer: 'Vidéos des coques', close: 'Fermer', prev: 'Vidéo précédente', next: 'Vidéo suivante', cta: 'Voir cette coque', hint: 'Glissez pour voir les autres' };
+  fr: { eyebrow: 'En vidéo', section: 'Nos coques en vidéo', title: 'Nos coques en vrai', open: 'Voir en plein écran', viewer: 'Vidéos des coques', close: 'Fermer', prev: 'Vidéo précédente', next: 'Vidéo suivante', cta: 'Voir cette coque', hint: 'Glissez pour voir les autres', poster: (n: string) => `${n} en relief, en main à l’atelier` },
+  en: { eyebrow: 'On video', section: 'Our cases on video', title: 'Our cases for real', open: 'Watch full screen', viewer: 'Case videos', close: 'Close', prev: 'Previous video', next: 'Next video', cta: 'See this case', hint: 'Swipe to see more', poster: (n: string) => `${n} with raised print, in hand at our workshop` },
+  de: { eyebrow: 'Im Video', section: 'Unsere Hüllen im Video', title: 'Unsere Hüllen in echt', open: 'Im Vollbild ansehen', viewer: 'Videos der Hüllen', close: 'Schließen', prev: 'Vorheriges Video', next: 'Nächstes Video', cta: 'Diese Hülle ansehen', hint: 'Wischen für mehr', poster: (n: string) => `${n} mit Relief, in der Hand in unserer Werkstatt` },
+}[lang] ?? { eyebrow: 'En vidéo', section: 'Nos coques en vidéo', title: 'Nos coques en vrai', open: 'Voir en plein écran', viewer: 'Vidéos des coques', close: 'Fermer', prev: 'Vidéo précédente', next: 'Vidéo suivante', cta: 'Voir cette coque', hint: 'Glissez pour voir les autres', poster: (n: string) => `${n} en relief, en main à l’atelier` };
 
 // Coques filmées à l'atelier (vidéo du 13/12/2026, une coque par clip).
 const CLIPS = ['coque-riviere-sakura', 'coque-koi', 'coque-japon-bleu', 'coque-paysage-sakura', 'coque-pics-bleus'];
@@ -70,7 +70,7 @@ const expandIcon = '<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7
           {/* Affiche en vraie <img loading="lazy"> (pas l'attribut `poster`) :
               son téléchargement est différé, la vidéo ne gêne pas le visuel
               produit. */}
-          <img class="ugc-poster" src={c.poster} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          <img class="ugc-poster" src={c.poster} alt={L.poster(c.name)} aria-hidden="true" loading="lazy" decoding="async" />
           {/* `preload="none"` et pas de `src` : la vidéo n'existe pour le
               réseau qu'au moment où la carte approche de l'écran. */}
           <video class="ugc-video" data-src={c.src} muted loop playsinline preload="none" aria-hidden="true"></video>
