@@ -1,0 +1,65 @@
+---
+/**
+ * Balise Google Ads (gtag.js) : mesure des achats venus des annonces Google
+ * (Shopping et Réseau de recherche) et listes de remarketing.
+ *
+ * Même règle que MetaPixel.astro et PinterestTag.astro : chargée UNIQUEMENT
+ * après consentement (localStorage bp_cookie_consent === "accepted", ou
+ * bp:consent-change). Mode Consentement v2 : comme on ne charge rien sans
+ * accord, on déclare directement les consentements publicitaires accordés,
+ * et la mesure d'audience Google (analytics_storage) refusée : on ne
+ * l'utilise pas.
+ *
+ * Conversion « Achat » : atelier:purchase (relayé par le widget seamless-cart
+ * quand le paiement est confirmé), avec la valeur, la devise et l'id de
+ * commande (transaction_id : Google ne compte pas deux fois la même commande).
+ *
+ * Inactive tant que site.config.mjs > googleAds.id est vide. Les domaines
+ * Google sont autorisés dans la CSP (public/.htaccess).
+ */
+import siteConfig from '../../site.config.mjs';
+
+const cfg = ((siteConfig as any).googleAds ?? {}) as { id?: string; purchaseLabel?: string };
+const adsId = (cfg.id ?? '').trim();
+const purchaseTo = adsId && cfg.purchaseLabel ? `${adsId}/${cfg.purchaseLabel.trim()}` : '';
+---
+
+{adsId && (
+  <script is:inline define:vars={{ adsId, purchaseTo }}>
+    (function () {
+      var loaded = false;
+      function consent() {
+        try { return localStorage.getItem('bp_cookie_consent') === 'accepted'; } catch (_) { return false; }
+      }
+      function load() {
+        if (loaded) return;
+        loaded = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+        window.gtag('consent', 'default', {
+          ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'denied',
+        });
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(adsId);
+        document.head.appendChild(s);
+        window.gtag('js', new Date());
+        window.gtag('config', adsId);
+      }
+      window.addEventListener('atelier:purchase', function (e) {
+        if (!loaded || !purchaseTo) return;
+        var d = e.detail || {};
+        window.gtag('event', 'conversion', {
+          send_to: purchaseTo,
+          value: Number(d.value) || 0,
+          currency: d.currency || 'EUR',
+          transaction_id: d.order_id ? String(d.order_id) : '',
+        });
+      });
+      window.addEventListener('bp:consent-change', function (e) {
+        if (e.detail === 'accepted') load();
+      });
+      if (consent()) load();
+    })();
+  </script>
+)}

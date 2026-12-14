@@ -108,6 +108,13 @@ const config = {
   meta: {
     pixelId: '1495819775709520',
   },
+  // Google Ads : id du compte (« AW-123456789 ») et libellé de la conversion
+  // « Achat » (la partie après la barre dans « AW-123456789/AbCdEf »).
+  // Vide = balise désactivée. Voir src/components/GoogleAdsTag.astro.
+  googleAds: {
+    id: 'AW-18635489119',
+    purchaseLabel: 'qBJWCIf9yMwdEN_-i7ZF',
+  },
 
   productCategories: [
     // brand 'apple' (13/12/2026) : liste des modèles compatibles, liés à leur page.
