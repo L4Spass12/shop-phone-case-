@@ -166,7 +166,7 @@ const T = {
 }[lang === 'en' || lang === 'de' ? lang : 'fr'];
 
 const site = siteConfig.url.replace(/\/+$/, '');
-const preview = '/images/carte-cadeau/carte-apercu.webp?v=noel3';
+const preview = '/images/carte-cadeau/carte-apercu.webp?v=noel4';
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -216,7 +216,7 @@ const field = 'gc-input w-full rounded-xl border px-4 py-3 text-[15px]';
 
     <section class="grid md:grid-cols-[1fr_1.05fr] gap-8 md:gap-14 items-start mb-20">
       <div class="md:sticky md:top-28">
-        <img src={preview} srcset="/images/carte-cadeau/carte-apercu-400w.webp?v=noel3 400w, /images/carte-cadeau/carte-apercu-600w.webp?v=noel3 600w, /images/carte-cadeau/carte-apercu.webp?v=noel3 900w"
+        <img src={preview} srcset="/images/carte-cadeau/carte-apercu-400w.webp?v=noel4 400w, /images/carte-cadeau/carte-apercu-600w.webp?v=noel4 600w, /images/carte-cadeau/carte-apercu.webp?v=noel4 900w"
           sizes="(max-width: 768px) 92vw, 560px" alt={T.previewAlt} width="900" height="1100" loading="eager" fetchpriority="high" decoding="async"
           class="w-full max-w-[560px] mx-auto rounded-3xl" />
       </div>
@@ -349,7 +349,7 @@ const field = 'gc-input w-full rounded-xl border px-4 py-3 text-[15px]';
           id,
           name: form.dataset.name + (to ? ` · ${form.dataset.for} ${to}` : ''),
           price: Number(form.dataset.price),
-          image: new URL('/images/carte-cadeau/carte-apercu-400w.webp?v=noel3', location.origin).href,
+          image: new URL('/images/carte-cadeau/carte-apercu-400w.webp?v=noel4', location.origin).href,
           meta: { gift_to: to || undefined, gift_from: from || undefined, gift_message: message || undefined },
         },
         quantity: 1,
