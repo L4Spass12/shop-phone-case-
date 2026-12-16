@@ -207,6 +207,7 @@ const faqSchema = {
 import ReviewShowcase from './ReviewShowcase.astro';
 import UgcVideos from './UgcVideos.astro';
 import GiftCardHome from './GiftCardHome.astro';
+import GiftCardPromo from './GiftCardPromo.astro';
 import HeroVideo from './HeroVideo.astro';
 import { getReviews } from '../lib/reviews';
 const homeReviews = await getReviews();
@@ -271,6 +272,14 @@ import CardStars from './CardStars.astro';
       </div>
     </div>
   </section>
+
+  <!-- ═══════════════════════════ BANDEAU CARTE CADEAU ═══════════════════════════ -->
+  {/* Juste sous la bannière : même encart que la page Boutique, en plus haut. */}
+  {siteConfig.shop?.enabled && (
+    <div class="px-4 sm:px-6 pt-6 md:pt-8">
+      <div class="max-w-7xl mx-auto"><GiftCardPromo lang={lang} variant="home" /></div>
+    </div>
+  )}
 
   <!-- ═══════════════════════════ PRODUITS EN VEDETTES ═══════════════════════════ -->
   {featuredProducts.length > 0 && (
