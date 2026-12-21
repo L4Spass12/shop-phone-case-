@@ -264,6 +264,17 @@ const config = {
     // produit (encadré délai) et le studio (rectangle + zone caméra) : ils
     // n'ont ni photos, ni pages modèle, ni épingles Pinterest. Un modèle qui
     // entre en stock passe dans `brands` ci-dessus et sort de cette liste.
+    // DERNIERS EXEMPLAIRES (21/12/2026) : modèles qu'on ne recommande plus,
+    // vendus jusqu'à épuisement de la coque vierge. Lus seulement par le
+    // sélecteur (et le studio pour l'aperçu rectangle) : ni page modèle, ni
+    // liste de marque. Proposés tant que le stock en direct (admin > Produits
+    // > Stock) ne les dit pas épuisés ; à 0, ils sortent du sélecteur sans
+    // passer « sur commande ». Pas comptés : à retirer d'ici à la main.
+    lastUnits: [
+      // 1 coque vierge restante, pas de réassort : remis pour une cliente,
+      // à retirer après sa commande.
+      { brand: 'honor', brandLabel: 'Honor', label: 'Honor 200 Lite' },
+    ],
     onDemand: {
       delayDays: 2,
       brands: [

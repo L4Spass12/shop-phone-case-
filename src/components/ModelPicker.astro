@@ -90,7 +90,16 @@ const catalogue = brands.flatMap((b) =>
       od: true,
       q: normalize(label + ' ' + b.label + ' ' + b.id),
     }))
-));
+)).concat(((siteConfig.phoneModels as any)?.lastUnits ?? []).map((m: { brand: string; brandLabel: string; label: string }) => ({
+  // Derniers exemplaires : masqués tant que le stock en direct ne les dit
+  // pas « en stock » (cf. le bloc stockUrl du script).
+  label: m.label,
+  brand: m.brand,
+  brandLabel: m.brandLabel,
+  popular: false,
+  last: true,
+  q: normalize(m.label + ' ' + m.brandLabel + ' ' + m.brand),
+})));
 
 const payload = {
   models: catalogue,
@@ -252,7 +261,10 @@ const standalone = global || !siteConfig.shop?.enabled;
 
         var dataEl = root.querySelector('[data-mp-data]') || document.querySelector('[data-mp-global] [data-mp-data]');
         var data = JSON.parse(dataEl.textContent);
-        var MODELS = data.models;
+        // Les derniers exemplaires (`last`) sont proposés tant que le stock en
+        // direct ne les dit pas épuisés ; à 0, ils sortent du sélecteur.
+        var LAST = data.models.filter(function (m) { return m.last; });
+        var MODELS = data.models.slice();
         var BRANDS = data.brands;
         var T = data.i18n;
 
@@ -570,15 +582,23 @@ const standalone = global || !siteConfig.shop?.enabled;
           window.__moroStock = window.__moroStock || fetch(data.stockUrl)
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (j) {
-              var out = {};
-              if (j && j.ok && j.models) Object.keys(j.models).forEach(function (l) { if (j.models[l] === 'out') out[stockKey(l)] = 1; });
-              return { out: out, key: stockKey };
+              var out = {}, inn = {};
+              if (j && j.ok && j.models) Object.keys(j.models).forEach(function (l) {
+                if (j.models[l] === 'out') out[stockKey(l)] = 1;
+                if (j.models[l] === 'in') inn[stockKey(l)] = 1;
+              });
+              return { out: out, inn: inn, key: stockKey };
             })
-            .catch(function () { return { out: {}, key: stockKey }; });
+            .catch(function () { return { out: {}, inn: {}, key: stockKey }; });
           window.__moroStock.then(function (st) {
             var changed = false;
+            LAST.forEach(function (m) {
+              if (!st.out[st.key(m.label)]) return;
+              var i = MODELS.indexOf(m);
+              if (i >= 0) { MODELS.splice(i, 1); changed = true; }
+            });
             MODELS.forEach(function (m) {
-              if (!m.od && st.out[st.key(m.label)]) { m.od = true; changed = true; }
+              if (!m.od && !m.last && st.out[st.key(m.label)]) { m.od = true; changed = true; }
             });
             if (!changed) return;
             if (isOpen()) render();

@@ -38,6 +38,7 @@ const ON_DEMAND = {
   models: [
     ...(siteConfig.phoneModels?.onDemand?.brands ?? []).flatMap((b) => b.models),
     ...(siteConfig.phoneModels?.brands ?? []).flatMap((b: any) => b.models.filter((m: any) => m.noTemplate).map((m: any) => m.label)),
+    ...((siteConfig.phoneModels as any)?.lastUnits ?? []).map((m: any) => m.label),
   ],
   // Suffixe « sur commande » : seulement le catalogue fournisseur (le stock
   // en direct s'ajoute côté client, cf. modelOd).
