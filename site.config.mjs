@@ -115,6 +115,11 @@ const config = {
     id: 'AW-18635489119',
     purchaseLabel: 'qBJWCIf9yMwdEN_-i7ZF',
   },
+  // Pixel OpenAI (Ads Manager ChatGPT), chargé après accord cookies
+  // seulement : src/components/OpenAIPixel.astro. Vide = désactivé.
+  openai: {
+    pixelId: 'TrnMxqdyFmdZRtz6sQbzoj',
+  },
 
   productCategories: [
     // brand 'apple' (13/12/2026) : liste des modèles compatibles, liés à leur page.

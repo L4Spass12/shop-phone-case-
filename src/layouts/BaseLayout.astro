@@ -11,6 +11,7 @@ import CookieBanner from '../components/CookieBanner.astro';
 import PinterestTag from '../components/PinterestTag.astro';
 import MetaPixel from '../components/MetaPixel.astro';
 import GoogleAdsTag from '../components/GoogleAdsTag.astro';
+import OpenAIPixel from '../components/OpenAIPixel.astro';
 import { localeFromPath, localeMeta, localizeUrl, currencyForLocale, ACTIVE_LOCALES, type Locale } from '../lib/i18n';
 import logoFont from '../lib/logo-font.json';
 
@@ -374,5 +375,6 @@ const hasPromo = !!promoBar && Date.now() < Date.parse(promoBar.until);
     <PinterestTag />
     <MetaPixel />
     <GoogleAdsTag />
+    <OpenAIPixel />
   </body>
 </html>
