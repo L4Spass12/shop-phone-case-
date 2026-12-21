@@ -795,4 +795,48 @@ const purchaseTo = "AW-18635489119/qBJWCIf9yMwdEN_-i7ZF";
       });
       if (consent()) load();
     })();
+  })();</script> <script>(function(){const pixelId = "TrnMxqdyFmdZRtz6sQbzoj";
+
+    (function () {
+      var loaded = false;
+      function consent() {
+        try { return localStorage.getItem('bp_cookie_consent') === 'accepted'; } catch (_) { return false; }
+      }
+      function cents(v) { return Math.round((Number(v) || 0) * 100); }
+      // Clé d'article du panier : « <produit>[-relief]::<modèle> » → produit
+      // seul, comme l'id du catalogue (catalogue-google.tsv).
+      function pid(id) { return String(id).split('::')[0].replace(/-relief$/, ''); }
+      function props(d) {
+        return {
+          type: 'contents',
+          amount: cents(d.value),
+          currency: d.currency || 'EUR',
+          contents: (d.content_ids || []).map(function (id) { return { id: pid(id), quantity: 1 }; }),
+        };
+      }
+      function measure(name, data, opts) {
+        if (loaded && window.oaiq) window.oaiq('measure', name, data, opts);
+      }
+      function load() {
+        if (loaded) return;
+        loaded = true;
+        !function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,'script','https://bzrcdn.openai.com/sdk/oaiq.min.js');
+        window.oaiq('init', { pixelId: pixelId });
+        measure('page_viewed', { type: 'contents' });
+      }
+      window.addEventListener('atelier:add-to-cart', function (e) {
+        measure('items_added', props(e.detail || {}));
+      });
+      window.addEventListener('atelier:initiate-checkout', function (e) {
+        measure('checkout_started', props(e.detail || {}));
+      });
+      window.addEventListener('atelier:purchase', function (e) {
+        var d = e.detail || {};
+        measure('order_created', props(d), d.order_id ? { event_id: String(d.order_id) } : undefined);
+      });
+      window.addEventListener('bp:consent-change', function (e) {
+        if (e.detail === 'accepted') load();
+      });
+      if (consent()) load();
+    })();
   })();</script> </body></html>
