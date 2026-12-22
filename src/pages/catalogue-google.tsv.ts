@@ -48,12 +48,12 @@ export const GET: APIRoute = async () => {
     const relief = d.printModes.includes('relief');
     // Le titre est ce que Google affiche et ce qui matche les recherches :
     // « coque » + marques + « France » couvrent les requêtes les plus tapées.
-    const title = `${d.name} pour iPhone et Samsung, imprimée en France`.slice(0, 150);
+    const title = `${d.name} pour iPhone, Samsung, Xiaomi, Pixel et Honor, imprimée en France`.slice(0, 150);
     const description = [
       d.shortDescription,
       relief ? 'Impression à plat ou en relief, au choix.' : 'Impression à plat.',
       "Imprimée à l'unité dans notre atelier de Roubaix, expédiée sous 48 h.",
-      'Disponible pour iPhone, Samsung Galaxy et Xiaomi.',
+      'Disponible pour iPhone, Samsung Galaxy, Xiaomi, Google Pixel et Honor.',
     ].join(' ');
     return [
       p.slug,
@@ -82,7 +82,7 @@ export const GET: APIRoute = async () => {
     [
       'custom',
       'Coque personnalisée avec photo, prénom ou texte, imprimée en France',
-      "Créez votre coque de téléphone personnalisée en ligne : ajoutez vos photos, un prénom ou un texte, avec aperçu en direct. Impression à plat ou en relief dans notre atelier de Roubaix, expédiée sous 48 h. Pour iPhone, Samsung Galaxy et Xiaomi. Une idée cadeau unique.",
+      "Créez votre coque de téléphone personnalisée en ligne : ajoutez vos photos, un prénom ou un texte, avec aperçu en direct. Impression à plat ou en relief dans notre atelier de Roubaix, expédiée sous 48 h. Pour iPhone, Samsung Galaxy, Xiaomi, Google Pixel et Honor. Une idée cadeau unique.",
       `${SITE}/coque-personnalisee/`,
       `${SITE}/images/menu-studio-wide.webp`,
       'in_stock',

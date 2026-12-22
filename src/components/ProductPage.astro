@@ -226,10 +226,10 @@ const atcGlow = product.data.atcVariant === 'ink-glow';
 
 // ─── SEO : titre court + meta description unique par produit ──────────
 // Titre : max ~60 chars. On y met les appareils compatibles, ce que les gens
-// tapent (« coque vache iphone ») : « Coque Vache pour iPhone & Samsung |
-// Moroji ». Si ça déborde, on retire d'abord la marque, puis les appareils.
+// tapent (« coque vache iphone ») : « Coque Vache pour iPhone, Samsung et
+// plus | Moroji » (« et plus » : Xiaomi, Pixel, Honor, trop long en entier). Si ça déborde, on retire d'abord la marque, puis les appareils.
 const brandSuffix = ` | ${siteConfig.name}`;
-const devices = { fr: ' pour iPhone & Samsung', en: ' for iPhone & Samsung', de: ' für iPhone & Samsung' }[lang] ?? '';
+const devices = { fr: ' pour iPhone, Samsung et plus', en: ' for iPhone, Samsung & more', de: ' für iPhone, Samsung & mehr' }[lang] ?? '';
 const seoTitle = [`${name}${devices}${brandSuffix}`, `${name}${devices}`, `${name}${brandSuffix}`, name]
   .find((t) => t.length <= 60) ?? name;
 

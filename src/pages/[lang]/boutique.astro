@@ -63,10 +63,10 @@ import CardStars from '../../components/CardStars.astro';
 ---
 
 <BaseLayout
-  title={`${({ en: 'All our iPhone & Samsung cases', de: 'Alle Hüllen für iPhone & Samsung' } as Record<string, string>)[lang] ?? t('shop.breadcrumbShop', lang)} | ${siteConfig.name}`}
+  title={`${({ en: 'iPhone, Samsung, Xiaomi, Pixel & Honor cases', de: 'Hüllen für iPhone, Samsung, Xiaomi, Pixel & Honor' } as Record<string, string>)[lang] ?? t('shop.breadcrumbShop', lang)} | ${siteConfig.name}`}
   description={({
-    en: 'Phone cases for iPhone and Samsung Galaxy, printed one at a time in our workshop in France. Flat or raised printing, tracked shipping.',
-    de: 'Handyhüllen für iPhone und Samsung Galaxy, einzeln in unserem Atelier in Frankreich bedruckt. Flach oder mit Relief, Versand mit Sendungsverfolgung.',
+    en: 'Phone cases for iPhone, Samsung Galaxy, Xiaomi, Google Pixel and Honor, printed one at a time in our workshop in France. Flat or raised.',
+    de: 'Handyhüllen für iPhone, Samsung Galaxy, Xiaomi, Google Pixel und Honor, einzeln in unserem Atelier in Frankreich bedruckt. Flach oder mit Relief.',
   } as Record<string, string>)[lang] ?? t('shop.collectionTitle', lang)}
   jsonLd={[collectionSchema, breadcrumbSchema]}
 >

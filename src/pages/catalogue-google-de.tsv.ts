@@ -48,12 +48,12 @@ export const GET: APIRoute = async () => {
     const theme = f.categories.map((s) => themes.get(s)).find(Boolean) ?? 'Hüllen';
     const promo = f.compareAtPrice && f.compareAtPrice > f.price;
     const relief = f.printModes.includes('relief');
-    const title = `${d.name} für iPhone und Samsung, in Frankreich bedruckt`.slice(0, 150);
+    const title = `${d.name} für iPhone, Samsung, Xiaomi, Pixel und Honor, in Frankreich bedruckt`.slice(0, 150);
     const description = [
       d.shortDescription,
       relief ? 'Flacher oder erhabener Druck, nach Wahl.' : 'Flacher Druck.',
       'Einzeln in unserem Atelier in Frankreich bedruckt, Versand innerhalb von 48 Stunden.',
-      'Erhältlich für iPhone, Samsung Galaxy und Xiaomi.',
+      'Erhältlich für iPhone, Samsung Galaxy, Xiaomi, Google Pixel und Honor.',
     ].join(' ');
     return [
       slug,
@@ -80,7 +80,7 @@ export const GET: APIRoute = async () => {
     [
       'custom',
       'Personalisierte Handyhülle mit Foto, Name oder Text, in Frankreich bedruckt',
-      'Gestalte deine personalisierte Handyhülle online: Füge deine Fotos, einen Namen oder einen Text hinzu, mit Live-Vorschau. Flacher oder erhabener Druck in unserem Atelier in Frankreich, Versand innerhalb von 48 Stunden. Für iPhone, Samsung Galaxy und Xiaomi. Eine einzigartige Geschenkidee.',
+      'Gestalte deine personalisierte Handyhülle online: Füge deine Fotos, einen Namen oder einen Text hinzu, mit Live-Vorschau. Flacher oder erhabener Druck in unserem Atelier in Frankreich, Versand innerhalb von 48 Stunden. Für iPhone, Samsung Galaxy, Xiaomi, Google Pixel und Honor. Eine einzigartige Geschenkidee.',
       `${SITE}/de/coque-personnalisee/`,
       `${SITE}/images/menu-studio-wide.webp`,
       'in_stock',

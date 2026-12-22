@@ -28,7 +28,7 @@ export const GET: APIRoute = async ({ params, props }) => {
   <channel>
     <title>${x(`Coques ${label} | ${siteConfig.name}`)}</title>
     <link>${siteConfig.url}/product-category/${params.board}/</link>
-    <description>${x(`Coques ${label} pour iPhone et Samsung, imprimées en France.`)}</description>
+    <description>${x(`Coques ${label} pour iPhone, Samsung, Xiaomi, Pixel et Honor, imprimées en France.`)}</description>
     <language>fr-FR</language>${items}
   </channel>
 </rss>`;
