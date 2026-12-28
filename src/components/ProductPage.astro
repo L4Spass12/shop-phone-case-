@@ -2268,15 +2268,17 @@ const pickModelLabel = t('model.placeholder', lang);
     align-items: center; gap: .45rem; margin: .5rem 0 1.25rem; padding: 0;
     font-size: .85rem; font-weight: 600; color: rgb(var(--accent-rgb)); text-decoration: underline; text-underline-offset: 3px;
   }
-    .relief-ex {
-    width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; border: 0;
+  /* Largeur calée sur la hauteur de l'écran : la vidéo verticale (9:16) tient
+     en entier, avec le titre et la note (230 px), sans être rognée. */
+  .relief-ex {
+    width: max(260px, min(440px, calc(100vw - 24px), calc((100dvh - 230px) * 9 / 16))); max-height: calc(100dvh - 32px); padding: 0; border: 0;
     border-radius: 20px; overflow: auto; background: #fff; color: #1d1712;
   }
   .relief-ex::backdrop { background: rgb(0 0 0 / .5); }
   .relief-ex-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #fff; }
   .relief-ex-head h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
   .relief-ex-head button { width: 34px; height: 34px; border-radius: 50%; background: #f1eee8; font-size: .9rem; }
-  .relief-ex-video { display: block; width: 100%; max-height: 70dvh; object-fit: cover; object-position: top; background: #111; }
+  .relief-ex-video { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #111; }
   .relief-ex-photos { display: flex; gap: 10px; overflow-x: auto; padding: 14px 18px 4px; scroll-snap-type: x mandatory; }
   .relief-ex-photos img { flex: none; width: 72%; height: auto; border-radius: 14px; background: #f4f2ee; scroll-snap-align: start; }
   .relief-ex-note { margin: 0; padding: 10px 18px 20px; font-size: .85rem; line-height: 1.5; color: #6b6158; }
