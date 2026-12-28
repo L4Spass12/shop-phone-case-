@@ -364,8 +364,9 @@ const config = {
     // encore leur propre photo relief (vignette « Exemple » et lien).
     // video : chemin d'une courte vidéo verticale (mp4), vide tant qu'absente.
     reliefExample: {
-      video: '/videos/exemple-relief-v2.mp4',
-      poster: '/images/exemple-relief-poster.webp',
+      video: '/videos/exemple-relief-v3.mp4',
+      poster: '/images/exemple-relief-v3-poster.webp',
+      thumb: '/images/exemple-relief-v3-thumb.webp',
       photos: [
         '/images/products/coque-paysage-sakura-relief-v2.webp',
         '/images/products/coque-mosaique-soleil-relief.webp',

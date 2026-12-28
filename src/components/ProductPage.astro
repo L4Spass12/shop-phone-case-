@@ -53,7 +53,7 @@ for (const [label, id] of Object.entries(PHOTO_ID_BY_LABEL)) {
   const src = VD[slug]?.[id]?.plat;
   if (src) modelVariants[label] = src;
 }
-const RELIEF_EX = (siteConfig.shop as any)?.reliefExample ?? { video: '', poster: '', photos: [] };
+const RELIEF_EX = (siteConfig.shop as any)?.reliefExample ?? { video: '', poster: '', thumb: '', photos: [] };
 // Motif HD disponible : la coque peut servir de base dans le studio.
 const canCustomize = existsSync(`public/images/designs/${slug}.webp`);
 
@@ -583,7 +583,7 @@ const pickModelLabel = t('model.placeholder', lang);
                   {reliefExample && quickVideos.length === 0 && (
                   <div class:list={['pm-quick-videos', !quickModes && 'is-solo']}>
                     <button type="button" class="pm-quick-video" data-relief-example aria-label={L.reliefExample}>
-                      <img src="/images/exemple-relief-thumb.webp" alt="" width="160" height="284" loading="lazy" decoding="async" />
+                      <img src={RELIEF_EX.thumb} alt="" width="160" height="284" loading="lazy" decoding="async" />
                       <span class="gal-play" aria-hidden="true"></span>
                       <span class="pm-quick-video-label is-2l">{L.reliefExampleShort}</span>
                     </button>
@@ -2276,7 +2276,7 @@ const pickModelLabel = t('model.placeholder', lang);
   .relief-ex-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #fff; }
   .relief-ex-head h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
   .relief-ex-head button { width: 34px; height: 34px; border-radius: 50%; background: #f1eee8; font-size: .9rem; }
-  .relief-ex-video { display: block; width: 100%; max-height: 70dvh; object-fit: cover; background: #111; }
+  .relief-ex-video { display: block; width: 100%; max-height: 70dvh; object-fit: cover; object-position: top; background: #111; }
   .relief-ex-photos { display: flex; gap: 10px; overflow-x: auto; padding: 14px 18px 4px; scroll-snap-type: x mandatory; }
   .relief-ex-photos img { flex: none; width: 72%; height: auto; border-radius: 14px; background: #f4f2ee; scroll-snap-align: start; }
   .relief-ex-note { margin: 0; padding: 10px 18px 20px; font-size: .85rem; line-height: 1.5; color: #6b6158; }
