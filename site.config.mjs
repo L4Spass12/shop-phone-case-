@@ -259,6 +259,23 @@ const config = {
           { label: 'Redmi Note 14 4G', noTemplate: true },
           { label: 'Redmi 15C', noTemplate: true },
           { label: 'Redmi 14C', noTemplate: true },
+          // Coque Big Corner (colis du 29/12/2026).
+          { label: 'Xiaomi 14T', noTemplate: true },
+        ],
+      },
+      {
+        // Honor en stock depuis le 29/12/2026. À 0 dans l'admin (Produits >
+        // Stock), un modèle repasse seul « sur commande ». Les X5C restent
+        // sur commande (onDemand ci-dessous).
+        id: 'honor',
+        label: 'Honor',
+        models: [
+          { label: 'Honor 600 Pro', noTemplate: true },
+          { label: 'Honor 600', noTemplate: true },
+          { label: 'Honor 400', noTemplate: true },
+          { label: 'Honor 400 Lite', noTemplate: true },
+          { label: 'Honor Magic 8 Lite', noTemplate: true },
+          { label: 'Honor Magic 7 Lite', noTemplate: true },
         ],
       },
     ],
@@ -274,10 +291,10 @@ const config = {
     // sélecteur (et le studio pour l'aperçu rectangle) : ni page modèle, ni
     // liste de marque. Proposés tant que le stock en direct (admin > Produits
     // > Stock) ne les dit pas épuisés ; à 0, ils sortent du sélecteur sans
-    // passer « sur commande ». Pas comptés : à retirer d'ici à la main.
+    // passer « sur commande ». À compter dans l'admin, sinon rien ne les retire.
     lastUnits: [
-      // 1 coque vierge restante, pas de réassort : remis pour une cliente,
-      // à retirer après sa commande.
+      // 1 coque vierge restante, comptée dans l'admin depuis le 29/12/2026 :
+      // le modèle disparaît seul du sélecteur une fois vendue.
       { brand: 'honor', brandLabel: 'Honor', label: 'Honor 200 Lite' },
     ],
     onDemand: {
@@ -307,7 +324,7 @@ const config = {
             // cliente pour le 15T, gamme complétée d'après le catalogue fournisseur).
             'Xiaomi 17 Ultra', 'Xiaomi 17 Pro', 'Xiaomi 17', 'Xiaomi 17T Pro', 'Xiaomi 17T',
             'Xiaomi 15 Ultra', 'Xiaomi 15', 'Xiaomi 15T Pro', 'Xiaomi 15T',
-            'Xiaomi 14 Ultra', 'Xiaomi 14 Pro', 'Xiaomi 14', 'Xiaomi 14T Pro', 'Xiaomi 14T',
+            'Xiaomi 14 Ultra', 'Xiaomi 14 Pro', 'Xiaomi 14', 'Xiaomi 14T Pro',
             'Xiaomi 13T Pro', 'Xiaomi 13T',
             'Redmi Note 15 Pro 4G', 'Redmi Note 14 Pro 4G', 'Redmi Note 13 Pro 5G', 'Redmi Note 13 4G',
             'Redmi 13C 4G', 'Redmi A7 Pro', 'Redmi A5',
@@ -324,8 +341,8 @@ const config = {
           models: [
             // Liste réduite le 12/12/2026 à ces 8 modèles (200 Lite et Magic 6
             // Lite retirés). Chacun a sa page /coques/<id>/ (src/lib/models.ts).
-            'Honor 600 Pro', 'Honor 600', 'Honor 400', 'Honor 400 Lite',
-            'Honor Magic 8 Lite', 'Honor Magic 7 Lite', 'Honor X5C Plus', 'Honor X5C',
+            // Les 6 autres sont passés en stock le 29/12/2026 (`brands` ci-dessus).
+            'Honor X5C Plus', 'Honor X5C',
           ],
         },
       ],
