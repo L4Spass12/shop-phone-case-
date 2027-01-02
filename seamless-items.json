@@ -1024,13 +1024,13 @@
       "key": "coque-grues-dorees",
       "label": "Coque Grues Dorées",
       "price": 2290,
-      "image": "/images/products/coque-grues-dorees-plat.webp"
+      "image": "/images/products/coque-grues-dorees-v2-plat.webp"
     },
     {
       "key": "coque-grues-dorees-relief",
       "label": "Coque Grues Dorées · en relief",
       "price": 2790,
-      "image": "/images/products/coque-grues-dorees-plat.webp"
+      "image": "/images/products/coque-grues-dorees-v2-plat.webp"
     },
     {
       "key": "coque-grues-porcelaine",
@@ -3448,13 +3448,13 @@
       "key": "de/coque-grues-dorees",
       "label": "Hülle Goldene Kraniche",
       "price": 2290,
-      "image": "/images/products/coque-grues-dorees-plat.webp"
+      "image": "/images/products/coque-grues-dorees-v2-plat.webp"
     },
     {
       "key": "de/coque-grues-dorees-relief",
       "label": "Hülle Goldene Kraniche · en relief",
       "price": 2790,
-      "image": "/images/products/coque-grues-dorees-plat.webp"
+      "image": "/images/products/coque-grues-dorees-v2-plat.webp"
     },
     {
       "key": "de/coque-grues-porcelaine",
@@ -5872,13 +5872,13 @@
       "key": "en/coque-grues-dorees",
       "label": "Golden Cranes Case",
       "price": 2290,
-      "image": "/images/products/coque-grues-dorees-plat.webp"
+      "image": "/images/products/coque-grues-dorees-v2-plat.webp"
     },
     {
       "key": "en/coque-grues-dorees-relief",
       "label": "Golden Cranes Case · en relief",
       "price": 2790,
-      "image": "/images/products/coque-grues-dorees-plat.webp"
+      "image": "/images/products/coque-grues-dorees-v2-plat.webp"
     },
     {
       "key": "en/coque-grues-porcelaine",
