@@ -1,7 +1,7 @@
 ---
 name: "Coque Grues Dorées"
 price: 22.90
-image: "/images/products/coque-grues-dorees-plat.webp"
+image: "/images/products/coque-grues-dorees-v2-plat.webp"
 imageAlt: "Coque iPhone vert profond de style japonais, avec trois grues en vol, un soleil doré, des pins, des fleurs et une cascade"
 categories: ["coques-iphone", "coques-zen"]
 shortDescription: "Trois grues s'envolent vers un soleil doré, entre pins, fleurs et cascade, sur un vert profond."
